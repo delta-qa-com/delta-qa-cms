@@ -1,0 +1,47 @@
+delta_qa.settings:
+  path: '/admin/config/services/delta-qa'
+  defaults:
+    _form: '\Drupal\delta_qa\Form\SettingsForm'
+    _title: 'Delta-QA'
+  requirements:
+    _permission: 'administer site configuration'
+
+delta_qa.connect:
+  path: '/admin/config/services/delta-qa/connect'
+  defaults:
+    _controller: '\Drupal\delta_qa\Controller\LinkController::connect'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+# The return address of the connection window: the OAuth state binds it to the connection this person started.
+delta_qa.return:
+  path: '/admin/config/services/delta-qa/return'
+  defaults:
+    _controller: '\Drupal\delta_qa\Controller\LinkController::return'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    no_cache: TRUE
+
+delta_qa.status:
+  path: '/admin/config/services/delta-qa/status'
+  defaults:
+    _controller: '\Drupal\delta_qa\Controller\LinkController::status'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE
+
+delta_qa.photo:
+  path: '/admin/config/services/delta-qa/photo'
+  defaults:
+    _controller: '\Drupal\delta_qa\Controller\LinkController::photo'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE

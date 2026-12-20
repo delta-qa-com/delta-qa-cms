@@ -1,0 +1,6 @@
+name: 'Delta-QA test: a versioned module'
+type: module
+description: 'A module with a version, as one installed from drupal.org.'
+package: Testing
+core_version_requirement: ^10.3 || ^11
+version: '8.x-1.17'

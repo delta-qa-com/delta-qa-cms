@@ -1,0 +1,9 @@
+name: 'Delta-QA Safe Updates'
+type: module
+description: 'After each update of Drupal, of a module or of the theme, Delta-QA verifies the pages of your site and shows you what changed.'
+package: Administration
+core_version_requirement: ^10.3 || ^11
+php: 8.1.0
+configure: delta_qa.settings
+'interface translation project': delta_qa
+'interface translation server pattern': modules/contrib/delta_qa/translations/delta_qa.%language.po

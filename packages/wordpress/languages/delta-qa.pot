@@ -1,0 +1,293 @@
+# Copyright (C) 2026 Delta-QA
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-20T20:04:31+00:00\n"
+"Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
+"X-Domain: delta-qa\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: delta-qa.php:3
+msgid "Delta-QA Safe Updates"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: delta-qa.php:4
+#: delta-qa.php:10
+msgid "https://delta-qa.com"
+msgstr ""
+
+#. Description of the plugin
+#: delta-qa.php:5
+msgid "After each update of WordPress, of a plugin or of the theme, Delta-QA verifies the pages of your site and shows you what changed."
+msgstr ""
+
+#. Author of the plugin
+#: delta-qa.php:9
+#: src/AdminPage.php:67
+#: src/AdminPage.php:68
+#: src/AdminPage.php:300
+#: src/PendingJudgement.php:144
+msgid "Delta-QA"
+msgstr ""
+
+#: src/AdminPage.php:82
+#: src/AdminPage.php:108
+msgid "You cannot link this site."
+msgstr ""
+
+#: src/AdminPage.php:144
+msgid "First photo taken: the pages of this site are verified."
+msgstr ""
+
+#: src/AdminPage.php:146
+#: src/PendingJudgement.php:133
+msgid "See the verification"
+msgstr ""
+
+#: src/AdminPage.php:151
+msgid "The latest photo of the home page"
+msgstr ""
+
+#: src/AdminPage.php:158
+msgid "The verification could not finish."
+msgstr ""
+
+#. translators: %s: the ticket to quote to the support
+#: src/AdminPage.php:161
+#, php-format
+msgid "The verification could not finish. Ticket to quote to the support: %s"
+msgstr ""
+
+#: src/AdminPage.php:165
+#: src/AdminPage.php:343
+msgid "See in Delta-QA"
+msgstr ""
+
+#: src/AdminPage.php:168
+msgid "Delta-QA is verifying your pages…"
+msgstr ""
+
+#: src/AdminPage.php:177
+msgid "You cannot change the settings of this site."
+msgstr ""
+
+#: src/AdminPage.php:200
+msgid "Settings saved."
+msgstr ""
+
+#: src/AdminPage.php:209
+msgid "You cannot verify this site."
+msgstr ""
+
+#: src/AdminPage.php:230
+msgid "Delta-QA is verifying this site: the result appears here and in Delta-QA."
+msgstr ""
+
+#: src/AdminPage.php:240
+msgid "You cannot see the photos of this site."
+msgstr ""
+
+#: src/AdminPage.php:262
+msgid "No photo of the home page yet."
+msgstr ""
+
+#: src/AdminPage.php:282
+#: src/Messages.php:60
+msgid "Delta-QA could not be reached. Try again in a moment."
+msgstr ""
+
+#. translators: %s: the updates that launch a verification, « WordPress, Plugins, Theme »
+#: src/AdminPage.php:285
+#, php-format
+msgid "Automatic verification active: %s."
+msgstr ""
+
+#: src/AdminPage.php:286
+msgid "Automatic verification off: « Verify now » stays possible."
+msgstr ""
+
+#: src/AdminPage.php:306
+#: src/Messages.php:49
+msgid "This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again."
+msgstr ""
+
+#: src/AdminPage.php:320
+msgid "Delta-QA verifies the pages of this site after each update."
+msgstr ""
+
+#: src/AdminPage.php:322
+msgid "Link this site to Delta-QA"
+msgstr ""
+
+#: src/AdminPage.php:323
+msgid "A window opens: you sign in, or you create your account. No key to copy."
+msgstr ""
+
+#: src/AdminPage.php:327
+msgid "Connect to Delta-QA"
+msgstr ""
+
+#. translators: %s: the address of the site
+#: src/AdminPage.php:339
+#, php-format
+msgid "This site is linked to Delta-QA: %s."
+msgstr ""
+
+#: src/AdminPage.php:368
+#: src/AdminPage.php:370
+msgid "Verify automatically after an update of"
+msgstr ""
+
+#: src/AdminPage.php:375
+msgid "The updates WordPress makes by itself count too."
+msgstr ""
+
+#: src/AdminPage.php:376
+msgid "Without waiting for an update"
+msgstr ""
+
+#: src/AdminPage.php:377
+msgid "Verify now"
+msgstr ""
+
+#: src/AdminPage.php:378
+msgid "Always possible, here or in Delta-QA."
+msgstr ""
+
+#: src/AdminPage.php:380
+msgid "Save Changes"
+msgstr ""
+
+#: src/AdminPage.php:389
+msgid "WordPress"
+msgstr ""
+
+#: src/AdminPage.php:390
+msgid "Plugins"
+msgstr ""
+
+#: src/AdminPage.php:391
+msgid "Theme"
+msgstr ""
+
+#: src/Messages.php:34
+msgid "The connection was cancelled. Nothing was linked."
+msgstr ""
+
+#. translators: %s: the OAuth error code Delta-QA answered
+#: src/Messages.php:38
+#, php-format
+msgid "Delta-QA refused the connection (%s). Connect again."
+msgstr ""
+
+#: src/Messages.php:42
+msgid "The connection window came back too late, or twice. Connect again."
+msgstr ""
+
+#: src/Messages.php:45
+msgid "The time zone of this site is an offset Delta-QA cannot name: choose a city in Settings > General, then connect again."
+msgstr ""
+
+#: src/Messages.php:47
+msgid "The connection to Delta-QA can no longer be read: the secret keys of wp-config.php changed. Connect again."
+msgstr ""
+
+#: src/Messages.php:51
+msgid "This site is not linked to Delta-QA: connect to Delta-QA first."
+msgstr ""
+
+#. translators: 1: the reason Delta-QA gave, in a sentence; 2: the ticket to quote to the support
+#: src/Messages.php:55
+#, php-format
+msgid "Delta-QA refused: %1$s Ticket to quote to the support: %2$s"
+msgstr ""
+
+#: src/PendingJudgement.php:147
+msgid "A verification waits for your judgement."
+msgstr ""
+
+#: src/PendingJudgement.php:190
+msgid "Delta-QA: a page changed at the latest verification."
+msgstr ""
+
+#. translators: %d: the number of pages that changed, two or more
+#: src/PendingJudgement.php:193
+#, php-format
+msgid "Delta-QA: %d page changed at the latest verification."
+msgid_plural "Delta-QA: %d pages changed at the latest verification."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:200
+#, php-format
+msgid "Delta-QA: a page changed after %s."
+msgstr ""
+
+#. translators: 1: the number of pages that changed, two or more; 2: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:205
+#, php-format
+msgid "Delta-QA: %1$d page changed after %2$s."
+msgid_plural "Delta-QA: %1$d pages changed after %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/PendingJudgement.php:211
+msgid "It is up to you to say whether it is an evolution or a regression."
+msgstr ""
+
+#: src/ReturnAddressPolicy.php:38
+msgid "Delta-QA connects only from a site in https."
+msgstr ""
+
+#: src/SitePages.php:51
+msgid "Home page"
+msgstr ""
+
+#: src/SitePages.php:54
+msgid "Posts page"
+msgstr ""
+
+#: src/SitePages.php:76
+msgid "Shop"
+msgstr ""
+
+#: src/SitePages.php:76
+msgid "Cart"
+msgstr ""
+
+#: src/SitePages.php:103
+msgid "Post"
+msgstr ""
+
+#: src/SitePages.php:104
+msgid "Plain page"
+msgstr ""
+
+#: src/SitePages.php:105
+msgid "Product page"
+msgstr ""
+
+#: src/UpdateDelivery.php:89
+msgid "a verification of this site was still visiting its pages two hours later."
+msgstr ""
+
+#. translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence
+#: src/UpdateDelivery.php:108
+#, php-format
+msgid "Delta-QA was not told of the update %1$s, so it did not verify the site: %2$s Choose « Verify now » to verify it."
+msgstr ""
+
+#: src/UpdateWatch.php:141
+msgid "its version before the update is not known."
+msgstr ""

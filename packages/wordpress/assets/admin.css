@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: Delta-QA
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+.delta-qa .delta-qa__box {
+	max-width: 640px;
+}
+
+.delta-qa .delta-qa__refused {
+	color: #b32d2e;
+}
+
+.delta-qa .delta-qa__status .spinner {
+	float: none;
+	margin: 0 8px 0 0;
+	vertical-align: middle;
+}
+
+.delta-qa .delta-qa__photo img {
+	display: block;
+	max-width: 100%;
+	width: 480px;
+	height: auto;
+	border: 1px solid #c3c4c7;
+}

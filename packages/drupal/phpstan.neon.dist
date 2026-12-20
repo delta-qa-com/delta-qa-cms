@@ -1,0 +1,8 @@
+# PHPStan on the module, run from a Drupal project (scripts/check.sh): phpstan-drupal and the deprecation rules are
+# found by the extension installer of drupal/core-dev.
+parameters:
+    level: max
+    paths:
+        - .
+    excludePaths:
+        - vendor (?)

@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Delta-QA Safe Updates: the hooks, each handing over to a service.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_cron().
+ *
+ * Sees an update made by Composer or by Automatic Updates, and plans it for
+ * the queue of the module, which cron empties next. Reads the last
+ * verification again when it is no longer fresh.
+ */
+function delta_qa_cron(): void {
+  $updates = \Drupal::service('delta_qa.update_watch');
+  $updates->check();
+  $judgement = \Drupal::service('delta_qa.judgement');
+  $judgement->refreshIfStale();
+}
+
+/**
+ * Implements hook_page_top().
+ *
+ * @phpstan-param array<string, mixed> $page_top
+ */
+function delta_qa_page_top(array &$page_top): void {
+  $display = \Drupal::service('delta_qa.admin_display');
+  $display->pageTop($page_top);
+}
+
+/**
+ * Implements hook_toolbar().
+ *
+ * @phpstan-return array<string, mixed>
+ */
+function delta_qa_toolbar(): array {
+  $display = \Drupal::service('delta_qa.admin_display');
+  return $display->toolbar();
+}

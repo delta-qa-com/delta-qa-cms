@@ -1,0 +1,6 @@
+# Installs the module of the end-to-end test, and Token, the module the test updates.
+name: 'Delta-QA e2e'
+type: Site
+install:
+  - token
+  - delta_qa

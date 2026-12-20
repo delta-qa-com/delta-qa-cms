@@ -1,0 +1,10 @@
+admin:
+  js:
+    js/delta_qa.admin.js: {}
+  css:
+    component:
+      css/delta_qa.admin.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

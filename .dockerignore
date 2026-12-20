@@ -1,0 +1,8 @@
+.git
+.github
+**/vendor
+**/vendor-prefixed
+**/composer.lock
+**/.phpunit.cache
+**/node_modules
+**/build

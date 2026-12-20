@@ -1,0 +1,20 @@
+# The tests of the module on the GitLab CI of drupal.org, from the templates the Drupal Association maintains
+# (project/gitlab_templates). This file sits at the root of the module because the repository of the project on
+# drupal.org holds the module alone, this directory: the templates read .gitlab-ci.yml at the root of that repository.
+#
+# The templates install the module with Composer, its dependencies from composer.json included, then run PHPUnit,
+# PHPStan, PHPCS (Coder), cspell, ESLint and Stylelint. The core of the CMS integrations, delta-qa/cms-core, comes
+# from Packagist.
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - "/includes/include.drupalci.main.yml"
+      - "/includes/include.drupalci.variables.yml"
+      - "/includes/include.drupalci.workflows.yml"
+
+variables:
+  # Drupal 10 too, the previous major the module supports.
+  OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  # The newest minor of Drupal ahead of its release.
+  OPT_IN_TEST_NEXT_MINOR: 1

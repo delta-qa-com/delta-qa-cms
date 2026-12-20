@@ -1,0 +1,27 @@
+# The end-to-end test of the Drupal module: Drupal with the module as it ships, and a stand-in for Delta-QA — its
+# authorization server and the CMS API served by a mock of the contract. Run it with e2e/run.sh drupal.
+#
+# The stand-in and the mock share the network of Drupal: the site, its admin and Delta-QA all answer on localhost,
+# the only address in plain http the module accepts for the return of its window.
+name: delta-qa-e2e-drupal
+
+services:
+  drupal:
+    build:
+      context: ../..
+      dockerfile: e2e/drupal/Dockerfile
+
+  mock:
+    image: node:24-alpine
+    network_mode: service:drupal
+    volumes:
+      - ../../contract/openapi/v1.yaml:/contract/v1.yaml:ro
+    # --errors: a request the contract does not describe is refused, and the module that sent it fails the test.
+    command: ["npx", "--yes", "@stoplight/prism-cli@5.16.0", "mock", "--errors", "--host", "127.0.0.1", "--port", "4010", "/contract/v1.yaml"]
+
+  fake-delta-qa:
+    image: php:8.3-cli
+    network_mode: service:drupal
+    volumes:
+      - ../fake-delta-qa:/fake:ro
+    command: ["php", "-S", "127.0.0.1:8090", "/fake/router.php"]

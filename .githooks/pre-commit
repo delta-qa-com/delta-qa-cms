@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuses a commit whose staged changes carry a secret (token, key, password), before it enters
+# the history: a secret once committed stays readable there even after its removal.
+# Enabled per clone with `git config core.hooksPath .githooks`. A false positive is waived on its
+# line with a `gitleaks:allow` comment.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks); commit refused." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner

@@ -1,0 +1,12 @@
+/**
+ * @file
+ * The latest photo of the home page, at the width of the page.
+ *
+ * SPDX-FileCopyrightText: Delta-QA
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+.delta-qa__photo img {
+  max-width: 480px;
+  height: auto;
+  border: 1px solid;
+}

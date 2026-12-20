@@ -1,0 +1,93 @@
+{
+    "name": "delta-qa/wordpress",
+    "description": "Delta-QA Safe Updates for WordPress: checks the pages of your site after each update",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://delta-qa.com",
+    "authors": [
+        {
+            "name": "Delta-QA",
+            "email": "support@delta-qa.com",
+            "homepage": "https://delta-qa.com"
+        }
+    ],
+    "support": {
+        "email": "support@delta-qa.com",
+        "source": "https://github.com/delta-qa-com/delta-qa-cms"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../core",
+            "options": {
+                "symlink": false,
+                "versions": {
+                    "delta-qa/cms-core": "0.1.0"
+                }
+            }
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-sodium": "*",
+        "delta-qa/cms-core": "0.1.0"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "brianhenryie/strauss": "^0.26",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "php-stubs/woocommerce-stubs": "^11.3",
+        "php-stubs/wordpress-stubs": "^6.7",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DeltaQa\\WordPress\\": "src/",
+            "DeltaQa\\WordPress\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "vendor-prefixed",
+            "namespace_prefix": "DeltaQa\\WordPress\\Vendor\\",
+            "classmap_prefix": "DeltaQa_WordPress_Vendor_",
+            "packages": [
+                "delta-qa/cms-core"
+            ],
+            "update_call_sites": false,
+            "delete_vendor_packages": true,
+            "exclude_from_copy": {
+                "file_patterns": [
+                    "~/cms-core/(?!src/|composer\\.json$)~"
+                ]
+            }
+        }
+    },
+    "scripts": {
+        "prefix-namespaces": "strauss",
+        "post-install-cmd": [
+            "@prefix-namespaces"
+        ],
+        "post-update-cmd": [
+            "@prefix-namespaces"
+        ],
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "lint": "phpcs",
+        "e2e": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash ../../e2e/run.sh"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+  The WordPress Coding Standards on the plugin as it ships: what WordPress asks of the code a plugin runs —
+  escaping, sanitizing, nonces, prepared queries, internationalization, the functions of WordPress rather than
+  those of PHP, compatibility with the PHP versions the plugin supports.
+
+  The layout of the code follows PSR-12, as the core it shares with the Drupal module: classes in PSR-4 files,
+  camelCase methods, spaces, short arrays. The sniffs of WordPress that only say another layout are left out,
+  and PSR-12 checks the layout instead.
+-->
+<ruleset name="Delta-QA WordPress plugin">
+    <description>WordPress Coding Standards on the plugin, its layout in PSR-12</description>
+
+    <file>.</file>
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/vendor-prefixed/*</exclude-pattern>
+    <exclude-pattern>/tests/*</exclude-pattern>
+    <exclude-pattern>/build/*</exclude-pattern>
+    <exclude-pattern>/languages/*</exclude-pattern>
+    <exclude-pattern>/assets/*\.js$</exclude-pattern>
+    <exclude-pattern>/assets/*\.css$</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <config name="minimum_wp_version" value="6.5"/>
+    <config name="testVersion" value="8.1-"/>
+
+    <rule ref="WordPress-Extra">
+        <!-- Layout: PSR-12 below. -->
+        <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+        <exclude name="Generic.Functions.OpeningFunctionBraceKernighanRitchie"/>
+        <exclude name="Generic.Classes.OpeningBraceSameLine"/>
+        <exclude name="Generic.WhiteSpace.ArbitraryParenthesesSpacing"/>
+        <exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing"/>
+        <exclude name="WordPress.WhiteSpace"/>
+        <exclude name="WordPress.Arrays"/>
+        <exclude name="NormalizedArrays.Arrays.ArrayBraceSpacing"/>
+        <exclude name="NormalizedArrays.Arrays.CommaAfterLast"/>
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+        <exclude name="WordPress.PHP.YodaConditions"/>
+        <!-- Names: PSR-4 classes, camelCase methods, as the core. -->
+        <exclude name="WordPress.Files.FileName"/>
+        <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+        <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+    </rule>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="delta-qa"/>
+            </property>
+        </properties>
+    </rule>
+
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="delta_qa"/>
+                <element value="DeltaQa"/>
+                <element value="DELTA_QA"/>
+            </property>
+        </properties>
+    </rule>
+
+    <rule ref="PSR12">
+        <!-- A sentence to translate stays one literal, however long: the length of a line is left to the reader. -->
+        <exclude name="Generic.Files.LineLength"/>
+        <!-- The main file of a plugin declares its header and stops when loaded outside WordPress. -->
+        <exclude name="PSR1.Files.SideEffects.FoundWithSymbols"/>
+    </rule>
+</ruleset>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- The coding standards of Drupal (Coder): what drupal.org checks on a module. -->
+<ruleset name="Delta-QA Drupal module">
+    <description>Drupal and DrupalPractice on the module</description>
+    <file>.</file>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <!-- A module of the tests carries a version, as drupal.org packaging writes it. -->
+    <exclude-pattern>*/tests/modules/*.info.yml</exclude-pattern>
+    <arg name="extensions" value="php,module,inc,install,test,profile,theme,info,yml"/>
+    <arg value="sp"/>
+    <rule ref="Drupal"/>
+    <rule ref="DrupalPractice"/>
+</ruleset>

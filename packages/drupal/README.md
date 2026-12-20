@@ -1,0 +1,53 @@
+# Delta-QA Safe Updates
+
+Update Drupal, your modules and your theme without fear: after each update, Delta-QA checks the pages of your site
+and shows you exactly what changed, before your visitors see it.
+
+## What the module does
+
+- connects the site to your Delta-QA workspace in one window, without copying a key;
+- proposes the pages Delta-QA checks: the home page, one page of each published content type, the most used term of
+  each vocabulary, and, with Commerce, a product page and the cart — yours to change in Delta-QA;
+- tells Delta-QA when an update of Drupal, of a module or of the theme has finished — from the admin, from
+  Automatic Updates, or with Composer on the command line, seen at the next cron run — and Delta-QA checks the site;
+- offers « Verify now »;
+- shows, in the admin, when a check is waiting for your review.
+
+The calls to Delta-QA leave from the queue of Drupal, at cron: the admin never waits for them.
+
+## Requirements
+
+- Drupal 10.3 or later, or Drupal 11;
+- PHP 8.1 or later, with sodium;
+- cron running, as on any Drupal site;
+- a Delta-QA account (one is created in the connection window).
+
+## Installation
+
+```sh
+composer require drupal/delta_qa
+```
+
+Install the module, then open *Configuration > Web services > Delta-QA* and choose « Connect to Delta-QA ».
+The connection is kept sealed in the state of the site, with a key derived from `hash_salt`: it never goes into
+the exported configuration. Changing `hash_salt` asks to connect again.
+
+An On-Premise installation of Delta-QA sets its address in `settings.php`:
+
+```php
+$settings['delta_qa_app_url'] = 'https://delta-qa.example.com';
+```
+
+Uninstalling the module revokes its access to Delta-QA and forgets the connection.
+
+## Permissions
+
+Everything the module shows and does needs the *Administer site configuration* permission.
+
+## Support
+
+support@delta-qa.com — please quote the ticket an error carries.
+
+## License
+
+GPL-2.0-or-later.

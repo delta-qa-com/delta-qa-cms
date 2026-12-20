@@ -1,0 +1,421 @@
+openapi: 3.1.0
+info:
+  title: Delta-QA CMS API
+  version: "1"
+  description: |
+    The extension of a WordPress or Drupal site links the site to a workspace of Delta-QA, lists the pages
+    Delta-QA visits, sets the three boxes that say which updates launch a verification, and says each update
+    of the site once it has finished. Delta-QA verifies the pages; a person judges what changed, in Delta-QA.
+
+    This contract is frozen once published: a version accepts what is added (an endpoint, an optional field,
+    a field of an answer, an error code, a value of an enumeration — a client tolerates the ones it does not
+    know). Removing, renaming, making mandatory or changing a meaning is a new version.
+
+    Every request carries `Authorization: Bearer <token>`: the access token of the authorization a person
+    gave the extension on a workspace, or an API key of the workspace (`dqa_…`). The workspace is the
+    token's: no address names one, and one token reaches every site of its workspace. A site of another
+    workspace is unknown (SITE_NOT_FOUND). Writing needs a token whose role can edit (MAINTAINER); reading
+    needs a token of the workspace, whatever its role.
+
+    A request body declares its length (`Content-Length`). A body sent without one — with a
+    `Transfer-Encoding`, in chunks — is refused `411 LENGTH_REQUIRED` before a byte of it is read. A body
+    declared larger than 524288 bytes is refused `413 REQUEST_TOO_LARGE`, before it is read.
+
+    The extension calls from a deferred task of its CMS (WP-Cron, the queue of Drupal), never while a page of
+    the admin loads; an update of several extensions at once makes one call — one per twenty of them beyond,
+    which the verification still waiting its turn takes together.
+servers:
+  - url: https://app.delta-qa.com/api/cms/v1
+security:
+  - bearer: []
+paths:
+  /sites:
+    post:
+      operationId: createSite
+      summary: Links the site of the extension, and answers its identifier
+      description: |
+        The site is created in the workspace of the token, at its address, with what its CMS declares; its
+        three boxes are ticked and it visits no page yet (201). The extension keeps its identifier and names it
+        in every address. A workspace holds one site per address: when it already holds one there — an
+        extension installed again —, that site is answered (200), what its CMS declares recorded as
+        `PUT /sites/{siteId}` records it, its boxes and its pages kept. A site of another workspace at the same
+        address is never found: the address may be a site in two workspaces. A site counts against
+        the offer of the organization: beyond, a new site is refused (402 PLAN_LIMIT_REACHED, `params` naming
+        `limit`, `current`, `max`, `plan`). Delta-QA visits the site from the Internet: an address local by its
+        writing — a private address, `localhost`, a name under `.local`, `.internal`, `.home.arpa` — is refused
+        (400 SITE_ADDRESS_PRIVATE, `params.field`, never the address) unless the installation opens its private
+        network; a public name that leads to a private address is refused when Delta-QA visits it. A site on a
+        private network is verified by an On-Premise installation. Nothing is written for a refused site.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteRequest" }
+      responses:
+        "200":
+          description: The workspace already holds a site at this address; its declarations are recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedSite" }
+        "201":
+          description: The site is created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedSite" }
+        "411": { $ref: "#/components/responses/LengthRequired" }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    get:
+      operationId: readSite
+      summary: Reads the state of the site — what the notice of the admin shows
+      description: |
+        What the CMS declared, the three boxes, and the last finished verification of the site: when it
+        finished, its pages « En attente » — a difference no one has judged yet —, the updates that launched it,
+        and where a person opens it in Delta-QA. Before the first verification, `lastVerification` is absent. When the latest verification
+        could not finish after it — the site could not be visited —, `lastFailedVerification` says why, by its
+        code; a verification finished since makes it absent. Nothing is written.
+      responses:
+        "200":
+          description: The state of the site
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        default: { $ref: "#/components/responses/Error" }
+    put:
+      operationId: declareSite
+      summary: Records what the CMS of the site declares now
+      description: |
+        Its name, its CMS and version, its language and time zone — the next verifications visit in that
+        language and time zone. The address of a site never changes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeclarationsRequest" }
+      responses:
+        "204": { description: The declarations are recorded }
+        "411": { $ref: "#/components/responses/LengthRequired" }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}/pages:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    get:
+      operationId: readPages
+      summary: Reads the pages the site visits, in the order of its list
+      description: Nothing is written.
+      responses:
+        "200":
+          description: The pages, in order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Page" }
+        default: { $ref: "#/components/responses/Error" }
+    put:
+      operationId: listPages
+      summary: Makes the list sent the list of the site
+      description: |
+        The extension proposes the pages, a person adds and removes them: the list sent becomes the list of
+        the site, all at once or not at all. A page at an address not visited enters at the end, in the order sent;
+        a page visited at an address absent from the list leaves it; a page whose type or origin changed
+        leaves the list and enters it again; the others keep their place. An address sent twice refuses the
+        list (400 SITE_PAGE_LISTED_TWICE, `params.url`); a page the contract refuses is named by its rank
+        (VALIDATION_ERROR, `params.field`: `2.url`); a page local by its writing is refused as `POST /sites`
+        refuses an address (400 SITE_ADDRESS_PRIVATE, `params.field`: `2.url`). Nothing is written for a
+        refused list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 100
+              items: { $ref: "#/components/schemas/PageRequest" }
+      responses:
+        "204": { description: The list is recorded }
+        "411": { $ref: "#/components/responses/LengthRequired" }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}/photo:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    get:
+      operationId: readPhoto
+      summary: Reads the latest photo of a page of the site, in small
+      description: |
+        The page is named by its address, as the list of the pages names it. The photo is the one the latest
+        verification that visited the page took, reduced, in JPEG: the admin of the CMS shows it. A page no
+        verification visited yet has no photo (404 SITE_PHOTO_NOT_FOUND, `params.url`); an address that is not
+        an absolute http or https address is refused (400 VALIDATION_ERROR, `params.field`: `url`). Reading
+        needs a token of the workspace, whatever its role. Nothing is written.
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: The address of the page, as the list of the pages names it
+          schema: { type: string, format: uri, maxLength: 2048 }
+      responses:
+        "200":
+          description: The photo, in JPEG
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}/auto-verify:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    get:
+      operationId: readAutoVerify
+      summary: Reads the three boxes of the site
+      description: Which updates launch a verification by themselves. Nothing is written.
+      responses:
+        "200":
+          description: The boxes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AutoVerify" }
+        default: { $ref: "#/components/responses/Error" }
+    put:
+      operationId: setAutoVerify
+      summary: Sets the three boxes of the site, all three
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AutoVerify" }
+      responses:
+        "204": { description: The boxes are recorded }
+        "411": { $ref: "#/components/responses/LengthRequired" }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}/updates:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    post:
+      operationId: updateFinished
+      summary: Says an update of the site has just finished — Delta-QA decides whether to verify it
+      description: |
+        When the box of its kind is ticked, Delta-QA verifies the site (202), the verification naming what the
+        update moved; otherwise nothing happens (204) — the extension chooses nothing. One verification per
+        site: a verification still waiting its turn takes the update too, and names it beside the others it
+        received. A verification already visiting the pages refuses it (409 SITE_VERIFICATION_BUSY): the
+        extension sends it again once the verification is over. A site without a page refuses it
+        (409 SITE_WITHOUT_PAGE); once the organization has used the checkpoints its offer allows this month,
+        it is refused (402 PLAN_LIMIT_REACHED). `automatic` says the CMS made the update by itself, no person
+        in the admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateRequest" }
+      responses:
+        "202":
+          description: The box of its kind is ticked; the site will be verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Launch" }
+        "204": { description: The box of its kind is unticked; nothing happens }
+        "411": { $ref: "#/components/responses/LengthRequired" }
+        default: { $ref: "#/components/responses/Error" }
+  /sites/{siteId}/verifications:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    post:
+      operationId: verifyNow
+      summary: « Vérifier maintenant » — verifies the site now
+      description: |
+        Verifies the site whatever its boxes. One verification per site: a verification still waiting its turn
+        takes this launch too; one already visiting the pages is handed back. A site without a page is refused
+        (409 SITE_WITHOUT_PAGE); once the organization has used the checkpoints its offer allows this month,
+        the launch is refused (402 PLAN_LIMIT_REACHED).
+      responses:
+        "202":
+          description: The site will be verified, or is being verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Launch" }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    SiteId:
+      name: siteId
+      in: path
+      required: true
+      description: The identifier `POST /sites` answered
+      schema: { type: string }
+  responses:
+    LengthRequired:
+      description: |
+        The body does not declare its length: it was sent with a `Transfer-Encoding`, in chunks.
+        LENGTH_REQUIRED, before a byte of it is read. Send it with its `Content-Length`.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error:
+      description: A refusal, or a failure of Delta-QA
+      headers:
+        WWW-Authenticate:
+          description: |
+            The Bearer challenge of a 401. It names `resource_metadata` (RFC 9728): where this API describes itself
+            and names the authorization server an extension asks for its token, in one window (OAuth 2.1, PKCE)
+          schema: { type: string }
+        Retry-After:
+          description: Seconds to wait, with SERVER_STARTING
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Cms:
+      type: string
+      description: The CMS that runs the site.
+      enum: [WORDPRESS, DRUPAL]
+    UpdateKind:
+      type: string
+      description: What an update moved — the CMS itself, one extension or more (a plugin, a module), or the theme. Each kind has its box.
+      enum: [CORE, EXTENSION, THEME]
+    PageOrigin:
+      type: string
+      description: Who put a page in the list — the extension proposed it, or a person added it.
+      enum: [EXTENSION, PERSON]
+    ErrorCode:
+      type: string
+      enum: [AUTH_REQUIRED, TOKEN_EXPIRED, INVALID_TOKEN, API_KEY_INVALID, WORKSPACE_TOKEN_REQUIRED,
+             ORIGIN_FORBIDDEN, WORKSPACE_FORBIDDEN, INSUFFICIENT_ROLE, WORKSPACE_NOT_FOUND, NOT_FOUND,
+             METHOD_NOT_ALLOWED, UNSUPPORTED_MEDIA_TYPE, VALIDATION_ERROR, SERVER_STARTING, INTERNAL_ERROR,
+             LENGTH_REQUIRED, REQUEST_TOO_LARGE, PLAN_LIMIT_REACHED, SITE_NOT_FOUND, SITE_ADDRESS_PRIVATE,
+             SITE_PAGE_LISTED_TWICE, SITE_WITHOUT_PAGE, SITE_VERIFICATION_BUSY, SITE_PHOTO_NOT_FOUND]
+    Error:
+      type: object
+      required: [code, message, params, ticket]
+      properties:
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        message: { type: string, description: "What the code means, in a sentence" }
+        params:
+          type: object
+          description: What the refusal names — a field (`field`), an address (`url`), a site (`siteId`)
+          additionalProperties: true
+        ticket: { type: string, description: "This occurrence, to quote to the support" }
+    SiteRequest:
+      type: object
+      additionalProperties: false
+      required: [url, name, cms, cmsVersion, language, timezone]
+      properties:
+        url: { type: string, format: uri, maxLength: 2048, description: "The address of the site, absolute http or https, as the CMS names it" }
+        name: { type: string, minLength: 1, maxLength: 200, description: "The name the screens show" }
+        cms: { $ref: "#/components/schemas/Cms" }
+        cmsVersion: { type: string, minLength: 1, maxLength: 50, description: "The version of the CMS, as it names it" }
+        language: { type: string, description: "The BCP 47 language the CMS declares" }
+        timezone: { type: string, description: "The IANA time zone the CMS declares" }
+    DeclarationsRequest:
+      type: object
+      additionalProperties: false
+      required: [name, cms, cmsVersion, language, timezone]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200, description: "The name the screens show" }
+        cms: { $ref: "#/components/schemas/Cms" }
+        cmsVersion: { type: string, minLength: 1, maxLength: 50, description: "The version of the CMS, as it names it" }
+        language: { type: string, description: "The BCP 47 language the CMS declares" }
+        timezone: { type: string, description: "The IANA time zone the CMS declares" }
+    CreatedSite:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "The identifier of the site, named in every address" }
+    Site:
+      type: object
+      required: [id, url, name, cms, cmsVersion, language, timezone, autoVerify]
+      properties:
+        id: { type: string }
+        url: { type: string, description: "Its address" }
+        name: { type: string }
+        cms: { $ref: "#/components/schemas/Cms" }
+        cmsVersion: { type: string }
+        language: { type: string }
+        timezone: { type: string }
+        autoVerify: { $ref: "#/components/schemas/AutoVerify" }
+        lastVerification: { $ref: "#/components/schemas/Verification" }
+        lastFailedVerification: { $ref: "#/components/schemas/FailedVerification" }
+    Verification:
+      type: object
+      description: The last finished verification of the site.
+      required: [id, completedAt, pendingPages, url, launches]
+      properties:
+        id: { type: string }
+        completedAt: { type: string, format: date-time }
+        pendingPages: { type: integer, minimum: 0, description: "Its pages « En attente »: a difference no one has judged yet" }
+        url: { type: string, format: uri, description: "Where a person opens it in Delta-QA" }
+        launches:
+          type: array
+          description: |
+            The updates that launched it, in the order received, each as its extension named it — the pieces of
+            software of one update in one line, `name from → to` separated by `, ` (`WooCommerce 9.4 → 9.5`);
+            empty when only « Vérifier maintenant » launched it
+          items: { type: string }
+    FailedVerification:
+      type: object
+      description: The latest verification of the site, when it could not finish and none has finished since.
+      required: [id, launchedAt]
+      properties:
+        id: { type: string }
+        launchedAt: { type: string, format: date-time }
+        code:
+          type: string
+          description: |
+            Why it could not finish — `SITE_LOCAL_ACCESS_NOT_ALLOWED` when the site asks for a local address;
+            absent when it was cancelled
+        ticket: { type: string, description: "What support asks for; absent without one" }
+    PageRequest:
+      type: object
+      additionalProperties: false
+      required: [url, origin]
+      properties:
+        url: { type: string, format: uri, maxLength: 2048, description: "The address of the page, absolute http or https" }
+        pageType: { type: string, minLength: 1, maxLength: 100, description: "Its type as the CMS names it; absent when it has none" }
+        origin: { $ref: "#/components/schemas/PageOrigin" }
+    Page:
+      type: object
+      required: [url, origin, addedAt]
+      properties:
+        url: { type: string }
+        pageType: { type: string, description: "Absent when it has none" }
+        origin: { $ref: "#/components/schemas/PageOrigin" }
+        addedAt: { type: string, format: date-time, description: "When it entered the list" }
+    AutoVerify:
+      type: object
+      additionalProperties: false
+      required: [core, extensions, theme]
+      properties:
+        core: { type: boolean, description: "An update of the CMS itself launches a verification" }
+        extensions: { type: boolean, description: "An update of an extension launches a verification" }
+        theme: { type: boolean, description: "An update of the theme launches a verification" }
+    UpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [kind, automatic, items]
+      properties:
+        kind: { $ref: "#/components/schemas/UpdateKind" }
+        automatic: { type: boolean, description: "The CMS made the update by itself, no person in the admin" }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: "#/components/schemas/UpdateItem" }
+    UpdateItem:
+      type: object
+      additionalProperties: false
+      required: [name, from, to]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, description: "The piece of software moved" }
+        from: { type: string, minLength: 1, maxLength: 40, description: "Its version before" }
+        to: { type: string, minLength: 1, maxLength: 40, description: "Its version after" }
+    Launch:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "The identifier of the launch of the verification" }

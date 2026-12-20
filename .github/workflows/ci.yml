@@ -1,0 +1,249 @@
+# The tests on each push and pull request. The PHP core: its unit tests on every PHP version it supports, its
+# static analysis, and its contract tests against a mock of contract/openapi/v1.yaml. The WordPress plugin: its
+# unit tests on every PHP version it supports, its static analysis, its translation template, the WordPress Coding
+# Standards, Plugin Check on the plugin as it ships, and the end-to-end test: WordPress in Docker links a site to a
+# stand-in for Delta-QA served by the contract, and an update of an extension is said to it. The Drupal module: its
+# unit and kernel tests, PHPStan with phpstan-drupal and the Drupal Coding Standards on the oldest and the newest
+# Drupal it supports, and the same end-to-end test with Drupal.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/core
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4", "8.5"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json
+          coverage: none
+          tools: composer
+      - run: composer validate --strict --no-check-lock
+      # A library ships no lock file: each PHP version resolves the tools it can run (PHPUnit 10 on PHP 8.1).
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit --testsuite unit
+
+  phpstan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  contract:
+    runs-on: ubuntu-latest
+    env:
+      DELTAQA_CMS_MOCK_URL: http://127.0.0.1:4010
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: curl, json
+          coverage: none
+          tools: composer
+      - run: composer update --no-interaction --no-progress
+      # --errors: a request the contract refuses is answered 422, and the test that sent it fails.
+      - name: Start the mock of the contract
+        run: |
+          npx --yes @stoplight/prism-cli@5.16.0 mock --errors --host 127.0.0.1 --port 4010 \
+            ../../contract/openapi/v1.yaml > "$RUNNER_TEMP/prism.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -s -o /dev/null -H "Authorization: Bearer probe" "$DELTAQA_CMS_MOCK_URL/sites/probe"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/prism.log"
+          exit 1
+      - run: vendor/bin/phpunit --testsuite contract
+      - name: The log of the mock
+        if: failure()
+        run: cat "$RUNNER_TEMP/prism.log"
+
+  wordpress-unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/wordpress
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4", "8.5"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: json, sodium
+          coverage: none
+          tools: composer
+      - run: composer validate --strict --no-check-lock
+      # The update copies the core under the plugin's own namespace (Strauss), as it ships.
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit --testsuite unit
+
+  wordpress-phpstan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/wordpress
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: sodium
+          coverage: none
+          tools: composer, wp-cli
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      # The template lists every text of the plugin: a text added without it fails here.
+      - name: The translation template is up to date
+        run: |
+          wp i18n make-pot . "$RUNNER_TEMP/delta-qa.pot" --exclude=vendor,vendor-prefixed,tests,build --skip-audit
+          diff <(grep -E '^(msgid|msgctxt|msgid_plural) ' languages/delta-qa.pot | sort) \
+               <(grep -E '^(msgid|msgctxt|msgid_plural) ' "$RUNNER_TEMP/delta-qa.pot" | sort)
+
+  wordpress-phpcs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/wordpress
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: sodium
+          coverage: none
+          tools: composer
+      - run: composer update --no-interaction --no-progress
+      # phpcs.xml.dist: the WordPress Coding Standards, the layout in PSR-12.
+      - run: vendor/bin/phpcs --no-colors
+
+  wordpress-plugin-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: sodium
+          coverage: none
+          tools: composer
+      - name: Build the plugin as it ships
+        working-directory: packages/wordpress
+        run: |
+          composer update --no-interaction --no-progress
+          mkdir -p "$RUNNER_TEMP/delta-qa"
+          rsync -a --delete --exclude-from=.distignore --exclude=.distignore ./ "$RUNNER_TEMP/delta-qa/"
+      # load_plugin_textdomain loads the French translation the plugin ships with.
+      - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: ${{ runner.temp }}/delta-qa
+          slug: delta-qa
+          ignore-codes: PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
+
+  wordpress-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # WordPress, the plugin as it ships, and the stand-in for Delta-QA, in Docker; the same command as on a computer.
+      - run: bash e2e/run.sh wordpress
+
+  drupal-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/drupal
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Drupal the module supports, on the oldest PHP it supports; the newest, on its oldest PHP.
+          # PHPStan reads the newest only: its deprecation rules look ahead to the next major, and the PHPStan 1 and
+          # PHPUnit 9 of Drupal 10 do not know the PHPUnit attributes of the tests.
+          - drupal: "^10.3"
+            php: "8.1"
+            checks: phpunit phpcs
+          - drupal: "^11"
+            php: "8.3"
+            checks: phpunit phpstan phpcs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer
+      - run: composer validate --strict --no-check-lock
+      # A Drupal project with drupal/core-dev, the module and the core copied into it as they ship; then PHPUnit,
+      # PHPStan and Coder: the same command as on a computer.
+      - run: |
+          read -ra checks <<<"$CHECKS"
+          bash scripts/check.sh "${checks[@]}"
+        env:
+          DRUPAL: ${{ matrix.drupal }}
+          CHECKS: ${{ matrix.checks }}
+
+  drupal-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Drupal, the module as it ships, and the stand-in for Delta-QA, in Docker; the same command as on a computer.
+      - run: bash e2e/run.sh drupal

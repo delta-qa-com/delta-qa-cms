@@ -1,0 +1,185 @@
+# French translation of Delta-QA Safe Updates.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: delta_qa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+msgid "After each update of Drupal, of a module or of the theme, Delta-QA verifies the pages of your site and shows you what changed."
+msgstr "Après chaque mise à jour de Drupal, d’un module ou du thème, Delta-QA vérifie les pages de votre site et vous montre ce qui a changé."
+
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+msgid "Verify the pages of this site after each update."
+msgstr "Vérifier les pages de ce site après chaque mise à jour."
+
+msgid "Delta-QA: the finished updates"
+msgstr "Delta-QA : les mises à jour terminées"
+
+msgid "Delta-QA verifies the pages of this site after each update."
+msgstr "Delta-QA vérifie les pages de ce site après chaque mise à jour."
+
+msgid "Link this site to Delta-QA"
+msgstr "Relier ce site à Delta-QA"
+
+msgid "A window opens: you sign in, or you create your account. No key to copy."
+msgstr "Une fenêtre s’ouvre : vous vous connectez, ou vous créez votre compte. Aucune clé à copier."
+
+msgid "Connect to Delta-QA"
+msgstr "Se connecter à Delta-QA"
+
+msgid "Delta-QA connects only from a site in https."
+msgstr "Delta-QA se connecte seulement depuis un site en https."
+
+msgid "This site is linked to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
+msgstr "Ce site est relié à Delta-QA : <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">Voir dans Delta-QA</a>"
+
+msgid "See in Delta-QA"
+msgstr "Voir dans Delta-QA"
+
+msgid "Back to Delta-QA"
+msgstr "Revenir à Delta-QA"
+
+msgid "Verify automatically after an update of"
+msgstr "Vérifier automatiquement après une mise à jour de"
+
+msgid "Drupal"
+msgstr "Drupal"
+
+msgid "Modules"
+msgstr "Modules"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "The updates Automatic Updates makes by itself count too."
+msgstr "Les mises à jour qu’Automatic Updates fait de lui-même comptent aussi."
+
+msgid "Without waiting for an update"
+msgstr "Sans attendre une mise à jour"
+
+msgid "Verify now"
+msgstr "Vérifier maintenant"
+
+msgid "Always possible, here or in Delta-QA."
+msgstr "Toujours possible, ici ou dans Delta-QA."
+
+msgid "Save configuration"
+msgstr "Enregistrer la configuration"
+
+msgid "The configuration options have been saved."
+msgstr "Les options de configuration ont été enregistrées."
+
+msgid "Status message"
+msgstr "Message d'état"
+
+msgid "Warning message"
+msgstr "Message d'avertissement"
+
+msgid "Error message"
+msgstr "Message d'erreur"
+
+msgid "Automatic verification active: @updates."
+msgstr "Vérification automatique active : @updates."
+
+msgid "Automatic verification off: « Verify now » stays possible."
+msgstr "Vérification automatique désactivée : « Vérifier maintenant » reste possible."
+
+msgid "Delta-QA is verifying this site: the result appears here and in Delta-QA."
+msgstr "Delta-QA vérifie ce site : le résultat s’affiche ici et dans Delta-QA."
+
+msgid "Delta-QA is verifying your pages…"
+msgstr "Delta-QA vérifie vos pages…"
+
+msgid "First photo taken: the pages of this site are verified."
+msgstr "Première photo prise : les pages de ce site sont vérifiées."
+
+msgid "The latest photo of the home page"
+msgstr "La dernière photo de la page d’accueil"
+
+msgid "No photo of the home page yet."
+msgstr "Pas encore de photo de la page d’accueil."
+
+msgid "See the verification"
+msgstr "Voir la vérification"
+
+msgid "The verification could not finish."
+msgstr "La vérification n’a pas pu se terminer."
+
+msgid "The verification could not finish. Ticket to quote to the support: @ticket"
+msgstr "La vérification n’a pas pu se terminer. Ticket à citer au support : @ticket"
+
+msgid "A verification waits for your judgement."
+msgstr "Une vérification attend votre jugement."
+
+msgid "Delta-QA: a page changed at the latest verification. @verdict"
+msgstr "Delta-QA : une page a changé à la dernière vérification. @verdict"
+
+msgid "Delta-QA: 1 page changed at the latest verification. @verdict"
+msgid_plural "Delta-QA: @count pages changed at the latest verification. @verdict"
+msgstr[0] "Delta-QA : @count page a changé à la dernière vérification. @verdict"
+msgstr[1] "Delta-QA : @count pages ont changé à la dernière vérification. @verdict"
+
+msgid "Delta-QA: a page changed after @updates. @verdict"
+msgstr "Delta-QA : une page a changé après @updates. @verdict"
+
+msgid "Delta-QA: 1 page changed after @updates. @verdict"
+msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
+msgstr[0] "Delta-QA : @count page a changé après @updates. @verdict"
+msgstr[1] "Delta-QA : @count pages ont changé après @updates. @verdict"
+
+msgid "It is up to you to say whether it is an evolution or a regression."
+msgstr "À vous de dire si c'est une évolution ou une régression."
+
+msgid "Home page"
+msgstr "Accueil"
+
+msgid "Product page"
+msgstr "Fiche produit"
+
+msgid "Cart"
+msgstr "Panier"
+
+msgid "The connection was cancelled. Nothing was linked."
+msgstr "La connexion a été annulée. Rien n’a été relié."
+
+msgid "Delta-QA refused the connection (@error). Connect again."
+msgstr "Delta-QA a refusé la connexion (@error). Connectez-vous de nouveau."
+
+msgid "The connection window came back too late, or twice. Connect again."
+msgstr "La fenêtre de connexion est revenue trop tard, ou deux fois. Connectez-vous de nouveau."
+
+msgid "This site has no default time zone: choose one in Regional settings, then connect again."
+msgstr "Ce site n’a pas de fuseau horaire par défaut : choisissez-en un dans Paramètres régionaux, puis connectez-vous de nouveau."
+
+msgid "The connection to Delta-QA can no longer be read: the hash_salt of settings.php changed. Connect again."
+msgstr "La connexion à Delta-QA ne peut plus être lue : le hash_salt de settings.php a changé. Connectez-vous de nouveau."
+
+msgid "This site is not linked to Delta-QA: connect to Delta-QA first."
+msgstr "Ce site n’est pas relié à Delta-QA : connectez-vous d’abord à Delta-QA."
+
+msgid "This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again."
+msgstr "Ce site n’est plus relié à Delta-QA : il y a été supprimé. Connectez-vous à Delta-QA pour le relier de nouveau."
+
+msgid "Delta-QA could not be reached. Try again in a moment."
+msgstr "Delta-QA n’a pas pu être joint. Réessayez dans un instant."
+
+msgid "Delta-QA refused: @reason Ticket to quote to the support: @ticket"
+msgstr "Delta-QA a refusé : @reason Ticket à citer au support : @ticket"
+
+msgid "Delta-QA was not told of the update @update, so it did not verify the site: @reason Choose « Verify now » to verify it."
+msgstr "Delta-QA n’a pas été prévenu de la mise à jour @update et n’a donc pas vérifié le site : @reason Choisissez « Vérifier maintenant » pour le vérifier."
+
+msgid "a verification of this site was still visiting its pages two hours later."
+msgstr "une vérification de ce site visitait encore ses pages deux heures plus tard."
+
+msgid "the queue of Drupal refused it."
+msgstr "la file d’attente de Drupal l’a refusée."

@@ -1,0 +1,48 @@
+{
+    "name": "delta-qa/cms-core",
+    "description": "Delta-QA Safe Updates: the PHP core shared by the WordPress plugin and the Drupal module",
+    "type": "library",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://delta-qa.com",
+    "keywords": ["wordpress", "drupal", "updates", "visual regression", "delta-qa"],
+    "authors": [
+        {
+            "name": "Delta-QA",
+            "email": "support@delta-qa.com",
+            "homepage": "https://delta-qa.com"
+        }
+    ],
+    "support": {
+        "email": "support@delta-qa.com",
+        "source": "https://github.com/delta-qa-com/delta-qa-cms"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "ext-curl": "*",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || ^13.0",
+        "symfony/yaml": "^6.4 || ^7.0 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DeltaQa\\Cms\\Core\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DeltaQa\\Cms\\Core\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit --testsuite unit",
+        "test:contract": "phpunit --testsuite contract",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

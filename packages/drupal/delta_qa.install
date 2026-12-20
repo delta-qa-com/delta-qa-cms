@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall of Delta-QA Safe Updates.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ *
+ * Notes the versions as they are: what was installed before is no update.
+ */
+function delta_qa_install(bool $is_syncing): void {
+  $updates = \Drupal::service('delta_qa.update_watch');
+  $updates->snapshot();
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Withdraws the access of this site at Delta-QA, then forgets everything the
+ * module keeps.
+ */
+function delta_qa_uninstall(bool $is_syncing): void {
+  $uninstallation = \Drupal::service('delta_qa.uninstallation');
+  $uninstallation->run();
+}
