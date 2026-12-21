@@ -127,3 +127,6 @@ bash scripts/drupal-org-push.sh 1.0.0
 
 The script pushes the history of `packages/drupal` to the branch `1.0.x` of `git.drupal.org:project/delta_qa.git`,
 and the tag `1.0.0` on it. Then, on the project page of Drupal.org, « Add release » on that tag publishes the version.
+
+Drupal sites get the French translation from localize.drupal.org, never from the module: once a release exists, import
+`packages/drupal/translations/delta_qa.fr.po` on the French page of the project at localize.drupal.org.
