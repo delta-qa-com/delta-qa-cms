@@ -29,7 +29,7 @@ user data.
 |---|---|
 | `packages/core` | `delta-qa/cms-core`, the PHP core both extensions share: the client of the Delta-QA CMS API and the one-window connection (OAuth 2.1, PKCE) |
 | `packages/wordpress` | the WordPress plugin, a thin adapter of the core: it carries its own copy of the core under the `DeltaQa\WordPress\Vendor\` namespace, so another plugin cannot load a different version |
-| `packages/drupal` | the Drupal module `delta_qa`, a thin adapter of the core: it requires the core with Composer, as Drupal sites install their modules |
+| `packages/drupal` | the Drupal module `delta_qa`, a thin adapter of the core: it carries its own copy of the core under `src/CmsCore` and the `Drupal\delta_qa\CmsCore\` namespace, built by `scripts/build.sh`, so it needs no package from outside Drupal |
 | `contract/openapi/v1.yaml` | the Delta-QA CMS API v1, the contract the core is tested against |
 
 ## The core

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\Cms\Core\Exception\AuthorizationResponseException;
-use DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\Cms\Core\Exception\NotConnectedException;
-use DeltaQa\Cms\Core\Exception\OAuthErrorException;
-use DeltaQa\Cms\Core\Exception\SiteNotFoundException;
+use Drupal\delta_qa\CmsCore\Exception\ApiException;
+use Drupal\delta_qa\CmsCore\Exception\AuthorizationResponseException;
+use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
+use Drupal\delta_qa\CmsCore\Exception\NotConnectedException;
+use Drupal\delta_qa\CmsCore\Exception\OAuthErrorException;
+use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\delta_qa\Exception\NoAuthorizationUnderWayException;

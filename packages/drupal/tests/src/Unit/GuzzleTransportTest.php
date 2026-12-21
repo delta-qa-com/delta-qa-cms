@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Unit;
 
-use DeltaQa\Cms\Core\Exception\TransportException;
-use DeltaQa\Cms\Core\Http\HttpRequest;
+use Drupal\delta_qa\CmsCore\Exception\TransportException;
+use Drupal\delta_qa\CmsCore\Http\HttpRequest;
 use Drupal\delta_qa\Http\GuzzleTransport;
 use Drupal\Tests\UnitTestCase;
 use GuzzleHttp\Client;

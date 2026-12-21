@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\OAuth\Connection;
-use DeltaQa\Cms\Core\OAuth\ConnectionStore;
+use Drupal\delta_qa\CmsCore\OAuth\Connection;
+use Drupal\delta_qa\CmsCore\OAuth\ConnectionStore;
 use Drupal\Core\State\StateInterface;
 use Drupal\delta_qa\Exception\UnreadableSecretException;
 

@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\CmsApiClient;
-use DeltaQa\Cms\Core\Endpoint;
-use DeltaQa\Cms\Core\Exception\SiteNotFoundException;
-use DeltaQa\Cms\Core\Http\HttpTransport;
-use DeltaQa\Cms\Core\Model\AutoVerify;
-use DeltaQa\Cms\Core\Model\Launch;
-use DeltaQa\Cms\Core\Model\Photo;
-use DeltaQa\Cms\Core\Model\Site;
-use DeltaQa\Cms\Core\Model\Update;
-use DeltaQa\Cms\Core\OAuth\OAuthClient;
-use DeltaQa\Cms\Core\OAuth\OAuthTokenSource;
-use DeltaQa\Cms\Core\OAuth\PendingAuthorization;
-use DeltaQa\Cms\Core\SystemClock;
+use Drupal\delta_qa\CmsCore\CmsApiClient;
+use Drupal\delta_qa\CmsCore\Endpoint;
+use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
+use Drupal\delta_qa\CmsCore\Http\HttpTransport;
+use Drupal\delta_qa\CmsCore\Model\AutoVerify;
+use Drupal\delta_qa\CmsCore\Model\Launch;
+use Drupal\delta_qa\CmsCore\Model\Photo;
+use Drupal\delta_qa\CmsCore\Model\Site;
+use Drupal\delta_qa\CmsCore\Model\Update;
+use Drupal\delta_qa\CmsCore\OAuth\OAuthClient;
+use Drupal\delta_qa\CmsCore\OAuth\OAuthTokenSource;
+use Drupal\delta_qa\CmsCore\OAuth\PendingAuthorization;
+use Drupal\delta_qa\CmsCore\SystemClock;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
@@ -110,7 +110,7 @@ final class Linking {
    *
    * @throws \Drupal\delta_qa\Exception\ReturnAddressRefusedException
    *   When the admin cannot receive the return.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    */
   public function start(int $userId): string {
     $return = self::returnAddress();
@@ -138,7 +138,7 @@ final class Linking {
    *
    * @throws \Drupal\delta_qa\Exception\NoAuthorizationUnderWayException
    *   When this person started no connection, or it expired.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    *   When the person refused, or Delta-QA refused the code or the site.
    * @throws \Drupal\delta_qa\Exception\TimezoneNotSetException
    *   When the site has no default time zone.
@@ -200,7 +200,7 @@ final class Linking {
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
    *   When the connection was sealed with another hash_salt.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    */
   public function readSite(): Site {
     return $this->onTheSite(static fn (CmsApiClient $api, string $id): Site => $api->readSite($id));
@@ -212,7 +212,7 @@ final class Linking {
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
    *   When the connection was sealed with another hash_salt.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    */
   public function setAutoVerify(AutoVerify $boxes): void {
     $this->onTheSite(static fn (CmsApiClient $api, string $id) => $api->setAutoVerify($id, $boxes));
@@ -224,7 +224,7 @@ final class Linking {
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
    *   When the connection was sealed with another hash_salt.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    */
   public function verifyNow(): Launch {
     return $this->onTheSite(static fn (CmsApiClient $api, string $id): Launch => $api->verifyNow($id));
@@ -236,13 +236,13 @@ final class Linking {
    * Delta-QA decides, by its boxes, whether to verify the site. Called from
    * the queue of the module, by cron, never while a page loads.
    *
-   * @return \DeltaQa\Cms\Core\Model\Launch|null
+   * @return \Drupal\delta_qa\CmsCore\Model\Launch|null
    *   The verification launched, null when the box of its kind is unticked.
    *
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
    *   When the connection was sealed with another hash_salt.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    *   A SiteVerificationBusyException while a verification visits the pages.
    */
   public function updateFinished(Update $update): ?Launch {
@@ -258,7 +258,7 @@ final class Linking {
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \UnexpectedValueException
    *   When Delta-QA sends another image than a JPEG.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    *   A SitePhotoNotFoundException when no verification took one yet.
    */
   public function homePhoto(): Photo {
@@ -281,7 +281,7 @@ final class Linking {
    * the module offers to connect again, the connection kept, and no call
    * leaves for it any more.
    *
-   * @param \Closure(\DeltaQa\Cms\Core\CmsApiClient, string, string): T $call
+   * @param \Closure(\Drupal\delta_qa\CmsCore\CmsApiClient, string, string): T $call
    *   The call, given the client, the identifier and the address of the site.
    *
    * @return T
@@ -290,7 +290,7 @@ final class Linking {
    * @throws \Drupal\delta_qa\Exception\SiteNotLinkedException
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
    *   When the connection was sealed with another hash_salt.
-   * @throws \DeltaQa\Cms\Core\Exception\DeltaQaException
+   * @throws \Drupal\delta_qa\CmsCore\Exception\DeltaQaException
    *
    * @template T
    */

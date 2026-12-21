@@ -30,10 +30,8 @@ jobs:
             echo "::error::The secret DRUPAL_ORG_SSH_KEY of the repository is not set: nothing is pushed."
             exit 1
           fi
-      # The whole history: git subtree split rebuilds the history of packages/drupal from it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       # The host key of git.drupal.org is pinned: a server that answers with another key is refused.
       - name: The SSH key of the workflow

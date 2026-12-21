@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Kernel;
 
-use DeltaQa\Cms\Core\Exception\OAuthErrorException;
-use DeltaQa\Cms\Core\Exception\SiteNotFoundException;
+use Drupal\delta_qa\CmsCore\Exception\OAuthErrorException;
+use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
 use Drupal\delta_qa\Exception\NoAuthorizationUnderWayException;
 use Drupal\delta_qa\Exception\ReturnAddressRefusedException;
 use Drupal\delta_qa\Linking;

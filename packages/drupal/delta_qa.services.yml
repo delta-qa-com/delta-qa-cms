@@ -4,7 +4,7 @@ services:
     arguments: ['delta_qa']
 
   delta_qa.endpoint:
-    class: DeltaQa\Cms\Core\Endpoint
+    class: Drupal\delta_qa\CmsCore\Endpoint
     factory: ['Drupal\delta_qa\AppUrl', 'endpoint']
 
   delta_qa.transport:

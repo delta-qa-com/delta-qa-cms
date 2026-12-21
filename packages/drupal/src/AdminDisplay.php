@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Campaign;
+use Drupal\delta_qa\CmsCore\Campaign;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Routing\AdminContext;
 use Drupal\Core\Session\AccountInterface;

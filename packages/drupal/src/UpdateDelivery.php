@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\Cms\Core\Exception\SiteNotFoundException;
-use DeltaQa\Cms\Core\Exception\SiteVerificationBusyException;
-use DeltaQa\Cms\Core\Model\Update;
-use DeltaQa\Cms\Core\Model\UpdateItem;
-use DeltaQa\Cms\Core\Model\UpdateKind;
+use Drupal\delta_qa\CmsCore\Exception\ApiException;
+use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
+use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
+use Drupal\delta_qa\CmsCore\Exception\SiteVerificationBusyException;
+use Drupal\delta_qa\CmsCore\Model\Update;
+use Drupal\delta_qa\CmsCore\Model\UpdateItem;
+use Drupal\delta_qa\CmsCore\Model\UpdateKind;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Queue\DelayedRequeueException;
 use Drupal\Core\Queue\QueueFactory;
@@ -67,11 +67,11 @@ final class UpdateDelivery {
    *
    * Nothing is planned when the site is not linked.
    *
-   * @param \DeltaQa\Cms\Core\Model\UpdateKind $kind
+   * @param \Drupal\delta_qa\CmsCore\Model\UpdateKind $kind
    *   What the update moved.
    * @param bool $automatic
    *   Whether Drupal made it by itself.
-   * @param list<\DeltaQa\Cms\Core\Model\UpdateItem> $items
+   * @param list<\Drupal\delta_qa\CmsCore\Model\UpdateItem> $items
    *   What moved, each from its version to the next.
    */
   public function plan(UpdateKind $kind, bool $automatic, array $items): void {

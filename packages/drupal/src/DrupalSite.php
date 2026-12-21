@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Model\Cms;
-use DeltaQa\Cms\Core\Model\SiteDeclarations;
+use Drupal\delta_qa\CmsCore\Model\Cms;
+use Drupal\delta_qa\CmsCore\Model\SiteDeclarations;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Url;

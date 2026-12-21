@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Model\UpdateItem;
-use DeltaQa\Cms\Core\Model\UpdateKind;
+use Drupal\delta_qa\CmsCore\Model\UpdateItem;
+use Drupal\delta_qa\CmsCore\Model\UpdateKind;
 use Drupal\Core\State\StateInterface;
 
 /**
@@ -87,7 +87,7 @@ final class UpdateWatch {
    * @param array<string, array{name: string, version: string}> $now
    *   The versions now.
    *
-   * @return list<\DeltaQa\Cms\Core\Model\UpdateItem>
+   * @return list<\Drupal\delta_qa\CmsCore\Model\UpdateItem>
    *   Each that changed version, in the order of their machine names.
    */
   private static function moved(array $before, array $now): array {

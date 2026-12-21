@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\Cms\Core\OAuth\OAuthClient;
-use DeltaQa\Cms\Core\SystemClock;
-use DeltaQa\Cms\Core\Endpoint;
-use DeltaQa\Cms\Core\Http\HttpTransport;
+use Drupal\delta_qa\CmsCore\Exception\ApiException;
+use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
+use Drupal\delta_qa\CmsCore\OAuth\OAuthClient;
+use Drupal\delta_qa\CmsCore\SystemClock;
+use Drupal\delta_qa\CmsCore\Endpoint;
+use Drupal\delta_qa\CmsCore\Http\HttpTransport;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\State\StateInterface;

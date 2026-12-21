@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Kernel;
 
-use DeltaQa\Cms\Core\Model\PageRequest;
+use Drupal\delta_qa\CmsCore\Model\PageRequest;
 use Drupal\delta_qa\SitePages;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;

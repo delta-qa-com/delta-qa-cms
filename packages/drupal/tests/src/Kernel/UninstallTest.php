@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Kernel;
 
-use DeltaQa\Cms\Core\Exception\TransportException;
+use Drupal\delta_qa\CmsCore\Exception\TransportException;
 use Drupal\Core\Extension\ModuleInstallerInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\delta_qa\Linking;

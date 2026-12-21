@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa\Http;
 
-use DeltaQa\Cms\Core\Exception\TransportException;
-use DeltaQa\Cms\Core\Http\HttpRequest;
-use DeltaQa\Cms\Core\Http\HttpResponse;
-use DeltaQa\Cms\Core\Http\HttpTransport;
+use Drupal\delta_qa\CmsCore\Exception\TransportException;
+use Drupal\delta_qa\CmsCore\Http\HttpRequest;
+use Drupal\delta_qa\CmsCore\Http\HttpResponse;
+use Drupal\delta_qa\CmsCore\Http\HttpTransport;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;

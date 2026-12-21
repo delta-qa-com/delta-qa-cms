@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Kernel;
 
-use DeltaQa\Cms\Core\OAuth\Connection;
+use Drupal\delta_qa\CmsCore\OAuth\Connection;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\State\StateInterface;
 use Drupal\delta_qa\Linking;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Support;
 
-use DeltaQa\Cms\Core\Http\HttpRequest;
-use DeltaQa\Cms\Core\Http\HttpResponse;
-use DeltaQa\Cms\Core\Http\HttpTransport;
+use Drupal\delta_qa\CmsCore\Http\HttpRequest;
+use Drupal\delta_qa\CmsCore\Http\HttpResponse;
+use Drupal\delta_qa\CmsCore\Http\HttpTransport;
 
 /**
  * Delta-QA simulated: answers what it was given, in order, keeps the requests.
@@ -16,14 +16,14 @@ final class FakeTransport implements HttpTransport {
   /**
    * The requests received.
    *
-   * @var list<\DeltaQa\Cms\Core\Http\HttpRequest>
+   * @var list<\Drupal\delta_qa\CmsCore\Http\HttpRequest>
    */
   public array $requests = [];
 
   /**
    * The answers to give.
    *
-   * @var list<\DeltaQa\Cms\Core\Http\HttpResponse|\Throwable>
+   * @var list<\Drupal\delta_qa\CmsCore\Http\HttpResponse|\Throwable>
    */
   private array $answers = [];
 

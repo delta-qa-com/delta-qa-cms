@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa\Form;
 
-use DeltaQa\Cms\Core\Campaign;
-use DeltaQa\Cms\Core\Model\AutoVerify;
+use Drupal\delta_qa\CmsCore\Campaign;
+use Drupal\delta_qa\CmsCore\Model\AutoVerify;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;

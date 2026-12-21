@@ -9,8 +9,8 @@
 #   DOCKER=1 bash scripts/check.sh
 #
 # DRUPAL is the version of Drupal the project requires (^11 by default, ^10.3 for the oldest supported). The project
-# is built once in build/drupal-<version> at the root of the repository; the module and the core are copied into it
-# at each run, as they ship.
+# is built once in build/drupal-<version> at the root of the repository; the module, built as it ships with the core
+# inside it (scripts/build.sh), is copied into it at each run.
 set -euo pipefail
 
 module=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -34,15 +34,14 @@ if [[ ! -f "$project/vendor/bin/phpunit" ]]; then
   composer -d "$project" require --dev "drupal/core-dev:$drupal" -W --no-interaction --no-progress
 fi
 
-echo "▶ The module and the core, copied into the project as they ship"
-composer -d "$project" config repositories.delta-qa-core \
-  "{\"type\": \"path\", \"url\": \"$repo/packages/core\", \"options\": {\"symlink\": false, \"versions\": {\"delta-qa/cms-core\": \"0.1.0\"}}}"
+echo "▶ The module as it ships, the core inside it (scripts/build.sh), copied into the project"
+bash "$module/scripts/build.sh" "$project-module"
 composer -d "$project" config repositories.delta-qa-drupal \
-  "{\"type\": \"path\", \"url\": \"$module\", \"options\": {\"symlink\": false, \"versions\": {\"drupal/delta_qa\": \"1.0.0\"}}}"
+  "{\"type\": \"path\", \"url\": \"$project-module\", \"options\": {\"symlink\": false, \"versions\": {\"drupal/delta_qa\": \"1.0.0\"}}}"
 if composer -d "$project" show drupal/delta_qa >/dev/null 2>&1; then
-  composer -d "$project" reinstall drupal/delta_qa delta-qa/cms-core --no-interaction --no-progress -q
+  composer -d "$project" reinstall drupal/delta_qa --no-interaction --no-progress -q
 else
-  composer -d "$project" require drupal/delta_qa:1.0.0 delta-qa/cms-core:0.1.0 --no-interaction --no-progress -q
+  composer -d "$project" require drupal/delta_qa:1.0.0 --no-interaction --no-progress -q
 fi
 # The copy keeps what a person would not ship: the tests stay, the tools run on them.
 installed="$project/web/modules/contrib/delta_qa"

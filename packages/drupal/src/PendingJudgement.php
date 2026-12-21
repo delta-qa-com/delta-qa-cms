@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\Cms\Core\Exception\SiteNotFoundException;
-use DeltaQa\Cms\Core\Model\Site;
+use Drupal\delta_qa\CmsCore\Exception\ApiException;
+use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
+use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
+use Drupal\delta_qa\CmsCore\Model\Site;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\State\StateInterface;

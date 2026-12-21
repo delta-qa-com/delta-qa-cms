@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa\Controller;
 
-use DeltaQa\Cms\Core\Campaign;
-use DeltaQa\Cms\Core\Exception\SitePhotoNotFoundException;
+use Drupal\delta_qa\CmsCore\Campaign;
+use Drupal\delta_qa\CmsCore\Exception\SitePhotoNotFoundException;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Extension\ModuleExtensionList;

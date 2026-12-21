@@ -2,9 +2,9 @@
 # (project/gitlab_templates). This file sits at the root of the module because the repository of the project on
 # drupal.org holds the module alone, this directory: the templates read .gitlab-ci.yml at the root of that repository.
 #
-# The templates install the module with Composer, its dependencies from composer.json included, then run PHPUnit,
-# PHPStan, PHPCS (Coder), cspell, ESLint and Stylelint. The core of the CMS integrations, delta-qa/cms-core, comes
-# from Packagist.
+# The templates install the module with Composer, then run PHPUnit, PHPStan, PHPCS (Coder), cspell, ESLint and
+# Stylelint. The repository holds the module as it ships (scripts/build.sh): the core of the CMS integrations is inside
+# it, under src/CmsCore, and the module needs no package from outside Drupal.
 include:
   - project: $_GITLAB_TEMPLATES_REPO
     ref: $_GITLAB_TEMPLATES_REF

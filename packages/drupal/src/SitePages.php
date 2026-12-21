@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Model\PageOrigin;
-use DeltaQa\Cms\Core\Model\PageRequest;
+use Drupal\delta_qa\CmsCore\Model\PageOrigin;
+use Drupal\delta_qa\CmsCore\Model\PageRequest;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\ContentEntityInterface;
@@ -48,11 +48,11 @@ final class SitePages {
   /**
    * The pages, proposed by the module.
    *
-   * @return list<\DeltaQa\Cms\Core\Model\PageRequest>
+   * @return list<\Drupal\delta_qa\CmsCore\Model\PageRequest>
    *   The pages, in their order.
    */
   public function proposed(): array {
-    /** @var array<string, \DeltaQa\Cms\Core\Model\PageRequest> $pages */
+    /** @var array<string, \Drupal\delta_qa\CmsCore\Model\PageRequest> $pages */
     $pages = [];
     $this->propose($pages, $this->site->url(), (string) $this->t('Home page'));
     if ($this->entityTypes->hasDefinition('node')) {
@@ -80,7 +80,7 @@ final class SitePages {
   /**
    * Proposes a page, unless its address is proposed already.
    *
-   * @param array<string, \DeltaQa\Cms\Core\Model\PageRequest> $pages
+   * @param array<string, \Drupal\delta_qa\CmsCore\Model\PageRequest> $pages
    *   The pages proposed so far, by address.
    * @param string $url
    *   The address of the page.
@@ -96,7 +96,7 @@ final class SitePages {
   /**
    * Proposes the latest published entity of a bundle a visitor may see.
    *
-   * @param array<string, \DeltaQa\Cms\Core\Model\PageRequest> $pages
+   * @param array<string, \Drupal\delta_qa\CmsCore\Model\PageRequest> $pages
    *   The pages proposed so far, by address.
    * @param string $entityType
    *   The entity type.
@@ -135,7 +135,7 @@ final class SitePages {
   /**
    * Proposes the published term of a vocabulary with the most contents.
    *
-   * @param array<string, \DeltaQa\Cms\Core\Model\PageRequest> $pages
+   * @param array<string, \Drupal\delta_qa\CmsCore\Model\PageRequest> $pages
    *   The pages proposed so far, by address.
    * @param string $vocabulary
    *   The vocabulary.

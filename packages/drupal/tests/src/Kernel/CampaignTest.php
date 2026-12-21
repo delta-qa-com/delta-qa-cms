@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\delta_qa\Kernel;
 
-use DeltaQa\Cms\Core\Endpoint;
+use Drupal\delta_qa\CmsCore\Endpoint;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Routing\TrustedRedirectResponse;

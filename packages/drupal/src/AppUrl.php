@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use DeltaQa\Cms\Core\Campaign;
-use DeltaQa\Cms\Core\Endpoint;
-use DeltaQa\Cms\Core\Model\Cms;
+use Drupal\delta_qa\CmsCore\Campaign;
+use Drupal\delta_qa\CmsCore\Endpoint;
+use Drupal\delta_qa\CmsCore\Model\Cms;
 use Drupal\Core\Site\Settings;
 
 /**
