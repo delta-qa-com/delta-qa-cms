@@ -43,7 +43,7 @@ abstract class DeltaQaKernelTestBase extends KernelTestBase {
     parent::setUp();
     $this->setSetting('delta_qa_app_url', self::APP);
     $this->installConfig(['system']);
-    $this->config('system.site')->set('name', 'Bougies de Meaux')->save();
+    $this->config('system.site')->set('name', 'GoodDeal')->save();
     $this->config('system.date')->set('timezone.default', 'Europe/Paris')->save();
     $this->container->get('router.builder')->rebuild();
   }
@@ -140,7 +140,7 @@ abstract class DeltaQaKernelTestBase extends KernelTestBase {
     $site = [
       'id' => 's-1',
       'url' => 'http://localhost/',
-      'name' => 'Bougies de Meaux',
+      'name' => 'GoodDeal',
       'cms' => 'DRUPAL',
       'cmsVersion' => \Drupal::VERSION,
       'language' => 'en',

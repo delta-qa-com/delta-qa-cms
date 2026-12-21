@@ -84,7 +84,7 @@ final class LinkingTest extends DeltaQaKernelTestBase {
     ], $this->delta()->calls());
     self::assertSame([
       'url' => 'http://localhost/',
-      'name' => 'Bougies de Meaux',
+      'name' => 'GoodDeal',
       'cms' => 'DRUPAL',
       'cmsVersion' => \Drupal::VERSION,
       'language' => 'en',

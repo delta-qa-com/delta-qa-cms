@@ -18,3 +18,7 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   # The newest minor of Drupal ahead of its release.
   OPT_IN_TEST_NEXT_MINOR: 1
+  # cspell reads English: it skips the French translation, and the words below are right (OAuth and sodium names,
+  # the French labels of Delta-QA buttons cited in comments, a plugin name).
+  _CSPELL_IGNORE_PATHS: "translations/*.po"
+  _CSPELL_WORDS: "PKCE, unticked, Yoast, KEYBYTES, NONCEBYTES, SECRETBOX, secretbox, generichash, Vérifier, maintenant, attente"

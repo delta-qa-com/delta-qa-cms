@@ -70,15 +70,19 @@
       save.removeAttribute('disabled');
     }
     if (line) {
-      line.textContent = active.length > 0
-        ? settings.autoVerifyOn.replace('@updates', active.join(', '))
-        : settings.autoVerifyOff;
+      line.textContent =
+        active.length > 0
+          ? settings.autoVerifyOn.replace('@updates', active.join(', '))
+          : settings.autoVerifyOff;
     }
   }
 
   function readStatus(status, settings) {
     // The address is in the page: its CSRF token is valid there only.
-    fetch(status.dataset.deltaQaStatus, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    fetch(status.dataset.deltaQaStatus, {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
       .then((response) => response.json())
       .then((answer) => {
         if (!answer.state) {
@@ -101,23 +105,31 @@
 
   Drupal.behaviors.deltaQaAdmin = {
     attach(context) {
-      once('delta-qa-connect', '[data-delta-qa-connect]', context).forEach((link) => {
-        link.addEventListener('click', (event) => {
-          const opened = window.open(link.href, 'delta-qa-connect', 'width=520,height=720');
-          // A blocked window: the link opens in this tab, and the connection
-          // comes back to this page.
-          if (opened) {
-            event.preventDefault();
-            opened.focus();
-          }
-        });
-      });
+      once('delta-qa-connect', '[data-delta-qa-connect]', context).forEach(
+        (link) => {
+          link.addEventListener('click', (event) => {
+            const opened = window.open(
+              link.href,
+              'delta-qa-connect',
+              'width=520,height=720',
+            );
+            // A blocked window: the link opens in this tab, and the connection
+            // comes back to this page.
+            if (opened) {
+              event.preventDefault();
+              opened.focus();
+            }
+          });
+        },
+      );
       const settings = drupalSettings.deltaQa;
-      once('delta-qa-status', '[data-delta-qa-status]', context).forEach((status) => {
-        if (settings) {
-          readStatus(status, settings);
-        }
-      });
+      once('delta-qa-status', '[data-delta-qa-status]', context).forEach(
+        (status) => {
+          if (settings) {
+            readStatus(status, settings);
+          }
+        },
+      );
     },
   };
 })(Drupal, drupalSettings, once);
