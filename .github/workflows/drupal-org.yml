@@ -1,0 +1,50 @@
+# Pushes the Drupal module to its project on Drupal.org at each tag drupal-*: drupal-1.0.0 gives the branch 1.0.x and
+# the tag 1.0.0 of git.drupal.org:project/delta_qa.git (scripts/drupal-org-push.sh, the same command as on a computer).
+# The release is then made on Drupal.org: « Add release » on the project page, on that tag.
+#
+# The secret DRUPAL_ORG_SSH_KEY of the repository is the private half of an SSH key kept for this workflow alone; its
+# public half is in the SSH keys of the maintainer account on git.drupalcode.org.
+name: drupal-org
+
+on:
+  push:
+    tags: ["drupal-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drupal-org
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: The secret of Drupal.org is set
+        env:
+          DRUPAL_ORG_SSH_KEY: ${{ secrets.DRUPAL_ORG_SSH_KEY }}
+        run: |
+          if [[ -z "$DRUPAL_ORG_SSH_KEY" ]]; then
+            echo "::error::The secret DRUPAL_ORG_SSH_KEY of the repository is not set: nothing is pushed."
+            exit 1
+          fi
+      # The whole history: git subtree split rebuilds the history of packages/drupal from it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The host key of git.drupal.org is pinned: a server that answers with another key is refused.
+      - name: The SSH key of the workflow
+        env:
+          DRUPAL_ORG_SSH_KEY: ${{ secrets.DRUPAL_ORG_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DRUPAL_ORG_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo 'git.drupal.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKCkFTXM7BUQUHlDkVmQV6qNkIeSIRBTNzlLn+T/APHa' > ~/.ssh/known_hosts
+      - run: bash scripts/drupal-org-push.sh "${GITHUB_REF_NAME#drupal-}"
+      - name: The SSH key leaves the runner
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519

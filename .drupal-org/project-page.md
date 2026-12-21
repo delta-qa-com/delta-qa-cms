@@ -118,8 +118,8 @@ shows you what changed.
 
 ## Publish a version
 
-The repository of the project on Drupal.org holds `packages/drupal` alone. From a clean `main`, with an SSH key
-known to Drupal.org:
+The repository of the project on Drupal.org holds `packages/drupal` alone. A tag `drupal-1.0.0` pushed to GitHub
+starts the workflow `drupal-org.yml`, which runs, with the SSH key of its secret `DRUPAL_ORG_SSH_KEY`:
 
 ```sh
 bash scripts/drupal-org-push.sh 1.0.0

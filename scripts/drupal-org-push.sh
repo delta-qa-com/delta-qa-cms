@@ -3,6 +3,9 @@
 # of that directory (git subtree split) goes to the branch 1.0.x, and the version given goes to a tag on it. The
 # release is then made on Drupal.org: « Add release » on the project page, on that tag.
 #
+# The workflow drupal-org.yml runs it at each tag drupal-<version> pushed to GitHub; it also runs on a computer whose
+# SSH key is known to Drupal.org.
+#
 #   bash scripts/drupal-org-push.sh 1.0.0
 #
 # The working tree must be clean: what is pushed is the commit checked out, nothing else.
