@@ -3,8 +3,18 @@
 # http://localhost inside the network of its container; the browser is the one of e2e/browser.sh. The site is
 # installed and run without Drush: the console of Drupal core, Composer, the admin pages and the cron address.
 #
-# The caller sets E2E_COMPOSE, the command of its compose project as an array (docker compose -f … -p …).
+# The caller sets E2E_COMPOSE, the command of its compose project as an array (docker compose -f … -p …),
+# SITE_NAME, the title the site is installed under, and DELTA_QA_APP_URL, the address of Delta-QA written in
+# settings.php.
+#
+# What every CMS of the test gives its caller: E2E_CMS, the CMS as the contract names it; site_ready; the steps of
+# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM.
 
+# shellcheck disable=SC2034 # read by the caller
+E2E_CMS=DRUPAL
+# The name of Token in its token.info.yml, and the version the image installs (e2e/drupal/Dockerfile).
+UPDATED_EXTENSION=Token
+UPDATED_FROM=8.x-1.17
 DRUPAL_ADMIN_USER="admin"
 DRUPAL_ADMIN_PASSWORD=e2e-admin-password
 DRUPAL_URL=http://localhost
@@ -31,8 +41,12 @@ drupal_install() {
   drupal_console install standard --site-name "$SITE_NAME" --password "$DRUPAL_ADMIN_PASSWORD" --no-interaction \
     >/dev/null
   in_site bash -c "chmod u+w web/sites/default/settings.php \
-    && echo \"\\\$settings['delta_qa_app_url'] = 'http://localhost:8090';\" >> web/sites/default/settings.php"
+    && echo \"\\\$settings['delta_qa_app_url'] = '$DELTA_QA_APP_URL';\" >> web/sites/default/settings.php"
   drupal_console recipe /src/e2e-recipe --no-interaction
+}
+
+site_ready() {
+  drupal_install
 }
 
 admin_sign_in() {
@@ -133,4 +147,8 @@ module_updated_with_composer() {
     return 1
   fi
   admin_says_linked
+}
+
+extension_updated() {
+  module_updated_with_composer
 }

@@ -16,24 +16,18 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # The title of the site, with what HTML escapes: the extension says it to Delta-QA as it was typed.
 SITE_NAME="Bougies d'ici & d'ailleurs"
+# The stand-in for Delta-QA, in the network of the CMS.
+DELTA_QA_APP_URL=http://localhost:8090
 case "${1:-wordpress}" in
   wordpress)
     E2E_COMPOSE=(docker compose -f "$here/compose.yaml")
     # shellcheck source=wordpress/steps.sh source-path=SCRIPTDIR
     source "$here/wordpress/steps.sh"
-    cms=WORDPRESS
-    site_ready() { wordpress_install && older_plugin_installed; }
-    extension_updated() { plugin_updated; }
-    older=5.3
     ;;
   drupal)
     E2E_COMPOSE=(docker compose -f "$here/drupal/compose.yaml")
     # shellcheck source=drupal/steps.sh source-path=SCRIPTDIR
     source "$here/drupal/steps.sh"
-    cms=DRUPAL
-    site_ready() { drupal_install; }
-    extension_updated() { module_updated_with_composer; }
-    older=8.x-1.17
     ;;
   *)
     echo "Unknown CMS: $1 (wordpress, drupal)" >&2
@@ -82,30 +76,30 @@ registered() {
   echo "ok: POST /oauth/register → 201, named « $SITE_NAME »"
 }
 
-echo "▶ The CMS ($cms), its extension as it ships, the stand-in for Delta-QA"
+echo "▶ The CMS ($E2E_CMS), its extension as it ships, the stand-in for Delta-QA"
 "${E2E_COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
 "${E2E_COMPOSE[@]}" up -d --build --quiet-pull
 site_ready
 wait_for "the mock of the contract" "http://127.0.0.1:4010/sites/probe"
-wait_for "the stand-in for Delta-QA" "http://localhost:8090/.well-known/oauth-authorization-server"
+wait_for "the stand-in for Delta-QA" "$DELTA_QA_APP_URL/.well-known/oauth-authorization-server"
 
 echo "▶ The admin connects the site to Delta-QA"
 admin_sign_in
 authorize=$(connect_window)
-if [[ "$authorize" != "http://localhost:8090/oauth/authorize?"* ]]; then
+if [[ "$authorize" != "$DELTA_QA_APP_URL/oauth/authorize?"* ]]; then
   echo "FAIL: the window opens $authorize, not the authorization of Delta-QA" >&2
   exit 1
 fi
 window_returns "$(redirect_of "$authorize")"
 admin_says_linked
 registered
-called POST '/sites' 201 ".cms == \"$cms\" and .url == \"http://localhost/\" and .name == $(jq -cn --arg n "$SITE_NAME" '$n')"
+called POST '/sites' 201 ".cms == \"$E2E_CMS\" and .url == \"http://localhost/\" and .name == $(jq -cn --arg n "$SITE_NAME" '$n')"
 called PUT '/sites/[^/]+/pages' 204 'length >= 1'
 called POST '/sites/[^/]+/verifications' 202
 
 echo "▶ An extension of the site is updated"
 extension_updated
 called POST '/sites/[^/]+/updates' 202 \
-  ".kind == \"EXTENSION\" and .automatic == false and any(.items[]; .from == \"$older\" and .to != \"$older\")"
+  ".kind == \"EXTENSION\" and .automatic == false and any(.items[]; .from == \"$UPDATED_FROM\" and .to != \"$UPDATED_FROM\")"
 
 echo "✅ The extension links the site, has it verified, and says its updates"

@@ -2,8 +2,17 @@
 # The steps of a person in the WordPress of the end-to-end test, sourced by e2e/run.sh. WordPress answers at
 # http://localhost inside the network of its container; the browser is the one of e2e/browser.sh.
 #
-# The caller sets E2E_COMPOSE, the command of its compose project as an array (docker compose -f … -p …).
+# The caller sets E2E_COMPOSE, the command of its compose project as an array (docker compose -f … -p …), and
+# SITE_NAME, the title the site is installed under. The address of Delta-QA is told to WordPress by its compose file
+# (DELTA_QA_APP_URL in WORDPRESS_CONFIG_EXTRA).
+#
+# What every CMS of the test gives its caller: E2E_CMS, the CMS as the contract names it; site_ready; the steps of
+# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM.
 
+# shellcheck disable=SC2034 # read by the caller
+E2E_CMS=WORDPRESS
+UPDATED_EXTENSION=Akismet
+UPDATED_FROM=5.3
 WP_ADMIN_USER="admin"
 WP_ADMIN_PASSWORD=e2e-admin-password
 WP_URL=http://localhost
@@ -35,7 +44,13 @@ wordpress_install() {
 
 # An extension in an older version, so that WordPress has an update for it.
 older_plugin_installed() {
-  wp_cli plugin install akismet --version=5.3 --force
+  wp_cli plugin install akismet --version="$UPDATED_FROM" --force
+}
+
+# WordPress installed, the plugin active, and an extension older than its last version.
+site_ready() {
+  wordpress_install
+  older_plugin_installed
 }
 
 admin_sign_in() {
@@ -101,4 +116,8 @@ plugin_updated() {
     echo "FAIL: the plugin says: $failure" >&2
     return 1
   fi
+}
+
+extension_updated() {
+  plugin_updated
 }
