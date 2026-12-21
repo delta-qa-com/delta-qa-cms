@@ -1,7 +1,9 @@
 # Delta-QA Safe Updates — WordPress and Drupal
 
-Update your CMS, plugins and theme without fear: after each update, [Delta-QA](https://delta-qa.com?utm_source=github&utm_medium=readme&utm_campaign=safe-updates&utm_content=repository) checks the pages of your site
-and shows you exactly what changed, before your visitors see it.
+Update without fear: after each update of WordPress or Drupal, of a plugin or module, or of your theme,
+[Delta-QA](https://delta-qa.com?utm_source=github&utm_medium=readme&utm_campaign=safe-updates&utm_content=repository)
+takes screenshots of the main pages of your site and shows you what changed. You review each change: an enhancement,
+or a regression.
 
 This repository holds the code of the Delta-QA extensions for WordPress and Drupal. It is meant for site
 owners and agencies who keep sites up to date, and for developers who want to read, audit or contribute to
@@ -9,15 +11,17 @@ the extensions.
 
 ## What the extension does
 
-- connects your site to your Delta-QA workspace in one window, without copying a key;
-- lists the pages Delta-QA checks — one of each content type by default, yours to change;
+- connects your site to Delta-QA in one window: sign in, or create a free account, no key to copy;
+- picks the main pages Delta-QA checks — one of each type of content by default, yours to change in Delta-QA;
 - tells Delta-QA when an update of the CMS, of a plugin or module, or of the theme has finished — including
-  the updates the CMS makes by itself — and Delta-QA checks the site;
-- offers « Verify now »;
-- shows, in the admin, when a check is waiting for your review.
+  the automatic updates the CMS installs on its own — and Delta-QA checks the site;
+- offers "Check now";
+- shows, in the admin, when a check is waiting for your review, and names the update after which a page changed.
 
-The extension never slows the admin down: it only makes a short call to Delta-QA,
-from a background task of the CMS.
+The extension changes nothing on the site and adds nothing to the pages visitors see: its calls to Delta-QA run in
+the background, from a task of the CMS. It never undoes an update: Delta-QA shows the change, the person decides.
+Delta-QA visits only the public pages, as a visitor who is not signed in; the extension sends no customer, order or
+user data.
 
 ## Layout
 
@@ -128,7 +132,7 @@ the module on drupal.org holds `packages/drupal` alone: its `.gitlab-ci.yml` run
 
 ## Support
 
-support@delta-qa.com — please quote the ticket an error carries.
+support@delta-qa.com — when an error message gives a reference, add it to your email.
 
 ## License
 

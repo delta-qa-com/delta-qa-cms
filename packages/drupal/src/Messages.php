@@ -38,26 +38,26 @@ final class Messages {
   public function of(\Throwable $failure): TranslatableMarkup {
     return match (TRUE) {
       $failure instanceof OAuthErrorException && $failure->error === 'access_denied'
-        => $this->t('The connection was cancelled. Nothing was linked.'),
+        => $this->t('You cancelled the connection: nothing changed. Choose "Connect to Delta-QA" when you are ready.'),
       $failure instanceof OAuthErrorException
-        => $this->t('Delta-QA refused the connection (@error). Connect again.', ['@error' => $failure->error]),
+        => $this->t('The connection did not go through (@error). Choose "Connect to Delta-QA" again. If it fails again, write to support@delta-qa.com with this code.', ['@error' => $failure->error]),
       $failure instanceof AuthorizationResponseException, $failure instanceof NoAuthorizationUnderWayException
-        => $this->t('The connection window came back too late, or twice. Connect again.'),
+        => $this->t('The connection took too long, or was opened twice. Choose "Connect to Delta-QA" again, and finish in the window within 15 minutes.'),
       $failure instanceof ReturnAddressRefusedException => $this->refusal(),
       $failure instanceof TimezoneNotSetException
-        => $this->t('This site has no default time zone: choose one in Regional settings, then connect again.'),
+        => $this->t('Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose "Connect to Delta-QA" again.'),
       $failure instanceof UnreadableSecretException, $failure instanceof NotConnectedException
-        => $this->t('The connection to Delta-QA can no longer be read: the hash_salt of settings.php changed. Connect again.'),
+        => $this->t('This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose "Connect to Delta-QA".'),
       $failure instanceof SiteNotFoundException => $this->unlinked(),
       $failure instanceof SiteNotLinkedException
-        => $this->t('This site is not linked to Delta-QA: connect to Delta-QA first.'),
+        => $this->t('This site is not connected to Delta-QA yet. Choose "Connect to Delta-QA" first.'),
       $failure instanceof ApiException
-        => $this->t('Delta-QA refused: @reason Ticket to quote to the support: @ticket', [
+        => $this->t('Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket', [
           '@reason' => $failure->serverMessage,
           '@ticket' => $failure->ticket,
         ]),
       $failure instanceof DeltaQaException
-        => $this->t('Delta-QA could not be reached. Try again in a moment.'),
+        => $this->t('Delta-QA could not be reached. Your site is not affected: try again in a few minutes.'),
       default => throw $failure,
     };
   }
@@ -66,14 +66,14 @@ final class Messages {
    * What the admin says when the site is not served in https.
    */
   public function refusal(): TranslatableMarkup {
-    return $this->t('Delta-QA connects only from a site in https.');
+    return $this->t('Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page.');
   }
 
   /**
    * What the admin says when Delta-QA no longer holds the site.
    */
   public function unlinked(): TranslatableMarkup {
-    return $this->t('This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again.');
+    return $this->t('This site was removed from Delta-QA, so it is no longer checked. Choose "Connect to Delta-QA" to add it back.');
   }
 
 }

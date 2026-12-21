@@ -60,8 +60,8 @@ final class AdminPageUnitTest extends WordPressTestCase
     {
         $page = $this->rendered();
 
-        self::assertStringContainsString('Link this site to Delta-QA', $page);
-        self::assertStringContainsString('A window opens: you sign in, or you create your account. No key to copy.', $page);
+        self::assertStringContainsString('Connect this site to Delta-QA', $page);
+        self::assertStringContainsString('A window opens: sign in, or create your free account. No key to copy.', $page);
         self::assertStringContainsString('data-delta-qa-connect href="https://shop.example/wp-admin/admin-post.php?action=delta_qa_connect&_wpnonce=nonce-of-delta_qa_connect"', $page);
         self::assertStringContainsString('Connect to Delta-QA', $page);
         self::assertSame(1, substr_count($page, 'button-primary'));
@@ -75,7 +75,7 @@ final class AdminPageUnitTest extends WordPressTestCase
 
         $page = $this->rendered();
 
-        self::assertStringContainsString('Delta-QA connects only from a site in https.', $page);
+        self::assertStringContainsString('Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page.', $page);
         self::assertStringNotContainsString('data-delta-qa-connect', $page);
     }
 
@@ -87,7 +87,7 @@ final class AdminPageUnitTest extends WordPressTestCase
 
         $page = $this->rendered();
 
-        self::assertStringContainsString('This site is linked to Delta-QA: <b>shop.example</b>.', $page);
+        self::assertStringContainsString('This site is connected to Delta-QA: <b>shop.example</b>.', $page);
         self::assertStringContainsString('href="https://app.delta-qa.test/sites"', $page);
         self::assertStringContainsString('data-delta-qa-status', $page);
         self::assertStringNotContainsString('data-delta-qa-connect', $page);
@@ -97,7 +97,7 @@ final class AdminPageUnitTest extends WordPressTestCase
     #[TestDox('a failure kept for this person is said once, on the page that stays — never on the page the window comes back to')]
     public function noticeOnce(): void
     {
-        $this->transients['delta_qa_notice_7'] = ['type' => 'error', 'message' => 'The connection was cancelled. Nothing was linked.'];
+        $this->transients['delta_qa_notice_7'] = ['type' => 'error', 'message' => 'You cancelled the connection: nothing changed. Choose "Connect to Delta-QA" when you are ready.'];
         $_GET['delta-qa-done'] = '1';
         try {
             self::assertStringNotContainsString('cancelled', $this->rendered());
@@ -105,19 +105,19 @@ final class AdminPageUnitTest extends WordPressTestCase
             unset($_GET['delta-qa-done']);
         }
 
-        self::assertStringContainsString('The connection was cancelled. Nothing was linked.', $this->rendered());
+        self::assertStringContainsString('You cancelled the connection: nothing changed. Choose &quot;Connect to Delta-QA&quot; when you are ready.', $this->rendered());
         self::assertStringNotContainsString('cancelled', $this->rendered());
     }
 
     #[Test]
-    #[TestDox('each failure says its cause in a sentence; a refusal of Delta-QA quotes its ticket; an unknown failure is never hidden')]
+    #[TestDox('each failure says its cause in a sentence; a refusal of Delta-QA gives its reference for support; an unknown failure is never hidden')]
     public function messages(): void
     {
-        self::assertSame('The connection was cancelled. Nothing was linked.', Messages::of(new OAuthErrorException('access_denied', null)));
-        self::assertSame('The connection window came back too late, or twice. Connect again.', Messages::of(new NoAuthorizationUnderWayException('x')));
-        self::assertSame('Delta-QA could not be reached. Try again in a moment.', Messages::of(new TransportException('x')));
+        self::assertSame('You cancelled the connection: nothing changed. Choose "Connect to Delta-QA" when you are ready.', Messages::of(new OAuthErrorException('access_denied', null)));
+        self::assertSame('The connection took too long, or was opened twice. Choose "Connect to Delta-QA" again, and finish in the window within 15 minutes.', Messages::of(new NoAuthorizationUnderWayException('x')));
+        self::assertSame('Delta-QA could not be reached. Your site is not affected: try again in a few minutes.', Messages::of(new TransportException('x')));
         self::assertSame(
-            'Delta-QA refused: The offer allows 15 sites. Ticket to quote to the support: T-1',
+            'Delta-QA: The offer allows 15 sites. If you need help, write to support@delta-qa.com with this reference: T-1',
             Messages::of(ApiException::of(402, 'PLAN_LIMIT_REACHED', 'The offer allows 15 sites.', [], 'T-1', null)),
         );
         $this->expectException(\LogicException::class);
@@ -160,7 +160,7 @@ final class AdminPageUnitTest extends WordPressTestCase
         [$page, $delta] = $this->linkedPage();
         $delta->answer(404, ['code' => 'SITE_PHOTO_NOT_FOUND', 'message' => 'No verification has taken a photo of this page yet.', 'params' => ['url' => 'https://shop.example/'], 'ticket' => 'T-9']);
 
-        self::assertSame(['status' => 404, 'type' => 'text/plain; charset=utf-8', 'body' => 'No photo of the home page yet.'], $page->photoResponse());
+        self::assertSame(['status' => 404, 'type' => 'text/plain; charset=utf-8', 'body' => 'No screenshot of your home page yet.'], $page->photoResponse());
         self::assertArrayNotHasKey('delta_qa_photo', $this->transients);
     }
 
@@ -189,31 +189,31 @@ final class AdminPageUnitTest extends WordPressTestCase
     }
 
     #[Test]
-    #[TestDox('linked: the three boxes, ticked and waiting for Delta-QA, « Verify now » beside them, one primary button')]
+    #[TestDox('linked: the three boxes, ticked and waiting for Delta-QA, « Check now » beside them, one primary button')]
     public function settings(): void
     {
         $this->options[Linking::SITE_OPTION] = ['id' => 'site-1', 'url' => 'https://shop.example/', 'api' => self::APP . '/api/cms/v1'];
 
         $page = $this->rendered();
 
-        self::assertStringContainsString('Verify automatically after an update of', $page);
+        self::assertStringContainsString('Check the site after updates of', $page);
         foreach (['core' => 'WordPress', 'extensions' => 'Plugins', 'theme' => 'Theme'] as $box => $label) {
             self::assertStringContainsString('name="delta_qa_auto_verify[' . $box . ']" value="1" data-delta-qa-box="' . $box . '" checked> ' . $label, $page);
         }
         self::assertStringContainsString('<fieldset data-delta-qa-boxes disabled>', $page);
-        self::assertStringContainsString('The updates WordPress makes by itself count too.', $page);
-        self::assertStringContainsString('<button type="submit" class="button" form="delta-qa-verify-now">Verify now</button>', $page);
+        self::assertStringContainsString('Including the automatic updates WordPress installs on its own.', $page);
+        self::assertStringContainsString('<button type="submit" class="button" form="delta-qa-verify-now">Check now</button>', $page);
         self::assertStringContainsString('value="nonce-of-delta_qa_verify_now"', $page);
         self::assertStringContainsString('value="nonce-of-delta_qa_auto_verify"', $page);
         self::assertSame(1, substr_count($page, 'button-primary'));
     }
 
     #[Test]
-    #[TestDox('« Save Changes » writes the three boxes at Delta-QA, an unticked one as false; « Verify now » verifies this site')]
+    #[TestDox('« Save Changes » writes the three boxes at Delta-QA, an unticked one as false; « Check now » verifies this site')]
     public function saveAndVerifyNow(): void
     {
         [$page, $delta] = $this->linkedPage();
-        $this->options[UpdateDelivery::FAILURE_OPTION] = 'Delta-QA was not told of the update WooCommerce 9.5 → 9.5.1.';
+        $this->options[UpdateDelivery::FAILURE_OPTION] = 'Your site was not checked after the update WooCommerce 9.5 → 9.5.1.';
         $delta->answer(204)->answer(202, ['id' => 'launch-1']);
 
         self::assertSame(['type' => 'success', 'message' => 'Settings saved.'], $page->savedAutoVerify(['core', 'theme']));
@@ -232,9 +232,9 @@ final class AdminPageUnitTest extends WordPressTestCase
     public function failureSaid(): void
     {
         $this->options[Linking::SITE_OPTION] = ['id' => 'site-1', 'url' => 'https://shop.example/', 'api' => self::APP . '/api/cms/v1'];
-        $this->options[UpdateDelivery::FAILURE_OPTION] = 'Delta-QA was not told of the update WooCommerce 9.5 → 9.5.1.';
+        $this->options[UpdateDelivery::FAILURE_OPTION] = 'Your site was not checked after the update WooCommerce 9.5 → 9.5.1.';
 
-        self::assertStringContainsString('<div class="notice notice-error inline"><p>Delta-QA was not told of the update WooCommerce 9.5 → 9.5.1.</p></div>', $this->rendered());
+        self::assertStringContainsString('<div class="notice notice-error inline"><p>Your site was not checked after the update WooCommerce 9.5 → 9.5.1.</p></div>', $this->rendered());
     }
 
     #[Test]
@@ -249,8 +249,8 @@ final class AdminPageUnitTest extends WordPressTestCase
         $page->render();
         $rendered = (string) ob_get_clean();
 
-        self::assertSame('This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again.', $answer['message']);
-        self::assertStringContainsString('notice-warning inline"><p>This site is no longer linked to Delta-QA', $rendered);
+        self::assertSame('This site was removed from Delta-QA, so it is no longer checked. Choose "Connect to Delta-QA" to add it back.', $answer['message']);
+        self::assertStringContainsString('notice-warning inline"><p>This site was removed from Delta-QA', $rendered);
         self::assertStringContainsString('data-delta-qa-connect', $rendered);
         self::assertStringNotContainsString('data-delta-qa-boxes', $rendered);
         self::assertArrayHasKey(OptionConnectionStore::OPTION, $this->options);

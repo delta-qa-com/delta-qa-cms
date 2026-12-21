@@ -145,17 +145,17 @@ final class PendingJudgement {
    *   The last verification.
    *
    * @return \Drupal\Core\StringTranslation\TranslatableMarkup
-   *   « Delta-QA: a page changed after Token 8.x-1.18. It is up to you to say
-   *   whether it is an evolution or a regression. »
+   *   « Delta-QA: a page changed after Token 8.x-1.18. Review the change: an
+   *   enhancement, or a regression? »
    */
   public function sentence(array $state): TranslatableMarkup {
     $pages = $state['pages'];
     $updates = self::updates($state['launches']);
-    $verdict = $this->t('It is up to you to say whether it is an evolution or a regression.');
+    $verdict = $this->t('Review the change: an enhancement, or a regression?');
     if ($updates === '') {
       return $pages === 1
-        ? $this->t('Delta-QA: a page changed at the latest verification. @verdict', ['@verdict' => $verdict])
-        : $this->formatPlural($pages, 'Delta-QA: 1 page changed at the latest verification. @verdict', 'Delta-QA: @count pages changed at the latest verification. @verdict', ['@verdict' => $verdict]);
+        ? $this->t('Delta-QA: a page changed at the latest check. @verdict', ['@verdict' => $verdict])
+        : $this->formatPlural($pages, 'Delta-QA: 1 page changed at the latest check. @verdict', 'Delta-QA: @count pages changed at the latest check. @verdict', ['@verdict' => $verdict]);
     }
     $arguments = ['@updates' => $updates, '@verdict' => $verdict];
     return $pages === 1

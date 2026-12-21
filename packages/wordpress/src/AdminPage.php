@@ -81,7 +81,7 @@ final class AdminPage
     public function connect(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You cannot link this site.', 'delta-qa'), 403);
+            wp_die(esc_html__('Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
         }
         check_admin_referer(self::CONNECT_ACTION);
         try {
@@ -107,7 +107,7 @@ final class AdminPage
             return;
         }
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You cannot link this site.', 'delta-qa'), 403);
+            wp_die(esc_html__('Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
         }
         $query = [];
         foreach (['code', 'state', 'iss', 'error', 'error_description'] as $name) {
@@ -141,33 +141,40 @@ final class AdminPage
         $this->judgement->remember($site);
         $boxes = ['autoVerify' => $site->autoVerify->toJson()];
         if ($site->lastVerification !== null) {
+            $pending = $site->lastVerification->pendingPages;
             wp_send_json_success($boxes + [
                 'state' => 'verified',
-                'message' => __('First photo taken: the pages of this site are verified.', 'delta-qa'),
+                'message' => $pending === 0
+                    ? __('Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them.', 'delta-qa')
+                    : sprintf(
+                        /* translators: %d: the number of pages that changed */
+                        _n('%d page changed at the latest check and waits for your review.', '%d pages changed at the latest check and wait for your review.', $pending, 'delta-qa'),
+                        $pending,
+                    ),
                 'link' => $this->campaign->link($site->lastVerification->url, Campaign::SEE_VERIFICATION),
-                'linkLabel' => __('See the verification', 'delta-qa'),
+                'linkLabel' => $pending === 0 ? __('See the latest check', 'delta-qa') : __('Review the changes', 'delta-qa'),
                 'photo' => add_query_arg(
                     ['action' => self::PHOTO_ACTION, '_wpnonce' => wp_create_nonce(self::PHOTO_ACTION)],
                     admin_url('admin-ajax.php'),
                 ),
-                'photoLabel' => __('The latest photo of the home page', 'delta-qa'),
+                'photoLabel' => __('The latest screenshot of your home page', 'delta-qa'),
             ]);
         }
         if ($site->lastFailedVerification !== null) {
             wp_send_json_success($boxes + [
                 'state' => 'failed',
                 'message' => $site->lastFailedVerification->ticket === null
-                    ? __('The verification could not finish.', 'delta-qa')
+                    ? __('The latest check could not finish. Choose "Check now" to run it again.', 'delta-qa')
                     : sprintf(
-                        /* translators: %s: the ticket to quote to the support */
-                        __('The verification could not finish. Ticket to quote to the support: %s', 'delta-qa'),
+                        /* translators: %s: the reference the support asks for */
+                        __('The latest check could not finish. Choose "Check now" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s', 'delta-qa'),
                         $site->lastFailedVerification->ticket,
                     ),
                 'link' => $this->campaign->link($this->sitesUrl(), Campaign::SEE_FAILED_VERIFICATION),
                 'linkLabel' => __('See in Delta-QA', 'delta-qa'),
             ]);
         }
-        wp_send_json_success($boxes + ['state' => 'verifying', 'message' => __('Delta-QA is verifying your pages…', 'delta-qa')]);
+        wp_send_json_success($boxes + ['state' => 'verifying', 'message' => __('Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page.', 'delta-qa')]);
     }
 
     /**
@@ -176,7 +183,7 @@ final class AdminPage
     public function saveAutoVerify(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You cannot change the settings of this site.', 'delta-qa'), 403);
+            wp_die(esc_html__('Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
         }
         check_admin_referer(self::AUTO_VERIFY_ACTION);
         $posted = isset($_POST[self::BOXES_FIELD]) ? map_deep(wp_unslash($_POST[self::BOXES_FIELD]), 'sanitize_text_field') : [];
@@ -203,12 +210,12 @@ final class AdminPage
     }
 
     /**
-     * « Verify now »: Delta-QA verifies this site, whatever its boxes.
+     * « Check now »: Delta-QA verifies this site, whatever its boxes.
      */
     public function verifyNow(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You cannot verify this site.', 'delta-qa'), 403);
+            wp_die(esc_html__('Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
         }
         check_admin_referer(self::VERIFY_NOW_ACTION);
         $this->keepNotice($this->verifiedNow());
@@ -229,7 +236,7 @@ final class AdminPage
         // The verification covers an update that could not be said.
         UpdateDelivery::forgetFailure();
 
-        return ['type' => 'success', 'message' => __('Delta-QA is verifying this site: the result appears here and in Delta-QA.', 'delta-qa')];
+        return ['type' => 'success', 'message' => __('Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes.', 'delta-qa')];
     }
 
     /**
@@ -239,7 +246,7 @@ final class AdminPage
     public function photo(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You cannot see the photos of this site.', 'delta-qa'), 403);
+            wp_die(esc_html__('Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
         }
         check_ajax_referer(self::PHOTO_ACTION);
         $response = $this->photoResponse();
@@ -261,7 +268,7 @@ final class AdminPage
         try {
             $photo = $this->linking->homePhoto();
         } catch (SitePhotoNotFoundException) {
-            return ['status' => 404, 'type' => 'text/plain; charset=utf-8', 'body' => __('No photo of the home page yet.', 'delta-qa')];
+            return ['status' => 404, 'type' => 'text/plain; charset=utf-8', 'body' => __('No screenshot of your home page yet.', 'delta-qa')];
         } catch (\Throwable $failure) {
             return ['status' => 502, 'type' => 'text/plain; charset=utf-8', 'body' => Messages::of($failure)];
         }
@@ -281,11 +288,11 @@ final class AdminPage
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'statusAction' => self::STATUS_ACTION,
             'statusNonce' => wp_create_nonce(self::STATUS_ACTION),
-            'unreachable' => __('Delta-QA could not be reached. Try again in a moment.', 'delta-qa'),
+            'unreachable' => __('Delta-QA could not be reached. Your site is not affected: try again in a few minutes.', 'delta-qa'),
             'boxes' => self::boxes(),
-            /* translators: %s: the updates that launch a verification, « WordPress, Plugins, Theme » */
-            'autoVerifyOn' => __('Automatic verification active: %s.', 'delta-qa'),
-            'autoVerifyOff' => __('Automatic verification off: « Verify now » stays possible.', 'delta-qa'),
+            /* translators: %s: the updates that start a check, « WordPress, Plugins, Theme » */
+            'autoVerifyOn' => __('Your site is checked after updates of: %s.', 'delta-qa'),
+            'autoVerifyOff' => __('Automatic checks are off. You can still use "Check now".', 'delta-qa'),
         ]);
     }
 
@@ -305,7 +312,7 @@ final class AdminPage
         }
         if ($site === null && Linking::unlinkedByDeltaQa()) {
             echo '<div class="notice notice-warning inline"><p>'
-                . esc_html__('This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again.', 'delta-qa')
+                . esc_html__('This site was removed from Delta-QA, so it is no longer checked. Choose "Connect to Delta-QA" to add it back.', 'delta-qa')
                 . '</p></div>';
         }
         if ($site === null) {
@@ -319,10 +326,10 @@ final class AdminPage
     private function renderConnect(): void
     {
         echo '<div class="notice notice-info inline"><p>'
-            . esc_html__('Delta-QA verifies the pages of this site after each update.', 'delta-qa') . '</p></div>';
+            . esc_html__('After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed.', 'delta-qa') . '</p></div>';
         echo '<div class="card delta-qa__box">';
-        echo '<h2>' . esc_html__('Link this site to Delta-QA', 'delta-qa') . '</h2>';
-        echo '<p>' . esc_html__('A window opens: you sign in, or you create your account. No key to copy.', 'delta-qa') . '</p>';
+        echo '<h2>' . esc_html__('Connect this site to Delta-QA', 'delta-qa') . '</h2>';
+        echo '<p>' . esc_html__('A window opens: sign in, or create your free account. No key to copy.', 'delta-qa') . '</p>';
         if (ReturnAddressPolicy::accepts(Linking::returnAddress())) {
             $connect = wp_nonce_url(admin_url('admin-post.php?action=' . self::CONNECT_ACTION), self::CONNECT_ACTION);
             echo '<p><a class="button button-primary" data-delta-qa-connect href="' . esc_url($connect) . '">'
@@ -338,7 +345,7 @@ final class AdminPage
         echo '<div class="notice notice-success inline"><p>'
             . sprintf(
                 /* translators: %s: the address of the site */
-                esc_html__('This site is linked to Delta-QA: %s.', 'delta-qa'),
+                esc_html__('This site is connected to Delta-QA: %s.', 'delta-qa'),
                 '<b>' . esc_html((string) wp_parse_url($url, PHP_URL_HOST)) . '</b>',
             )
             . ' <a href="' . esc_url($this->campaign->link($this->sitesUrl(), Campaign::SEE_SITE)) . '" target="_blank" rel="noopener">'
@@ -353,7 +360,7 @@ final class AdminPage
 
     /**
      * The updates that launch a verification — one box each, ticked until Delta-QA says how they are —, and
-     * « Verify now ». The boxes are read once the page is shown ({@see status()}): until then they wait, disabled.
+     * « Check now ». The boxes are read once the page is shown ({@see status()}): until then they wait, disabled.
      */
     private function renderSettings(): void
     {
@@ -367,17 +374,17 @@ final class AdminPage
         wp_nonce_field(self::AUTO_VERIFY_ACTION);
         echo '<p class="delta-qa__auto-status" data-delta-qa-auto-status></p>';
         echo '<table class="form-table" role="presentation"><tr><th scope="row">'
-            . esc_html__('Verify automatically after an update of', 'delta-qa') . '</th><td>'
+            . esc_html__('Check the site after updates of', 'delta-qa') . '</th><td>'
             . '<fieldset data-delta-qa-boxes disabled><legend class="screen-reader-text">'
-            . esc_html__('Verify automatically after an update of', 'delta-qa') . '</legend>';
+            . esc_html__('Check the site after updates of', 'delta-qa') . '</legend>';
         foreach (self::boxes() as $box => $label) {
             echo '<label><input type="checkbox" name="' . esc_attr(self::BOXES_FIELD . '[' . $box . ']') . '" value="1" data-delta-qa-box="'
                 . esc_attr($box) . '" checked> ' . esc_html($label) . '</label><br>';
         }
-        echo '<p class="description">' . esc_html__('The updates WordPress makes by itself count too.', 'delta-qa') . '</p>';
+        echo '<p class="description">' . esc_html__('Including the automatic updates WordPress installs on its own.', 'delta-qa') . '</p>';
         echo '</fieldset></td></tr><tr><th scope="row">' . esc_html__('Without waiting for an update', 'delta-qa') . '</th><td>'
-            . '<button type="submit" class="button" form="delta-qa-verify-now">' . esc_html__('Verify now', 'delta-qa') . '</button>'
-            . '<p class="description">' . esc_html__('Always possible, here or in Delta-QA.', 'delta-qa') . '</p></td></tr></table>';
+            . '<button type="submit" class="button" form="delta-qa-verify-now">' . esc_html__('Check now', 'delta-qa') . '</button>'
+            . '<p class="description">' . esc_html__('Takes new screenshots of your pages now. Also available in Delta-QA.', 'delta-qa') . '</p></td></tr></table>';
         echo '<p class="submit"><button type="submit" class="button button-primary" data-delta-qa-save disabled>'
             . esc_html__('Save Changes', 'delta-qa') . '</button></p></form>';
     }

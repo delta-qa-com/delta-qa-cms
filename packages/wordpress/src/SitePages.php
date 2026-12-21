@@ -51,7 +51,7 @@ final class SitePages
         $this->propose($pages, WordPressSite::url(), __('Home page', 'delta-qa'));
         $postsPage = $this->postsPage();
         if ($postsPage !== null) {
-            $this->propose($pages, self::permalink($postsPage), __('Posts page', 'delta-qa'));
+            $this->propose($pages, self::permalink($postsPage), __('Blog page', 'delta-qa'));
         }
         $special = $this->specialPages();
         foreach (get_post_types(['public' => true], 'objects') as $type) {
@@ -95,13 +95,13 @@ final class SitePages
     }
 
     /**
-     * The true type of an entry: WordPress says « Page » for any page, the plugin says « Plain page ».
+     * The true type of an entry: WordPress says « Page » for any page, the home page, the blog page and the shop included: the plugin names those by their own type.
      */
     private static function typeOfEntry(string $postType, string $label): ?string
     {
         return match ($postType) {
-            'post' => __('Post', 'delta-qa'),
-            'page' => __('Plain page', 'delta-qa'),
+            'post' => __('Blog post', 'delta-qa'),
+            'page' => __('Page', 'delta-qa'),
             'product' => __('Product page', 'delta-qa'),
             default => self::named($label),
         };

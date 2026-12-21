@@ -62,7 +62,7 @@ final class AdminDisplay {
           '#context' => [
             'sentence' => $this->judgement->sentence($state),
             'url' => AppUrl::campaign()->link($state['url'], Campaign::NOTICE),
-            'link' => $this->t('See the verification'),
+            'link' => $this->t('Review the changes'),
           ],
         ],
         ],
@@ -100,7 +100,7 @@ final class AdminDisplay {
         'said' => [
           '#type' => 'html_tag',
           '#tag' => 'span',
-          '#value' => $this->t('A verification waits for your judgement.'),
+          '#value' => $this->t('A check is waiting for your review.'),
           '#attributes' => ['class' => ['visually-hidden']],
         ],
       ];

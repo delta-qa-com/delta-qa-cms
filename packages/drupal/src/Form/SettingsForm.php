@@ -21,7 +21,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * One gesture before the site is linked, « Connect to Delta-QA »; then the
  * site linked, the state of its last verification, the three boxes and
- * « Verify now ». The page never calls Delta-QA while it loads: the boxes wait,
+ * « Check now ». The page never calls Delta-QA while it loads: the boxes wait,
  * disabled, until its script read how Delta-QA keeps them.
  */
 final class SettingsForm extends FormBase {
@@ -85,12 +85,12 @@ final class SettingsForm extends FormBase {
    *   The form.
    */
   private function connect(array $form): array {
-    $form['intro'] = ['#markup' => '<p>' . $this->t('Delta-QA verifies the pages of this site after each update.') . '</p>'];
+    $form['intro'] = ['#markup' => '<p>' . $this->t('After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed.') . '</p>'];
     $form['link'] = [
       '#type' => 'details',
-      '#title' => $this->t('Link this site to Delta-QA'),
+      '#title' => $this->t('Connect this site to Delta-QA'),
       '#open' => TRUE,
-      'help' => ['#markup' => '<p>' . $this->t('A window opens: you sign in, or you create your account. No key to copy.') . '</p>'],
+      'help' => ['#markup' => '<p>' . $this->t('A window opens: sign in, or create your free account. No key to copy.') . '</p>'],
     ];
     if (ReturnAddressPolicy::accepts(Linking::returnAddress())) {
       $form['link']['connect'] = [
@@ -107,7 +107,7 @@ final class SettingsForm extends FormBase {
   }
 
   /**
-   * The site is linked: its state, its boxes, « Verify now ».
+   * The site is linked: its state, its boxes, « Check now ».
    *
    * @param array<string, mixed> $form
    *   The form.
@@ -118,13 +118,13 @@ final class SettingsForm extends FormBase {
    *   The form.
    */
   private function linked(array $form, string $url): array {
-    $form['linked'] = $this->message('status', $this->t('This site is linked to Delta-QA: <b>@site</b>. <a href=":sites" target="_blank" rel="noopener">See in Delta-QA</a>', [
+    $form['linked'] = $this->message('status', $this->t('This site is connected to Delta-QA: <b>@site</b>. <a href=":sites" target="_blank" rel="noopener">See in Delta-QA</a>', [
       '@site' => (string) parse_url($url, PHP_URL_HOST),
       ':sites' => AppUrl::campaign()->link(AppUrl::sites(), Campaign::SEE_SITE),
     ]));
     $failure = $this->delivery->failure();
     if ($failure !== NULL) {
-      $form['failure'] = $this->message('error', $this->t('Delta-QA was not told of the update @update, so it did not verify the site: @reason Choose « Verify now » to verify it.', [
+      $form['failure'] = $this->message('error', $this->t('Your site was not checked after the update @update. Reason: @reason To check it now, choose "Check now".', [
         '@update' => $failure['update'],
         '@reason' => $failure['reason'],
       ]));
@@ -157,10 +157,10 @@ final class SettingsForm extends FormBase {
     // are: the form receives them once the script enables them.
     $form['boxes'] = [
       '#type' => 'fieldset',
-      '#title' => $this->t('Verify automatically after an update of'),
+      '#title' => $this->t('Check the site after updates of'),
       '#tree' => TRUE,
       '#attributes' => ['data-delta-qa-boxes' => '', 'disabled' => 'disabled'],
-      '#description' => $this->t('The updates Automatic Updates makes by itself count too.'),
+      '#description' => $this->t('Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run.'),
     ];
     foreach ($this->boxes() as $box => $label) {
       $form['boxes'][$box] = [
@@ -173,10 +173,10 @@ final class SettingsForm extends FormBase {
     $form['now'] = [
       '#type' => 'item',
       '#title' => $this->t('Without waiting for an update'),
-      '#description' => $this->t('Always possible, here or in Delta-QA.'),
+      '#description' => $this->t('Takes new screenshots of your pages now. Also available in Delta-QA.'),
       'verify' => [
         '#type' => 'submit',
-        '#value' => $this->t('Verify now'),
+        '#value' => $this->t('Check now'),
         '#name' => 'verify_now',
         '#submit' => ['::verifyNow'],
         '#limit_validation_errors' => [],
@@ -193,10 +193,10 @@ final class SettingsForm extends FormBase {
     ];
     $form['#attached'] = ['library' => ['delta_qa/admin'], 'drupalSettings' => []];
     $form['#attached']['drupalSettings']['deltaQa'] = [
-      'unreachable' => (string) $this->t('Delta-QA could not be reached. Try again in a moment.'),
+      'unreachable' => (string) $this->t('Delta-QA could not be reached. Your site is not affected: try again in a few minutes.'),
       'boxes' => array_map('strval', $this->boxes()),
-      'autoVerifyOn' => (string) $this->t('Automatic verification active: @updates.'),
-      'autoVerifyOff' => (string) $this->t('Automatic verification off: « Verify now » stays possible.'),
+      'autoVerifyOn' => (string) $this->t('Your site is checked after updates of: @updates.'),
+      'autoVerifyOff' => (string) $this->t('Automatic checks are off. You can still use "Check now".'),
     ];
     return $form;
   }
@@ -239,7 +239,7 @@ final class SettingsForm extends FormBase {
     }
     // The verification covers an update that could not be said.
     $this->delivery->forgetFailure();
-    $this->messenger()->addStatus($this->t('Delta-QA is verifying this site: the result appears here and in Delta-QA.'));
+    $this->messenger()->addStatus($this->t('Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes.'));
   }
 
   /**

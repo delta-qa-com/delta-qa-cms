@@ -138,7 +138,7 @@ final class UpdateWatch
             $before = $this->before[$type . ':' . $name] ?? null;
             $after = $type === 'plugin' ? self::plugin($name) : self::theme($name);
             if ($before === null) {
-                $this->delivery->fail($after['name'] . ' → ' . $after['version'], __('its version before the update is not known.', 'delta-qa'), new \UnexpectedValueException('No version noted before the update of ' . $type . ' ' . $name));
+                $this->delivery->fail($after['name'] . ' → ' . $after['version'], __('WordPress did not give the plugin the version from before the update. Your site is not affected.', 'delta-qa'), new \UnexpectedValueException('No version noted before the update of ' . $type . ' ' . $name));
                 continue;
             }
             if ($before['version'] !== $after['version']) {

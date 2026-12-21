@@ -81,7 +81,7 @@ final class UpdateDelivery {
     $queue = $this->queues->get(self::QUEUE, TRUE);
     foreach (Update::inParts($kind, $automatic, $items) as $part) {
       if ($queue->createItem(['update' => $part->toJson(), 'since' => $this->time->getCurrentTime()]) === FALSE) {
-        $this->fail(self::named($part), (string) $this->t('the queue of Drupal refused it.'), new \RuntimeException('The queue refused the item'));
+        $this->fail(self::named($part), (string) $this->t('Drupal could not schedule the message that tells Delta-QA about this update.'), new \RuntimeException('The queue refused the item'));
       }
     }
   }
@@ -109,7 +109,7 @@ final class UpdateDelivery {
       if ($this->time->getCurrentTime() - $since < self::GIVE_UP_SECONDS) {
         throw new DelayedRequeueException(self::RETRY_SECONDS, 'A verification of the site is visiting its pages', 0, $busy);
       }
-      $this->fail(self::named($part), (string) $this->t('a verification of this site was still visiting its pages two hours later.'), $busy);
+      $this->fail(self::named($part), (string) $this->t('An earlier check of this site was still running two hours later, so this update could not be added to it.'), $busy);
     }
     catch (SiteNotFoundException | SiteNotLinkedException $unlinked) {
       // The page of the module says the site is no longer linked; nothing more

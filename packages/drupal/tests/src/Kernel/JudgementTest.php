@@ -75,20 +75,20 @@ final class JudgementTest extends DeltaQaKernelTestBase {
 
     $this->judgement()->refresh();
 
-    self::assertSame('Warning message Delta-QA: 2 pages changed after Token 8.x-1.18, Pathauto 8.x-1.13. It is up to you to say whether it is an evolution or a regression. See the verification', $this->message());
+    self::assertSame('Warning message Delta-QA: 2 pages changed after Token 8.x-1.18, Pathauto 8.x-1.13. Review the change: an enhancement, or a regression? Review the changes', $this->message());
     self::assertStringContainsString('<span class="toolbar-badge toolbar-badge--warning" aria-hidden="true">1</span>', $this->toolbar());
     self::assertStringNotContainsString('style=', $this->toolbar(), 'The 1 takes the style of Drupal, never a color of its own');
   }
 
   /**
-   * One page changed after « Verify now »: the message says the verification.
+   * One page changed after « Check now »: the message says the verification.
    */
   public function testSaysOnePageChangedAtTheLatestVerification(): void {
     $this->delta()->answer(200, self::site(1));
 
     $this->judgement()->refresh();
 
-    self::assertStringContainsString('Delta-QA: a page changed at the latest verification.', $this->message());
+    self::assertStringContainsString('Delta-QA: a page changed at the latest check.', $this->message());
   }
 
   /**

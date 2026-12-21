@@ -55,6 +55,28 @@ final class PublishedTextsUnitTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{string, Cms}>
+     */
+    public static function storePages(): iterable
+    {
+        yield 'the readme of WordPress.org' => ['packages/wordpress/readme.txt', Cms::Wordpress];
+        yield 'the project page of Drupal.org' => ['.drupal-org/project-page.md', Cms::Drupal];
+    }
+
+    #[DataProvider('storePages')]
+    public function testTheStorePageLinksToThePlansWithItsCampaign(string $file, Cms $cms): void
+    {
+        $text = file_get_contents(self::REPOSITORY . $file);
+        self::assertIsString($text);
+
+        self::assertStringContainsString(
+            Campaign::inStore($cms)->link('https://delta-qa.com/pricing', 'pricing'),
+            $text,
+            $file . ' does not link to the plans'
+        );
+    }
+
     private static function withoutCampaign(string $link): string
     {
         $fragmentAt = strpos($link, '#');

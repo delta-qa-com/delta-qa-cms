@@ -99,7 +99,7 @@ admin_says_linked() {
     grep -A3 'messages--error' <<<"$page" >&2
     return 1
   fi
-  if ! grep -q 'This site is linked to Delta-QA' <<<"$page"; then
+  if ! grep -q 'This site is connected to Delta-QA' <<<"$page"; then
     echo "FAIL: the page of the module does not say the site is linked" >&2
     return 1
   fi

@@ -86,7 +86,7 @@ final class UpdateDelivery
 
                 return;
             }
-            $this->giveUp($part, __('a verification of this site was still visiting its pages two hours later.', 'delta-qa'), $busy);
+            $this->giveUp($part, __('An earlier check of this site was still running two hours later, so this update could not be added to it.', 'delta-qa'), $busy);
         } catch (SiteNotFoundException | SiteNotLinkedException $unlinked) {
             // The page of the plugin says the site is no longer linked; nothing more leaves for it.
             ($this->report)(sprintf('Delta-QA: the update %s was not said to Delta-QA: this site is no longer linked (%s).', self::named($part), (new \ReflectionClass($unlinked))->getShortName()));
@@ -105,7 +105,7 @@ final class UpdateDelivery
     {
         update_option(self::FAILURE_OPTION, sprintf(
             /* translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence */
-            __('Delta-QA was not told of the update %1$s, so it did not verify the site: %2$s Choose « Verify now » to verify it.', 'delta-qa'),
+            __('Your site was not checked after the update %1$s. Reason: %2$s To check it now, choose "Check now".', 'delta-qa'),
             $what,
             $reason,
         ), false);

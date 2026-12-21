@@ -126,7 +126,7 @@ final class LinkingUnitTest extends WordPressTestCase
         self::assertSame('Bearer dqo_access-of-the-test', $this->delta->requests[3]->headers['Authorization']);
         self::assertSame([
             ['url' => 'https://shop.example/', 'origin' => 'EXTENSION', 'pageType' => 'Home page'],
-            ['url' => 'https://shop.example/?p=12', 'origin' => 'EXTENSION', 'pageType' => 'Post'],
+            ['url' => 'https://shop.example/?p=12', 'origin' => 'EXTENSION', 'pageType' => 'Blog post'],
         ], $this->delta->json(4));
         self::assertSame(['id' => 'site-1', 'url' => 'https://shop.example/'], $this->linking->linkedSite());
         self::assertArrayNotHasKey('delta_qa_pending_7', $this->transients, 'the return is read once');

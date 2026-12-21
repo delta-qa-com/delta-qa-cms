@@ -35,6 +35,6 @@ final class ReturnAddressPolicy
      */
     public static function refusal(): string
     {
-        return __('Delta-QA connects only from a site in https.', 'delta-qa');
+        return __('Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page.', 'delta-qa');
     }
 }

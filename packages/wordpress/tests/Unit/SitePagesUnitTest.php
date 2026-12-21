@@ -46,8 +46,8 @@ final class SitePagesUnitTest extends WordPressTestCase
 
         self::assertSame([
             ['url' => 'https://shop.example/', 'origin' => 'EXTENSION', 'pageType' => 'Home page'],
-            ['url' => 'https://shop.example/?p=12', 'origin' => 'EXTENSION', 'pageType' => 'Post'],
-            ['url' => 'https://shop.example/?p=20', 'origin' => 'EXTENSION', 'pageType' => 'Plain page'],
+            ['url' => 'https://shop.example/?p=12', 'origin' => 'EXTENSION', 'pageType' => 'Blog post'],
+            ['url' => 'https://shop.example/?p=20', 'origin' => 'EXTENSION', 'pageType' => 'Page'],
             ['url' => 'https://shop.example/?category=4', 'origin' => 'EXTENSION', 'pageType' => 'Category'],
         ], self::json((new SitePages(false))->proposed()));
     }
@@ -73,13 +73,13 @@ final class SitePagesUnitTest extends WordPressTestCase
 
         self::assertSame([
             ['url' => 'https://shop.example/', 'origin' => 'EXTENSION', 'pageType' => 'Home page'],
-            ['url' => 'https://shop.example/?p=3', 'origin' => 'EXTENSION', 'pageType' => 'Posts page'],
+            ['url' => 'https://shop.example/?p=3', 'origin' => 'EXTENSION', 'pageType' => 'Blog page'],
             ['url' => 'https://shop.example/?p=40', 'origin' => 'EXTENSION', 'pageType' => 'Product page'],
             ['url' => 'https://shop.example/?p=50', 'origin' => 'EXTENSION', 'pageType' => 'Event'],
             ['url' => 'https://shop.example/?product_cat=9', 'origin' => 'EXTENSION', 'pageType' => 'Category'],
             ['url' => 'https://shop.example/?p=5', 'origin' => 'EXTENSION', 'pageType' => 'Shop'],
             ['url' => 'https://shop.example/?p=7', 'origin' => 'EXTENSION', 'pageType' => 'Cart'],
-        ], self::json((new SitePages(true))->proposed()), 'pages 7 and 8 are the cart and the checkout, 2 and 3 home and posts: no plain page left');
+        ], self::json((new SitePages(true))->proposed()), 'pages 7 and 8 are the cart and the checkout, 2 and 3 home and posts: no other page left');
     }
 
     #[Test]

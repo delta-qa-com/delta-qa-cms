@@ -130,7 +130,7 @@ final class CampaignLinksUnitTest extends WordPressTestCase
     }
 
     #[Test]
-    #[TestDox('« See the verification » once the first photo is taken; « See in Delta-QA » when the verification could not finish')]
+    #[TestDox('« Review the changes » once a check has finished; « See in Delta-QA » when the verification could not finish')]
     public function statusLinks(): void
     {
         $this->linked();
@@ -139,6 +139,25 @@ final class CampaignLinksUnitTest extends WordPressTestCase
 
         $this->deltaAnswersTheSite(['lastFailedVerification' => ['id' => 'cmp-8', 'launchedAt' => '2026-12-20T02:10:00Z', 'ticket' => 'T-1']]);
         self::assertSame(self::APP . '/sites?' . self::CAMPAIGN . 'see-failed-verification', $this->statusAnswer()['link']);
+    }
+
+    #[Test]
+    #[TestDox('the state says what to do: nothing to review, the pages to review, or a check to run again with its reference for support')]
+    public function statusMessages(): void
+    {
+        $this->linked();
+        $this->deltaAnswersTheSite(['lastVerification' => ['id' => 'cmp-7', 'completedAt' => '2026-12-20T02:10:00Z', 'pendingPages' => 0, 'url' => self::VERIFICATION, 'launches' => []]]);
+        $answer = $this->statusAnswer();
+        self::assertSame('Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them.', $answer['message']);
+        self::assertSame('See the latest check', $answer['linkLabel']);
+
+        $this->deltaAnswersTheSite(['lastVerification' => ['id' => 'cmp-7', 'completedAt' => '2026-12-20T02:10:00Z', 'pendingPages' => 2, 'url' => self::VERIFICATION, 'launches' => []]]);
+        $answer = $this->statusAnswer();
+        self::assertSame('2 pages changed at the latest check and wait for your review.', $answer['message']);
+        self::assertSame('Review the changes', $answer['linkLabel']);
+
+        $this->deltaAnswersTheSite(['lastFailedVerification' => ['id' => 'cmp-8', 'launchedAt' => '2026-12-20T02:10:00Z', 'ticket' => 'T-1']]);
+        self::assertSame('The latest check could not finish. Choose "Check now" to run it again. If it fails again, write to support@delta-qa.com with this reference: T-1', $this->statusAnswer()['message']);
     }
 
     #[Test]

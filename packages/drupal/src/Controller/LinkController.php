@@ -92,7 +92,7 @@ final class LinkController extends ControllerBase {
     $page = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">'
       . '<title>Delta-QA</title><script src="' . Html::escape($script) . '" defer></script></head>'
       . '<body data-delta-qa-done data-delta-qa-settings="' . Html::escape($settings) . '">'
-      . '<p><a href="' . Html::escape($settings) . '">' . Html::escape((string) $this->t('Back to Delta-QA')) . '</a></p>'
+      . '<p><a href="' . Html::escape($settings) . '">' . Html::escape((string) $this->t('Back to the Delta-QA page')) . '</a></p>'
       . '</body></html>';
     return new Response($page, 200, [
       'Content-Type' => 'text/html; charset=utf-8',
@@ -114,15 +114,18 @@ final class LinkController extends ControllerBase {
     $this->judgement->remember($site);
     $answer = ['autoVerify' => $site->autoVerify->toJson()];
     if ($site->lastVerification !== NULL) {
+      $pending = $site->lastVerification->pendingPages;
       return new JsonResponse($answer + [
         'state' => 'verified',
-        'message' => (string) $this->t('First photo taken: the pages of this site are verified.'),
+        'message' => (string) ($pending === 0
+          ? $this->t('Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them.')
+          : $this->formatPlural($pending, '1 page changed at the latest check and waits for your review.', '@count pages changed at the latest check and wait for your review.')),
         'link' => AppUrl::campaign()->link($site->lastVerification->url, Campaign::SEE_VERIFICATION),
-        'linkLabel' => (string) $this->t('See the verification'),
+        'linkLabel' => (string) ($pending === 0 ? $this->t('See the latest check') : $this->t('Review the changes')),
         // The page gives the address of the photo: its CSRF token is written
         // in the HTML of the page, never in this answer.
         'photo' => TRUE,
-        'photoLabel' => (string) $this->t('The latest photo of the home page'),
+        'photoLabel' => (string) $this->t('The latest screenshot of your home page'),
       ]);
     }
     if ($site->lastFailedVerification !== NULL) {
@@ -130,15 +133,15 @@ final class LinkController extends ControllerBase {
       return new JsonResponse($answer + [
         'state' => 'failed',
         'message' => (string) ($ticket === NULL
-          ? $this->t('The verification could not finish.')
-          : $this->t('The verification could not finish. Ticket to quote to the support: @ticket', ['@ticket' => $ticket])),
+          ? $this->t('The latest check could not finish. Choose "Check now" to run it again.')
+          : $this->t('The latest check could not finish. Choose "Check now" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket', ['@ticket' => $ticket])),
         'link' => AppUrl::campaign()->link(AppUrl::sites(), Campaign::SEE_FAILED_VERIFICATION),
         'linkLabel' => (string) $this->t('See in Delta-QA'),
       ]);
     }
     return new JsonResponse($answer + [
       'state' => 'verifying',
-      'message' => (string) $this->t('Delta-QA is verifying your pages…'),
+      'message' => (string) $this->t('Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page.'),
     ]);
   }
 
@@ -155,7 +158,7 @@ final class LinkController extends ControllerBase {
       $photo = $this->linking->homePhoto();
     }
     catch (SitePhotoNotFoundException) {
-      return new Response((string) $this->t('No photo of the home page yet.'), 404, $headers + ['Content-Type' => 'text/plain; charset=utf-8']);
+      return new Response((string) $this->t('No screenshot of your home page yet.'), 404, $headers + ['Content-Type' => 'text/plain; charset=utf-8']);
     }
     catch (\Throwable $failure) {
       return new Response((string) $this->messages->of($failure), 502, $headers + ['Content-Type' => 'text/plain; charset=utf-8']);

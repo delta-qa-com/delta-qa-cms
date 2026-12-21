@@ -29,7 +29,7 @@ final class Campaign
     /** « See in Delta-QA », beside the name of the linked site. */
     public const SEE_SITE = 'see-site';
 
-    /** « See the verification », once its first photo is taken. */
+    /** « Review the changes », once its first photo is taken. */
     public const SEE_VERIFICATION = 'see-verification';
 
     /** « See in Delta-QA », when the verification could not finish. */

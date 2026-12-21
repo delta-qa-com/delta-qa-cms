@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T05:13:14+00:00\n"
+"POT-Creation-Date: 2026-12-21T08:29:55+00:00\n"
 "Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
 "X-Domain: delta-qa\n"
@@ -26,14 +26,14 @@ msgstr ""
 
 #. Description of the plugin
 #: delta-qa.php:5
-msgid "After each update of WordPress, of a plugin or of the theme, Delta-QA verifies the pages of your site and shows you what changed."
+msgid "After each update of WordPress, a plugin or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
 msgstr ""
 
 #. Author of the plugin
 #: delta-qa.php:9
 #: src/AdminPage.php:69
 #: src/AdminPage.php:70
-#: src/AdminPage.php:302
+#: src/AdminPage.php:309
 #: src/PendingJudgement.php:147
 msgid "Delta-QA"
 msgstr ""
@@ -45,189 +45,201 @@ msgstr ""
 
 #: src/AdminPage.php:84
 #: src/AdminPage.php:110
-msgid "You cannot link this site."
-msgstr ""
-
-#: src/AdminPage.php:146
-msgid "First photo taken: the pages of this site are verified."
+msgid "Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site."
 msgstr ""
 
 #: src/AdminPage.php:148
-#: src/PendingJudgement.php:135
-msgid "See the verification"
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
 msgstr ""
 
-#: src/AdminPage.php:153
-msgid "The latest photo of the home page"
+#. translators: %d: the number of pages that changed
+#: src/AdminPage.php:151
+#, php-format
+msgid "%d page changed at the latest check and waits for your review."
+msgid_plural "%d pages changed at the latest check and wait for your review."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/AdminPage.php:155
+msgid "See the latest check"
+msgstr ""
+
+#: src/AdminPage.php:155
+#: src/PendingJudgement.php:135
+msgid "Review the changes"
 msgstr ""
 
 #: src/AdminPage.php:160
-msgid "The verification could not finish."
-msgstr ""
-
-#. translators: %s: the ticket to quote to the support
-#: src/AdminPage.php:163
-#, php-format
-msgid "The verification could not finish. Ticket to quote to the support: %s"
+msgid "The latest screenshot of your home page"
 msgstr ""
 
 #: src/AdminPage.php:167
-#: src/AdminPage.php:345
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr ""
+
+#. translators: %s: the reference the support asks for
+#: src/AdminPage.php:170
+#, php-format
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s"
+msgstr ""
+
+#: src/AdminPage.php:174
+#: src/AdminPage.php:352
 msgid "See in Delta-QA"
 msgstr ""
 
-#: src/AdminPage.php:170
-msgid "Delta-QA is verifying your pages…"
+#: src/AdminPage.php:177
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
 msgstr ""
 
-#: src/AdminPage.php:179
-msgid "You cannot change the settings of this site."
+#: src/AdminPage.php:186
+msgid "Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site."
 msgstr ""
 
-#: src/AdminPage.php:202
+#: src/AdminPage.php:209
 msgid "Settings saved."
 msgstr ""
 
-#: src/AdminPage.php:211
-msgid "You cannot verify this site."
+#: src/AdminPage.php:218
+msgid "Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site."
 msgstr ""
 
-#: src/AdminPage.php:232
-msgid "Delta-QA is verifying this site: the result appears here and in Delta-QA."
+#: src/AdminPage.php:239
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
 msgstr ""
 
-#: src/AdminPage.php:242
-msgid "You cannot see the photos of this site."
+#: src/AdminPage.php:249
+msgid "Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site."
 msgstr ""
 
-#: src/AdminPage.php:264
-msgid "No photo of the home page yet."
+#: src/AdminPage.php:271
+msgid "No screenshot of your home page yet."
 msgstr ""
 
-#: src/AdminPage.php:284
+#: src/AdminPage.php:291
 #: src/Messages.php:60
-msgid "Delta-QA could not be reached. Try again in a moment."
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
 msgstr ""
 
-#. translators: %s: the updates that launch a verification, « WordPress, Plugins, Theme »
-#: src/AdminPage.php:287
+#. translators: %s: the updates that start a check, « WordPress, Plugins, Theme »
+#: src/AdminPage.php:294
 #, php-format
-msgid "Automatic verification active: %s."
+msgid "Your site is checked after updates of: %s."
 msgstr ""
 
-#: src/AdminPage.php:288
-msgid "Automatic verification off: « Verify now » stays possible."
+#: src/AdminPage.php:295
+msgid "Automatic checks are off. You can still use \"Check now\"."
 msgstr ""
 
-#: src/AdminPage.php:308
+#: src/AdminPage.php:315
 #: src/Messages.php:49
-msgid "This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again."
-msgstr ""
-
-#: src/AdminPage.php:322
-msgid "Delta-QA verifies the pages of this site after each update."
-msgstr ""
-
-#: src/AdminPage.php:324
-msgid "Link this site to Delta-QA"
-msgstr ""
-
-#: src/AdminPage.php:325
-msgid "A window opens: you sign in, or you create your account. No key to copy."
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
 msgstr ""
 
 #: src/AdminPage.php:329
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr ""
+
+#: src/AdminPage.php:331
+msgid "Connect this site to Delta-QA"
+msgstr ""
+
+#: src/AdminPage.php:332
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr ""
+
+#: src/AdminPage.php:336
 msgid "Connect to Delta-QA"
 msgstr ""
 
 #. translators: %s: the address of the site
-#: src/AdminPage.php:341
+#: src/AdminPage.php:348
 #, php-format
-msgid "This site is linked to Delta-QA: %s."
-msgstr ""
-
-#: src/AdminPage.php:370
-#: src/AdminPage.php:372
-msgid "Verify automatically after an update of"
+msgid "This site is connected to Delta-QA: %s."
 msgstr ""
 
 #: src/AdminPage.php:377
-msgid "The updates WordPress makes by itself count too."
+#: src/AdminPage.php:379
+msgid "Check the site after updates of"
 msgstr ""
 
-#: src/AdminPage.php:378
+#: src/AdminPage.php:384
+msgid "Including the automatic updates WordPress installs on its own."
+msgstr ""
+
+#: src/AdminPage.php:385
 msgid "Without waiting for an update"
 msgstr ""
 
-#: src/AdminPage.php:379
-msgid "Verify now"
+#: src/AdminPage.php:386
+msgid "Check now"
 msgstr ""
 
-#: src/AdminPage.php:380
-msgid "Always possible, here or in Delta-QA."
+#: src/AdminPage.php:387
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
 msgstr ""
 
-#: src/AdminPage.php:382
+#: src/AdminPage.php:389
 msgid "Save Changes"
 msgstr ""
 
-#: src/AdminPage.php:391
+#: src/AdminPage.php:398
 msgid "WordPress"
 msgstr ""
 
-#: src/AdminPage.php:392
+#: src/AdminPage.php:399
 msgid "Plugins"
 msgstr ""
 
-#: src/AdminPage.php:393
+#: src/AdminPage.php:400
 msgid "Theme"
 msgstr ""
 
 #: src/Messages.php:34
-msgid "The connection was cancelled. Nothing was linked."
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
 msgstr ""
 
 #. translators: %s: the OAuth error code Delta-QA answered
 #: src/Messages.php:38
 #, php-format
-msgid "Delta-QA refused the connection (%s). Connect again."
+msgid "The connection did not go through (%s). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
 msgstr ""
 
 #: src/Messages.php:42
-msgid "The connection window came back too late, or twice. Connect again."
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
 msgstr ""
 
 #: src/Messages.php:45
-msgid "The time zone of this site is an offset Delta-QA cannot name: choose a city in Settings > General, then connect again."
+msgid "Delta-QA needs the time zone of this site as a city. In Settings > General, choose the city nearest to you instead of a UTC offset, save, then choose \"Connect to Delta-QA\" again."
 msgstr ""
 
 #: src/Messages.php:47
-msgid "The connection to Delta-QA can no longer be read: the secret keys of wp-config.php changed. Connect again."
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the security keys of the site, and these keys changed. Hosts change them, for example, when they move a site. Choose \"Connect to Delta-QA\"."
 msgstr ""
 
 #: src/Messages.php:51
-msgid "This site is not linked to Delta-QA: connect to Delta-QA first."
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
 msgstr ""
 
-#. translators: 1: the reason Delta-QA gave, in a sentence; 2: the ticket to quote to the support
+#. translators: 1: what Delta-QA answered, in a sentence; 2: the reference the support asks for
 #: src/Messages.php:55
 #, php-format
-msgid "Delta-QA refused: %1$s Ticket to quote to the support: %2$s"
+msgid "Delta-QA: %1$s If you need help, write to support@delta-qa.com with this reference: %2$s"
 msgstr ""
 
 #: src/PendingJudgement.php:151
-msgid "A verification waits for your judgement."
+msgid "A check is waiting for your review."
 msgstr ""
 
 #: src/PendingJudgement.php:198
-msgid "Delta-QA: a page changed at the latest verification."
+msgid "Delta-QA: a page changed at the latest check."
 msgstr ""
 
 #. translators: %d: the number of pages that changed, two or more
 #: src/PendingJudgement.php:201
 #, php-format
-msgid "Delta-QA: %d page changed at the latest verification."
-msgid_plural "Delta-QA: %d pages changed at the latest verification."
+msgid "Delta-QA: %d page changed at the latest check."
+msgid_plural "Delta-QA: %d pages changed at the latest check."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -246,11 +258,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/PendingJudgement.php:219
-msgid "It is up to you to say whether it is an evolution or a regression."
+msgid "Review the change: an enhancement, or a regression?"
 msgstr ""
 
 #: src/ReturnAddressPolicy.php:38
-msgid "Delta-QA connects only from a site in https."
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
 msgstr ""
 
 #: src/SitePages.php:51
@@ -258,7 +270,7 @@ msgid "Home page"
 msgstr ""
 
 #: src/SitePages.php:54
-msgid "Posts page"
+msgid "Blog page"
 msgstr ""
 
 #: src/SitePages.php:76
@@ -270,11 +282,11 @@ msgid "Cart"
 msgstr ""
 
 #: src/SitePages.php:103
-msgid "Post"
+msgid "Blog post"
 msgstr ""
 
 #: src/SitePages.php:104
-msgid "Plain page"
+msgid "Page"
 msgstr ""
 
 #: src/SitePages.php:105
@@ -282,15 +294,15 @@ msgid "Product page"
 msgstr ""
 
 #: src/UpdateDelivery.php:89
-msgid "a verification of this site was still visiting its pages two hours later."
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
 msgstr ""
 
 #. translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence
 #: src/UpdateDelivery.php:108
 #, php-format
-msgid "Delta-QA was not told of the update %1$s, so it did not verify the site: %2$s Choose « Verify now » to verify it."
+msgid "Your site was not checked after the update %1$s. Reason: %2$s To check it now, choose \"Check now\"."
 msgstr ""
 
 #: src/UpdateWatch.php:141
-msgid "its version before the update is not known."
+msgid "WordPress did not give the plugin the version from before the update. Your site is not affected."
 msgstr ""

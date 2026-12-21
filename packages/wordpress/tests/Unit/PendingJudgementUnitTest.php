@@ -108,8 +108,8 @@ final class PendingJudgementUnitTest extends WordPressTestCase
         $this->judgement->refresh();
 
         self::assertSame(
-            '<div class="notice notice-warning"><p>Delta-QA: a page changed after WooCommerce 9.5. It is up to you to say whether it is an evolution or a regression.'
-            . ' <a href="' . self::VERIFICATION . '" target="_blank" rel="noopener">See the verification</a></p></div>',
+            '<div class="notice notice-warning"><p>Delta-QA: a page changed after WooCommerce 9.5. Review the change: an enhancement, or a regression?'
+            . ' <a href="' . self::VERIFICATION . '" target="_blank" rel="noopener">Review the changes</a></p></div>',
             $this->notice(),
         );
         $node = $this->bar()->nodes['delta-qa'] ?? null;
@@ -180,19 +180,19 @@ final class PendingJudgementUnitTest extends WordPressTestCase
 
         $this->judgement->refresh();
 
-        self::assertStringContainsString('Delta-QA: 3 pages changed after WooCommerce 9.5, Yoast SEO 24.1, WordPress 6.9. It is up to you', $this->notice());
+        self::assertStringContainsString('Delta-QA: 3 pages changed after WooCommerce 9.5, Yoast SEO 24.1, WordPress 6.9. Review the change: an enhancement', $this->notice());
         self::assertStringContainsString('>1</span>', PendingJudgement::menuTitle('Delta-QA'));
     }
 
     #[Test]
-    #[TestDox('« Verify now » alone launched it: the notice names no update')]
+    #[TestDox('« Check now » alone launched it: the notice names no update')]
     public function verifiedNow(): void
     {
         $this->deltaAnswers(self::verification(1, []));
 
         $this->judgement->refresh();
 
-        self::assertStringContainsString('Delta-QA: a page changed at the latest verification. It is up to you', $this->notice());
+        self::assertStringContainsString('Delta-QA: a page changed at the latest check. Review the change: an enhancement', $this->notice());
     }
 
     #[Test]

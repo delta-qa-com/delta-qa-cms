@@ -1,5 +1,5 @@
 delta_qa.settings:
   title: 'Delta-QA'
-  description: 'Verify the pages of this site after each update.'
+  description: 'Check the pages of this site after each update.'
   route_name: delta_qa.settings
   parent: system.admin_config_services

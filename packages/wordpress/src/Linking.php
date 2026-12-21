@@ -176,7 +176,7 @@ final class Linking
     }
 
     /**
-     * « Verify now »: Delta-QA verifies this site, whatever its boxes.
+     * « Check now »: Delta-QA verifies this site, whatever its boxes.
      *
      * @throws SiteNotLinkedException when the site is not linked
      * @throws DeltaQaException

@@ -16,7 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 #[QueueWorker(
   id: UpdateDelivery::QUEUE,
-  title: new TranslatableMarkup('Delta-QA: the finished updates'),
+  title: new TranslatableMarkup('Delta-QA: updates to check'),
   cron: ['time' => 60],
 )]
 final class UpdateSender extends QueueWorkerBase implements ContainerFactoryPluginInterface {

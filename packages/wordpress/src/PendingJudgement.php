@@ -132,7 +132,7 @@ final class PendingJudgement
         }
         echo '<div class="notice notice-warning"><p>' . esc_html(self::sentence($state))
             . ' <a href="' . esc_url($this->campaign->link($state['url'], Campaign::NOTICE)) . '" target="_blank" rel="noopener">'
-            . esc_html__('See the verification', 'delta-qa') . '</a></p></div>';
+            . esc_html__('Review the changes', 'delta-qa') . '</a></p></div>';
     }
 
     /**
@@ -148,7 +148,7 @@ final class PendingJudgement
         if (self::state() !== null) {
             $title .= ' <span class="ab-label awaiting-mod pending-count count-1" aria-hidden="true">1</span>'
                 . '<span class="screen-reader-text">'
-                . esc_html__('A verification waits for your judgement.', 'delta-qa') . '</span>';
+                . esc_html__('A check is waiting for your review.', 'delta-qa') . '</span>';
         }
         $bar->add_node(['id' => 'delta-qa', 'title' => $title, 'href' => admin_url('admin.php?page=' . Linking::PAGE)]);
     }
@@ -195,10 +195,10 @@ final class PendingJudgement
         $updates = self::updates($state['launches']);
         if ($updates === '') {
             $changed = $pages === 1
-                ? __('Delta-QA: a page changed at the latest verification.', 'delta-qa')
+                ? __('Delta-QA: a page changed at the latest check.', 'delta-qa')
                 : sprintf(
                     /* translators: %d: the number of pages that changed, two or more */
-                    _n('Delta-QA: %d page changed at the latest verification.', 'Delta-QA: %d pages changed at the latest verification.', $pages, 'delta-qa'),
+                    _n('Delta-QA: %d page changed at the latest check.', 'Delta-QA: %d pages changed at the latest check.', $pages, 'delta-qa'),
                     $pages,
                 );
         } else {
@@ -216,7 +216,7 @@ final class PendingJudgement
                 );
         }
 
-        return $changed . ' ' . __('It is up to you to say whether it is an evolution or a regression.', 'delta-qa');
+        return $changed . ' ' . __('Review the change: an enhancement, or a regression?', 'delta-qa');
     }
 
     /**
