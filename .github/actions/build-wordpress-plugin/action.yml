@@ -1,0 +1,29 @@
+# The WordPress plugin as it ships: the core copied under the plugin's own namespace (Strauss), then the folder
+# without the files .distignore lists. Plugin Check (ci.yml) reads this build, and WordPress.org (wordpress-org.yml)
+# receives it: both go through this action, so what is checked is what is published.
+name: Build the WordPress plugin
+description: Builds the WordPress plugin as it ships, in a folder of the runner.
+
+outputs:
+  build-dir:
+    description: The folder of the plugin as it ships.
+    value: ${{ steps.build.outputs.build-dir }}
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: "8.4"
+        extensions: sodium
+        coverage: none
+        tools: composer
+    - id: build
+      shell: bash
+      working-directory: packages/wordpress
+      run: |
+        composer update --no-interaction --no-progress
+        build="$RUNNER_TEMP/delta-qa"
+        mkdir -p "$build"
+        rsync -a --delete --exclude-from=.distignore --exclude=.distignore ./ "$build/"
+        echo "build-dir=$build" >> "$GITHUB_OUTPUT"

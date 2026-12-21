@@ -164,22 +164,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: "8.4"
-          extensions: sodium
-          coverage: none
-          tools: composer
-      - name: Build the plugin as it ships
-        working-directory: packages/wordpress
-        run: |
-          composer update --no-interaction --no-progress
-          mkdir -p "$RUNNER_TEMP/delta-qa"
-          rsync -a --delete --exclude-from=.distignore --exclude=.distignore ./ "$RUNNER_TEMP/delta-qa/"
+      # The same build WordPress.org receives (wordpress-org.yml).
+      - id: plugin
+        uses: ./.github/actions/build-wordpress-plugin
       # load_plugin_textdomain loads the French translation the plugin ships with.
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: ${{ runner.temp }}/delta-qa
+          build-dir: ${{ steps.plugin.outputs.build-dir }}
           slug: delta-qa
           ignore-codes: PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
 
