@@ -1,0 +1,190 @@
+# Simplified Chinese translation of Delta-QA Safe Updates.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: delta_qa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-hans\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+msgid "After each update of Drupal, a module or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "每次更新 Drupal、模块或您的主题后，Delta-QA 都会为您网站的主要页面截图，让您看到哪些地方发生了变化。"
+
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+msgid "Check the pages of this site after each update."
+msgstr "每次更新后检查本网站的页面。"
+
+msgid "Delta-QA: updates to check"
+msgstr "Delta-QA：需检查的更新"
+
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "每次更新后，Delta-QA 都会为本网站的主要页面截图，让您看到哪些地方发生了变化。"
+
+msgid "Connect this site to Delta-QA"
+msgstr "将本网站连接到 Delta-QA"
+
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "请在打开的窗口中登录或免费注册。无需复制密钥。"
+
+msgid "Connect to Delta-QA"
+msgstr "连接到 Delta-QA"
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "只有网站后台能通过 HTTPS 访问（地址以 https:// 开头）时，Delta-QA 才能连接该网站。请联系您的主机服务商启用 HTTPS，然后返回此页面。"
+
+msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
+msgstr "本网站已连接到 Delta-QA：<b>@site</b>。<a href=\":sites\" target=\"_blank\" rel=\"noopener\">在 Delta-QA 中查看</a>"
+
+msgid "See in Delta-QA"
+msgstr "在 Delta-QA 中查看"
+
+msgid "Back to the Delta-QA page"
+msgstr "返回 Delta-QA 页面"
+
+msgid "Check the site after updates of"
+msgstr "在以下各项更新后检查网站"
+
+msgid "Drupal"
+msgstr "Drupal"
+
+msgid "Modules"
+msgstr "模块"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
+msgstr "也包括 Automatic Updates 模块自动安装的更新和通过 Composer 安装的更新。下次运行 Cron 时会检测到这些更新。"
+
+msgid "Without waiting for an update"
+msgstr "无需等待更新"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "立即为您的页面生成新截图。您也可以在 Delta-QA 中执行此操作。"
+
+msgid "Save configuration"
+msgstr "保存配置"
+
+msgid "The configuration options have been saved."
+msgstr "配置选项已保存。"
+
+msgid "Status message"
+msgstr "状态消息"
+
+msgid "Warning message"
+msgstr "警告信息"
+
+msgid "Error message"
+msgstr "错误信息"
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "以下各项更新后，系统会检查您的网站：@updates。"
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "自动检查已关闭。您仍可使用“立即检查”。"
+
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "检查已开始：Delta-QA 正在为您的页面截图。几分钟后，您就能在此页面和 Delta-QA 中看到结果。"
+
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "Delta-QA 正在为您的页面截图……这需要几分钟，您可以离开此页面。"
+
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "没有需要审查的变化。Delta-QA 已保存您的页面截图，下次检查时会把页面与这些截图进行比较。"
+
+msgid "1 page changed at the latest check and waits for your review."
+msgid_plural "@count pages changed at the latest check and wait for your review."
+msgstr[0] "最近一次检查发现有 @count 个页面发生了变化，需要您审查。"
+
+msgid "See the latest check"
+msgstr "查看最近一次检查"
+
+msgid "Review the changes"
+msgstr "审查变化"
+
+msgid "The latest screenshot of your home page"
+msgstr "您网站首页的最新截图"
+
+msgid "No screenshot of your home page yet."
+msgstr "您的网站首页还没有截图。"
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。"
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
+msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。如果仍无法完成，请发送邮件至 support@delta-qa.com，并提供工单编号 @ticket。"
+
+msgid "A check is waiting for your review."
+msgstr "有一次检查的结果需要您审查。"
+
+msgid "Delta-QA: a page changed at the latest check. @verdict"
+msgstr "Delta-QA：最近一次检查发现有一个页面发生了变化。@verdict"
+
+msgid "Delta-QA: 1 page changed at the latest check. @verdict"
+msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
+msgstr[0] "Delta-QA：最近一次检查发现有 @count 个页面发生了变化。@verdict"
+
+msgid "Delta-QA: a page changed after @updates. @verdict"
+msgstr "Delta-QA：@updates 之后有一个页面发生了变化。@verdict"
+
+msgid "Delta-QA: 1 page changed after @updates. @verdict"
+msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
+msgstr[0] "Delta-QA：@updates 之后有 @count 个页面发生了变化。@verdict"
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "请审查这一变化：是改进，还是回归缺陷？"
+
+msgid "Home page"
+msgstr "首页"
+
+msgid "Product page"
+msgstr "商品详情页"
+
+msgid "Cart"
+msgstr "购物车"
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "您已取消连接，未做任何更改。准备好后，请选择“连接到 Delta-QA”。"
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "连接未成功（@error）。请再次选择“连接到 Delta-QA”。如果仍无法连接，请发送邮件至 support@delta-qa.com，并附上此代码。"
+
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "连接超时，或连接窗口被打开了两次。请再次选择“连接到 Delta-QA”，并在 15 分钟内完成窗口中的操作。"
+
+msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
+msgstr "Delta-QA 需要本网站的时区。请在“配置 > 区域设置”中选择默认时区并保存，然后重新选择“连接到 Delta-QA”。"
+
+msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
+msgstr "本网站需要重新连接到 Delta-QA。当网站的密钥（settings.php 中的 hash_salt）发生变化时（例如迁移到另一台服务器后），就会出现这种情况。请选择“连接到 Delta-QA”。"
+
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "本网站尚未连接到 Delta-QA。请先选择“连接到 Delta-QA”。"
+
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "本网站已从 Delta-QA 中移除，因此不会再进行检查。请选择“连接到 Delta-QA”重新添加本网站。"
+
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "无法连接到 Delta-QA。您的网站不受影响，请几分钟后重试。"
+
+msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Delta-QA：@reason 如需帮助，请发送邮件至 support@delta-qa.com，并提供工单编号 @ticket。"
+
+msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
+msgstr "更新 @update 后未能检查您的网站。原因：@reason 如需现在检查，请选择“立即检查”。"
+
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "本网站先前的一次检查过了两小时仍未结束，因此无法将这次更新纳入那次检查。"
+
+msgid "Drupal could not schedule the message that tells Delta-QA about this update."
+msgstr "Drupal 无法安排向 Delta-QA 发送本次更新的通知。"

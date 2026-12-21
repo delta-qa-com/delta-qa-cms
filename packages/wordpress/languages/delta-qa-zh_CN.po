@@ -1,0 +1,305 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_CN\n"
+"Language-Team: Delta-QA <support@delta-qa.com>\n"
+"Last-Translator: Delta-QA <support@delta-qa.com>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-21T08:30:21+00:00\n"
+"POT-Creation-Date: 2026-12-21T08:29:55+00:00\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
+"X-Domain: delta-qa\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: delta-qa.php:3
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+#. Plugin URI of the plugin
+#: delta-qa.php:4
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=plugin-uri"
+msgstr "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=plugin-uri"
+
+#. Description of the plugin
+#: delta-qa.php:5
+msgid "After each update of WordPress, a plugin or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "每次更新 WordPress、插件或您的主题后，Delta-QA 都会为您网站的主要页面截图，让您看到哪些地方发生了变化。"
+
+#. Author of the plugin
+#: delta-qa.php:9
+#: src/AdminPage.php:69
+#: src/AdminPage.php:70
+#: src/AdminPage.php:309
+#: src/PendingJudgement.php:147
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+#. Author URI of the plugin
+#: delta-qa.php:10
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
+msgstr "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
+
+#: src/AdminPage.php:84
+#: src/AdminPage.php:110
+msgid "Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "只有本网站的管理员才能将其连接到 Delta-QA。请使用管理员账户登录，或联系网站管理员。"
+
+#: src/AdminPage.php:148
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "没有需要审查的变化。Delta-QA 已保存您的页面截图，下次检查时会把页面与这些截图进行比较。"
+
+#. translators: %d: the number of pages that changed
+#: src/AdminPage.php:151
+#, php-format
+msgid "%d page changed at the latest check and waits for your review."
+msgid_plural "%d pages changed at the latest check and wait for your review."
+msgstr[0] "最近一次检查发现有 %d 个页面发生了变化，需要您审查。"
+
+#: src/AdminPage.php:155
+msgid "See the latest check"
+msgstr "查看最近一次检查"
+
+#: src/AdminPage.php:155
+#: src/PendingJudgement.php:135
+msgid "Review the changes"
+msgstr "审查变化"
+
+#: src/AdminPage.php:160
+msgid "The latest screenshot of your home page"
+msgstr "您网站首页的最新截图"
+
+#: src/AdminPage.php:167
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。"
+
+#. translators: %s: the reference the support asks for
+#: src/AdminPage.php:170
+#, php-format
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s"
+msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。如果仍无法完成，请发送邮件至 support@delta-qa.com，并提供工单编号 %s。"
+
+#: src/AdminPage.php:174
+#: src/AdminPage.php:352
+msgid "See in Delta-QA"
+msgstr "在 Delta-QA 中查看"
+
+#: src/AdminPage.php:177
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "Delta-QA 正在为您的页面截图……这需要几分钟，您可以离开此页面。"
+
+#: src/AdminPage.php:186
+msgid "Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "只有本网站的管理员才能更改这些设置。请使用管理员账户登录，或联系网站管理员。"
+
+#: src/AdminPage.php:209
+msgid "Settings saved."
+msgstr "设置已保存。"
+
+#: src/AdminPage.php:218
+msgid "Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "只有本网站的管理员才能启动检查。请使用管理员账户登录，或联系网站管理员。"
+
+#: src/AdminPage.php:239
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "检查已开始：Delta-QA 正在为您的页面截图。几分钟后，您就能在此页面和 Delta-QA 中看到结果。"
+
+#: src/AdminPage.php:249
+msgid "Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "只有本网站的管理员才能查看网站截图。请使用管理员账户登录，或联系网站管理员。"
+
+#: src/AdminPage.php:271
+msgid "No screenshot of your home page yet."
+msgstr "您的网站首页还没有截图。"
+
+#: src/AdminPage.php:291
+#: src/Messages.php:60
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "无法连接到 Delta-QA。您的网站不受影响，请几分钟后重试。"
+
+#. translators: %s: the updates that start a check, « WordPress, Plugins, Theme »
+#: src/AdminPage.php:294
+#, php-format
+msgid "Your site is checked after updates of: %s."
+msgstr "以下各项更新后，系统会检查您的网站：%s。"
+
+#: src/AdminPage.php:295
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "自动检查已关闭。您仍可使用“立即检查”。"
+
+#: src/AdminPage.php:315
+#: src/Messages.php:49
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "本网站已从 Delta-QA 中移除，因此不会再进行检查。请选择“连接到 Delta-QA”重新添加本网站。"
+
+#: src/AdminPage.php:329
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "每次更新后，Delta-QA 都会为本网站的主要页面截图，让您看到哪些地方发生了变化。"
+
+#: src/AdminPage.php:331
+msgid "Connect this site to Delta-QA"
+msgstr "将本网站连接到 Delta-QA"
+
+#: src/AdminPage.php:332
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "请在打开的窗口中登录或免费注册。无需复制密钥。"
+
+#: src/AdminPage.php:336
+msgid "Connect to Delta-QA"
+msgstr "连接到 Delta-QA"
+
+#. translators: %s: the address of the site
+#: src/AdminPage.php:348
+#, php-format
+msgid "This site is connected to Delta-QA: %s."
+msgstr "本网站已连接到 Delta-QA：%s。"
+
+#: src/AdminPage.php:377
+#: src/AdminPage.php:379
+msgid "Check the site after updates of"
+msgstr "在以下各项更新后检查网站"
+
+#: src/AdminPage.php:384
+msgid "Including the automatic updates WordPress installs on its own."
+msgstr "包括 WordPress 自行安装的自动更新。"
+
+#: src/AdminPage.php:385
+msgid "Without waiting for an update"
+msgstr "无需等待更新"
+
+#: src/AdminPage.php:386
+msgid "Check now"
+msgstr "立即检查"
+
+#: src/AdminPage.php:387
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "立即为您的页面生成新截图。您也可以在 Delta-QA 中执行此操作。"
+
+#: src/AdminPage.php:389
+msgid "Save Changes"
+msgstr "保存更改"
+
+#: src/AdminPage.php:398
+msgid "WordPress"
+msgstr "WordPress"
+
+#: src/AdminPage.php:399
+msgid "Plugins"
+msgstr "插件"
+
+#: src/AdminPage.php:400
+msgid "Theme"
+msgstr "主题"
+
+#: src/Messages.php:34
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "您已取消连接，未做任何更改。准备好后，请选择“连接到 Delta-QA”。"
+
+#. translators: %s: the OAuth error code Delta-QA answered
+#: src/Messages.php:38
+#, php-format
+msgid "The connection did not go through (%s). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "连接未成功（%s）。请再次选择“连接到 Delta-QA”。如果仍无法连接，请发送邮件至 support@delta-qa.com，并附上此代码。"
+
+#: src/Messages.php:42
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "连接超时，或连接窗口被打开了两次。请再次选择“连接到 Delta-QA”，并在 15 分钟内完成窗口中的操作。"
+
+#: src/Messages.php:45
+msgid "Delta-QA needs the time zone of this site as a city. In Settings > General, choose the city nearest to you instead of a UTC offset, save, then choose \"Connect to Delta-QA\" again."
+msgstr "Delta-QA 需要使用城市来确定您网站的时区。请在“设置 > 常规”中选择离您最近的城市，而不是 UTC 偏移量。保存后，再次选择“连接到 Delta-QA”。"
+
+#: src/Messages.php:47
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the security keys of the site, and these keys changed. Hosts change them, for example, when they move a site. Choose \"Connect to Delta-QA\"."
+msgstr "本网站需要重新连接到 Delta-QA。连接由网站的安全密钥保护，而这些密钥已更改。例如，主机服务商迁移网站时可能会更改这些密钥。请选择“连接到 Delta-QA”。"
+
+#: src/Messages.php:51
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "本网站尚未连接到 Delta-QA。请先选择“连接到 Delta-QA”。"
+
+#. translators: 1: what Delta-QA answered, in a sentence; 2: the reference the support asks for
+#: src/Messages.php:55
+#, php-format
+msgid "Delta-QA: %1$s If you need help, write to support@delta-qa.com with this reference: %2$s"
+msgstr "Delta-QA：%1$s 如需帮助，请发送邮件至 support@delta-qa.com，并提供工单编号 %2$s。"
+
+#: src/PendingJudgement.php:151
+msgid "A check is waiting for your review."
+msgstr "有一次检查的结果需要您审查。"
+
+#: src/PendingJudgement.php:198
+msgid "Delta-QA: a page changed at the latest check."
+msgstr "Delta-QA：最近一次检查发现有一个页面发生了变化。"
+
+#. translators: %d: the number of pages that changed, two or more
+#: src/PendingJudgement.php:201
+#, php-format
+msgid "Delta-QA: %d page changed at the latest check."
+msgid_plural "Delta-QA: %d pages changed at the latest check."
+msgstr[0] "Delta-QA：最近一次检查发现有 %d 个页面发生了变化。"
+
+#. translators: %s: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:208
+#, php-format
+msgid "Delta-QA: a page changed after %s."
+msgstr "Delta-QA：%s 之后有一个页面发生了变化。"
+
+#. translators: 1: the number of pages that changed, two or more; 2: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:213
+#, php-format
+msgid "Delta-QA: %1$d page changed after %2$s."
+msgid_plural "Delta-QA: %1$d pages changed after %2$s."
+msgstr[0] "Delta-QA：%2$s 之后有 %1$d 个页面发生了变化。"
+
+#: src/PendingJudgement.php:219
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "请审查这一变化：是改进，还是回归缺陷？"
+
+#: src/ReturnAddressPolicy.php:38
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "只有网站后台能通过 HTTPS 访问（地址以 https:// 开头）时，Delta-QA 才能连接该网站。请联系您的主机服务商启用 HTTPS，然后返回此页面。"
+
+#: src/SitePages.php:51
+msgid "Home page"
+msgstr "首页"
+
+#: src/SitePages.php:54
+msgid "Blog page"
+msgstr "博客页面"
+
+#: src/SitePages.php:76
+msgid "Shop"
+msgstr "商店"
+
+#: src/SitePages.php:76
+msgid "Cart"
+msgstr "购物车"
+
+#: src/SitePages.php:103
+msgid "Blog post"
+msgstr "文章"
+
+#: src/SitePages.php:104
+msgid "Page"
+msgstr "页面"
+
+#: src/SitePages.php:105
+msgid "Product page"
+msgstr "商品详情页"
+
+#: src/UpdateDelivery.php:89
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "本网站先前的一次检查过了两小时仍未结束，因此无法将这次更新纳入那次检查。"
+
+#. translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence
+#: src/UpdateDelivery.php:108
+#, php-format
+msgid "Your site was not checked after the update %1$s. Reason: %2$s To check it now, choose \"Check now\"."
+msgstr "更新 %1$s 后未能检查您的网站。原因：%2$s 如需现在检查，请选择“立即检查”。"
+
+#: src/UpdateWatch.php:141
+msgid "WordPress did not give the plugin the version from before the update. Your site is not affected."
+msgstr "WordPress 未向插件提供更新前的版本号。您的网站不受影响。"

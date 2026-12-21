@@ -8,10 +8,11 @@ use Drupal\Component\Gettext\PoItem;
 use Drupal\Component\Gettext\PoStreamReader;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The French translation says every text of the module, and nothing more.
+ * Each translation says every text of the module, and nothing more.
  *
  * @group delta_qa
  */
@@ -24,46 +25,87 @@ final class TranslationsTest extends UnitTestCase {
   private const CALLS = ['t' => 1, 'TranslatableMarkup' => 1, 'formatPlural' => 2];
 
   /**
-   * Every text of the module has its French, and no French is left over.
+   * The translation files of the module, one case each.
+   *
+   * @return array<string, array{string}>
+   *   The path of each file, by its name.
    */
-  public function testFrenchTranslatesEveryTextOfTheModule(): void {
-    $translated = self::french();
+  public static function languages(): array {
+    $files = glob(self::module() . '/translations/delta_qa.*.po');
+    self::assertIsArray($files);
+    self::assertNotEmpty($files);
+    $languages = [];
+    foreach ($files as $file) {
+      $languages[basename($file)] = [$file];
+    }
+    return $languages;
+  }
+
+  /**
+   * Every text of the module has its translation, and none is left over.
+   *
+   * @dataProvider languages
+   */
+  #[DataProvider('languages')]
+  public function testTranslatesEveryTextOfTheModule(string $file): void {
+    $translated = self::translations($file);
 
     $texts = self::texts();
     $missing = array_values(array_diff($texts, array_keys($translated)));
     $stale = array_values(array_diff(array_keys($translated), $texts));
 
-    self::assertSame([], $missing, 'Texts of the module without a French translation');
-    self::assertSame([], $stale, 'French translations of texts the module no longer has');
+    self::assertSame([], $missing, 'Texts of the module without a translation');
+    self::assertSame([], $stale, 'Translations of texts the module no longer has');
     foreach ($translated as $source => $translation) {
-      self::assertNotSame('', $translation, "The French translation of « $source » is empty");
+      self::assertNotSame('', $translation, "The translation of « $source » is empty");
     }
   }
 
   /**
-   * The French of a text keeps its placeholders.
+   * A translation keeps the placeholders of its text, and adds none.
+   *
+   * A plural form may leave out the count: Arabic says "two pages" in a word.
+   *
+   * @dataProvider languages
    */
-  public function testFrenchKeepsThePlaceholders(): void {
-    foreach (self::french() as $source => $translation) {
-      preg_match_all('/[@:%]\w+/', $source, $expected);
-      preg_match_all('/[@:%]\w+/', $translation, $found);
-      $expected = array_unique($expected[0]);
-      $found = array_unique($found[0]);
-      sort($expected);
+  #[DataProvider('languages')]
+  public function testKeepsThePlaceholders(string $file): void {
+    foreach (self::translations($file) as $source => $translation) {
+      $expected = self::placeholders($source);
+      $found = [];
+      foreach (explode(PoItem::DELIMITER, $translation) as $form) {
+        $placeholders = self::placeholders($form);
+        self::assertSame([], array_values(array_diff($placeholders, $expected)), "A placeholder « $source » does not have");
+        $found = array_merge($found, $placeholders);
+      }
+      $found = array_values(array_unique($found));
       sort($found);
       self::assertSame($expected, $found, "The placeholders of « $source »");
     }
   }
 
   /**
-   * The French translations, by source text; a plural joined by a NUL byte.
+   * The placeholders of a text, sorted, each once.
+   *
+   * @return list<string>
+   *   Each placeholder.
+   */
+  private static function placeholders(string $text): array {
+    preg_match_all('/[@:%]\w+/', $text, $matches);
+    $placeholders = array_values(array_unique($matches[0]));
+    sort($placeholders);
+    return $placeholders;
+  }
+
+  /**
+   * The translations of a file, by source text; a plural joined by a NUL byte.
    *
    * @return array<string, string>
    *   Each translation.
    */
-  private static function french(): array {
+  private static function translations(string $file): array {
     $reader = new PoStreamReader();
-    $reader->setURI(self::module() . '/translations/delta_qa.fr.po');
+    $reader->setURI($file);
     $reader->open();
     $translations = [];
     // readItem() answers NULL past the last item; its documentation omits it.

@@ -1,0 +1,205 @@
+# Arabic translation of Delta-QA Safe Updates.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: delta_qa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+msgid "After each update of Drupal, a module or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "بعد كل تحديث لـ Drupal أو لإحدى وحداته أو لسمة موقعك، يلتقط Delta-QA لقطات شاشة لصفحاتك الرئيسية ويعرض لك ما تغيّر."
+
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+msgid "Check the pages of this site after each update."
+msgstr "التحقق من صفحات هذا الموقع بعد كل تحديث."
+
+msgid "Delta-QA: updates to check"
+msgstr "Delta-QA: تحديثات تستدعي التحقق"
+
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "بعد كل تحديث، يلتقط Delta-QA لقطات شاشة للصفحات الرئيسية لهذا الموقع ويعرض لك ما تغيّر."
+
+msgid "Connect this site to Delta-QA"
+msgstr "ربط هذا الموقع بـ Delta-QA"
+
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "ستفتح نافذة لتسجيل الدخول أو إنشاء حساب مجاني. لا حاجة إلى نسخ أي مفتاح."
+
+msgid "Connect to Delta-QA"
+msgstr "الربط بـ Delta-QA"
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "لا يمكن ربط موقع بـ Delta-QA إلا إذا أمكن فتح لوحة إدارته عبر HTTPS، على عنوان يبدأ بـ https://. اطلب من مزوّد الاستضافة تفعيل HTTPS، ثم عُد إلى هذه الصفحة."
+
+msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
+msgstr "هذا الموقع مرتبط بـ Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">العرض في Delta-QA</a>"
+
+msgid "See in Delta-QA"
+msgstr "العرض في Delta-QA"
+
+msgid "Back to the Delta-QA page"
+msgstr "العودة إلى صفحة Delta-QA"
+
+msgid "Check the site after updates of"
+msgstr "التحقق من الموقع بعد تحديث ما يلي"
+
+msgid "Drupal"
+msgstr "Drupal"
+
+msgid "Modules"
+msgstr "الوحدات"
+
+msgid "Theme"
+msgstr "السمة"
+
+msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
+msgstr "يشمل ذلك التحديثات التي تثبّتها وحدة Automatic Updates تلقائيًا والتحديثات التي تُجرى عبر Composer. تُرصد هذه التحديثات عند التشغيل التالي لمجدول الأعمال (كرون)."
+
+msgid "Without waiting for an update"
+msgstr "دون انتظار تحديث"
+
+msgid "Check now"
+msgstr "التحقق الآن"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "لالتقاط لقطات شاشة جديدة لصفحاتك فورًا. يمكنك إجراء التحقق أيضًا من داخل Delta-QA."
+
+msgid "Save configuration"
+msgstr "حفظ الإعدادات"
+
+msgid "The configuration options have been saved."
+msgstr "تم حفظ خيارات الضبط."
+
+msgid "Status message"
+msgstr "رسالة الحالة"
+
+msgid "Warning message"
+msgstr "رسالة التحذير"
+
+msgid "Error message"
+msgstr "رسالة الخطأ"
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "يجري التحقق من موقعك بعد تحديث ما يلي: @updates."
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "عمليات التحقق التلقائية معطّلة. لا يزال بإمكانك استخدام «التحقق الآن»."
+
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "بدأ التحقق. يلتقط Delta-QA الآن لقطات شاشة لصفحاتك. ستظهر النتيجة هنا وفي Delta-QA خلال بضع دقائق."
+
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "يلتقط Delta-QA لقطات شاشة لصفحاتك… يستغرق ذلك بضع دقائق، ويمكنك مغادرة هذه الصفحة."
+
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "لا تغييرات تحتاج إلى تفحّص. لدى Delta-QA لقطات شاشة لصفحاتك، وسيقارن الصفحات بهذه اللقطات في عملية التحقق التالية."
+
+msgid "1 page changed at the latest check and waits for your review."
+msgid_plural "@count pages changed at the latest check and wait for your review."
+msgstr[0] "عدد الصفحات التي تغيّرت في آخر عملية تحقق: @count."
+msgstr[1] "تغيّرت صفحة واحدة في آخر عملية تحقق. تفحّص التغيير."
+msgstr[2] "تغيّرت صفحتان في آخر عملية تحقق. تفحّص التغييرات."
+msgstr[3] "تغيّرت @count صفحات في آخر عملية تحقق. تفحّص التغييرات."
+msgstr[4] "تغيّرت @count صفحةً في آخر عملية تحقق. تفحّص التغييرات."
+msgstr[5] "عدد الصفحات التي تغيّرت في آخر عملية تحقق: @count. تفحّص التغييرات."
+
+msgid "See the latest check"
+msgstr "عرض آخر عملية تحقق"
+
+msgid "Review the changes"
+msgstr "تفحّص التغييرات"
+
+msgid "The latest screenshot of your home page"
+msgstr "آخر لقطة شاشة لصفحتك الرئيسية"
+
+msgid "No screenshot of your home page yet."
+msgstr "لا توجد لقطة شاشة لصفحتك الرئيسية بعد."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "تعذّر إكمال آخر عملية تحقق. اختر «التحقق الآن» للمحاولة مجددًا."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
+msgstr "تعذّر إكمال آخر عملية تحقق. اختر «التحقق الآن» للمحاولة مجددًا. إذا تعذّر إكمالها مرة أخرى، فاكتب إلى support@delta-qa.com واذكر رقم التذكرة: @ticket"
+
+msgid "A check is waiting for your review."
+msgstr "هناك عملية تحقق تحتاج منك إلى تفحّص نتائجها."
+
+msgid "Delta-QA: a page changed at the latest check. @verdict"
+msgstr "Delta-QA: تغيّرت صفحة في آخر عملية تحقق. @verdict"
+
+msgid "Delta-QA: 1 page changed at the latest check. @verdict"
+msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
+msgstr[0] "Delta-QA: عدد الصفحات التي تغيّرت في آخر عملية تحقق: @count. @verdict"
+msgstr[1] "Delta-QA: تغيّرت صفحة واحدة في آخر عملية تحقق. @verdict"
+msgstr[2] "Delta-QA: تغيّرت صفحتان في آخر عملية تحقق. @verdict"
+msgstr[3] "Delta-QA: تغيّرت @count صفحات في آخر عملية تحقق. @verdict"
+msgstr[4] "Delta-QA: تغيّرت @count صفحةً في آخر عملية تحقق. @verdict"
+msgstr[5] "Delta-QA: عدد الصفحات التي تغيّرت في آخر عملية تحقق: @count. @verdict"
+
+msgid "Delta-QA: a page changed after @updates. @verdict"
+msgstr "Delta-QA: تغيّرت صفحة بعد @updates. @verdict"
+
+msgid "Delta-QA: 1 page changed after @updates. @verdict"
+msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
+msgstr[0] "Delta-QA: عدد الصفحات التي تغيّرت بعد @updates: @count. @verdict"
+msgstr[1] "Delta-QA: تغيّرت صفحة واحدة بعد @updates. @verdict"
+msgstr[2] "Delta-QA: تغيّرت صفحتان بعد @updates. @verdict"
+msgstr[3] "Delta-QA: تغيّرت @count صفحات بعد @updates. @verdict"
+msgstr[4] "Delta-QA: تغيّرت @count صفحةً بعد @updates. @verdict"
+msgstr[5] "Delta-QA: عدد الصفحات التي تغيّرت بعد @updates: @count. @verdict"
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "تفحّص التغيير: هل هو «تحسين» أم «انحدار»؟"
+
+msgid "Home page"
+msgstr "الصفحة الرئيسية"
+
+msgid "Product page"
+msgstr "صفحة المنتج"
+
+msgid "Cart"
+msgstr "سلة المشتريات"
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "ألغيت الربط، ولم يتغيّر شيء. اختر «الربط بـ Delta-QA» عندما تكون مستعدًا."
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "لم يكتمل الربط (@error). اختر «الربط بـ Delta-QA» مجددًا. إذا تعذّر الربط مرة أخرى، فاكتب إلى support@delta-qa.com واذكر هذا الرمز."
+
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "استغرق الربط وقتًا أطول من المسموح، أو فُتحت نافذة الربط مرتين. اختر «الربط بـ Delta-QA» مجددًا وأكمل الخطوات في النافذة خلال 15 دقيقة."
+
+msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
+msgstr "يحتاج Delta-QA إلى معرفة المنطقة الزمنية لهذا الموقع. من «الضبط > الإعدادات الإقليمية»، اختر منطقة زمنية افتراضية واحفظ التغيير، ثم اختر «الربط بـ Delta-QA» مجددًا."
+
+msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
+msgstr "يجب ربط هذا الموقع بـ Delta-QA من جديد. يحدث ذلك عندما يتغيّر المفتاح السري للموقع (hash_salt في settings.php)، مثلًا بعد نقله إلى خادم آخر. اختر «الربط بـ Delta-QA»."
+
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "هذا الموقع غير مرتبط بـ Delta-QA بعد. اختر «الربط بـ Delta-QA» أولًا."
+
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "أُزيل هذا الموقع من Delta-QA، لذا توقّفت عمليات التحقق منه. اختر «الربط بـ Delta-QA» لإضافته من جديد."
+
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "تعذّر الوصول إلى Delta-QA. لم يتأثر موقعك. أعد المحاولة بعد بضع دقائق."
+
+msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Delta-QA: @reason إذا احتجت إلى مساعدة، فاكتب إلى support@delta-qa.com واذكر رقم التذكرة: @ticket"
+
+msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
+msgstr "لم يتم التحقق من موقعك بعد التحديث @update. السبب: @reason للتحقق من موقعك الآن، اختر «التحقق الآن»."
+
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "كانت عملية تحقق سابقة لهذا الموقع لا تزال جارية بعد ساعتين، لذا تعذّرت إضافة هذا التحديث إليها."
+
+msgid "Drupal could not schedule the message that tells Delta-QA about this update."
+msgstr "تعذّر على Drupal جدولة إرسال إشعار إلى Delta-QA بهذا التحديث."

@@ -1,0 +1,196 @@
+# Russian translation of Delta-QA Safe Updates.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: delta_qa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+msgid "After each update of Drupal, a module or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "После каждого обновления Drupal, модуля или темы Delta-QA делает снимки основных страниц вашего сайта и показывает, что изменилось."
+
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+msgid "Check the pages of this site after each update."
+msgstr "Проверять страницы этого сайта после каждого обновления."
+
+msgid "Delta-QA: updates to check"
+msgstr "Delta-QA: обновления для проверки"
+
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "После каждого обновления Delta-QA делает снимки основных страниц этого сайта и показывает, что изменилось."
+
+msgid "Connect this site to Delta-QA"
+msgstr "Подключить этот сайт к Delta-QA"
+
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "Откроется окно: войдите или создайте бесплатный аккаунт. Копировать ключ не нужно."
+
+msgid "Connect to Delta-QA"
+msgstr "Подключить к Delta-QA"
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "Delta-QA может подключить сайт, только если его панель администрирования доступна по HTTPS, то есть по адресу, который начинается с https://. Попросите хостинг-провайдера включить HTTPS, затем вернитесь на эту страницу."
+
+msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
+msgstr "Этот сайт подключён к Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">Открыть в Delta-QA</a>"
+
+msgid "See in Delta-QA"
+msgstr "Открыть в Delta-QA"
+
+msgid "Back to the Delta-QA page"
+msgstr "Вернуться на страницу Delta-QA"
+
+msgid "Check the site after updates of"
+msgstr "Проверять сайт после обновлений"
+
+msgid "Drupal"
+msgstr "Drupal"
+
+msgid "Modules"
+msgstr "Модули"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
+msgstr "Это касается и обновлений, которые модуль Automatic Updates устанавливает сам, и обновлений через Composer. Они обнаруживаются при следующем запуске cron."
+
+msgid "Without waiting for an update"
+msgstr "Не дожидаясь обновления"
+
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "Сразу делает новые снимки ваших страниц. Это можно сделать и в Delta-QA."
+
+msgid "Save configuration"
+msgstr "Сохранить конфигурацию"
+
+msgid "The configuration options have been saved."
+msgstr "Настройки сохранены."
+
+msgid "Status message"
+msgstr "Статус"
+
+msgid "Warning message"
+msgstr "Предупреждение"
+
+msgid "Error message"
+msgstr "Сообщение об ошибке"
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "Ваш сайт проверяется после обновления выбранных компонентов: @updates."
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "Автоматические проверки отключены. Кнопка «Проверить сейчас» по-прежнему доступна."
+
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "Проверка запущена: Delta-QA делает снимки ваших страниц. Результат появится здесь и в Delta-QA через несколько минут."
+
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "Delta-QA делает снимки ваших страниц… Это займёт несколько минут. Вы можете покинуть эту страницу."
+
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "Изменений для оценки нет. При следующей проверке Delta-QA сравнит ваши страницы с уже сделанными снимками."
+
+msgid "1 page changed at the latest check and waits for your review."
+msgid_plural "@count pages changed at the latest check and wait for your review."
+msgstr[0] "При последней проверке изменилась @count страница. Оцените изменения."
+msgstr[1] "При последней проверке изменились @count страницы. Оцените изменения."
+msgstr[2] "При последней проверке изменилось @count страниц. Оцените изменения."
+
+msgid "See the latest check"
+msgstr "Открыть последнюю проверку"
+
+msgid "Review the changes"
+msgstr "Оценить изменения"
+
+msgid "The latest screenshot of your home page"
+msgstr "Последний снимок вашей главной страницы"
+
+msgid "No screenshot of your home page yet."
+msgstr "Снимка вашей главной страницы пока нет."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "Не удалось завершить последнюю проверку. Чтобы запустить её снова, нажмите «Проверить сейчас»."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Не удалось завершить последнюю проверку. Чтобы запустить её снова, нажмите «Проверить сейчас». Если проверка снова завершится с ошибкой, напишите на support@delta-qa.com и укажите номер обращения: @ticket"
+
+msgid "A check is waiting for your review."
+msgstr "Нужно оценить результаты проверки."
+
+msgid "Delta-QA: a page changed at the latest check. @verdict"
+msgstr "Delta-QA: при последней проверке изменилась страница. @verdict"
+
+msgid "Delta-QA: 1 page changed at the latest check. @verdict"
+msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
+msgstr[0] "Delta-QA: при последней проверке изменилась @count страница. @verdict"
+msgstr[1] "Delta-QA: при последней проверке изменились @count страницы. @verdict"
+msgstr[2] "Delta-QA: при последней проверке изменилось @count страниц. @verdict"
+
+msgid "Delta-QA: a page changed after @updates. @verdict"
+msgstr "Delta-QA: после обновления (@updates) изменилась страница. @verdict"
+
+msgid "Delta-QA: 1 page changed after @updates. @verdict"
+msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
+msgstr[0] "Delta-QA: после обновления (@updates) изменилась @count страница. @verdict"
+msgstr[1] "Delta-QA: после обновления (@updates) изменились @count страницы. @verdict"
+msgstr[2] "Delta-QA: после обновления (@updates) изменилось @count страниц. @verdict"
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "Оцените изменение: доработка или регрессия?"
+
+msgid "Home page"
+msgstr "Главная страница"
+
+msgid "Product page"
+msgstr "Карточка товара"
+
+msgid "Cart"
+msgstr "Корзина"
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "Вы отменили подключение: ничего не изменилось. Нажмите «Подключить к Delta-QA», когда будете готовы."
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "Подключение не удалось (@error). Снова нажмите «Подключить к Delta-QA». Если не удастся и в этот раз, напишите на support@delta-qa.com и укажите этот код."
+
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "Подключение заняло слишком много времени или окно открыли дважды. Снова нажмите «Подключить к Delta-QA» и завершите подключение в открывшемся окне в течение 15 минут."
+
+msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
+msgstr "Delta-QA нужен часовой пояс этого сайта. В разделе «Конфигурация > Региональные настройки» выберите часовой пояс по умолчанию, сохраните настройки и снова нажмите «Подключить к Delta-QA»."
+
+msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
+msgstr "Этот сайт нужно снова подключить к Delta-QA. Так бывает, когда меняется секретный ключ сайта (hash_salt в settings.php), например после переезда на другой сервер. Нажмите «Подключить к Delta-QA»."
+
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "Этот сайт ещё не подключён к Delta-QA. Сначала нажмите «Подключить к Delta-QA»."
+
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "Сайт удалён из Delta-QA, поэтому проверки больше не выполняются. Чтобы снова добавить сайт, нажмите «Подключить к Delta-QA»."
+
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "Не удалось связаться с Delta-QA. Это не повлияло на ваш сайт. Попробуйте снова через несколько минут."
+
+msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Delta-QA: @reason Если нужна помощь, напишите на support@delta-qa.com и укажите номер обращения: @ticket"
+
+msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
+msgstr "Ваш сайт не был проверен после обновления @update. Причина: @reason Чтобы проверить его сейчас, нажмите «Проверить сейчас»."
+
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "Предыдущая проверка сайта всё ещё шла два часа спустя. Поэтому добавить к ней это обновление не удалось."
+
+msgid "Drupal could not schedule the message that tells Delta-QA about this update."
+msgstr "Drupal не смог запланировать отправку уведомления об этом обновлении в Delta-QA."

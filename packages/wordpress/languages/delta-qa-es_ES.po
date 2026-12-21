@@ -1,0 +1,308 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es_ES\n"
+"Language-Team: Delta-QA <support@delta-qa.com>\n"
+"Last-Translator: Delta-QA <support@delta-qa.com>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-21T08:30:21+00:00\n"
+"POT-Creation-Date: 2026-12-21T08:29:55+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
+"X-Domain: delta-qa\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: delta-qa.php:3
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+#. Plugin URI of the plugin
+#: delta-qa.php:4
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=plugin-uri"
+msgstr "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=plugin-uri"
+
+#. Description of the plugin
+#: delta-qa.php:5
+msgid "After each update of WordPress, a plugin or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "Después de cada actualización de WordPress, de un plugin o de su tema, Delta-QA toma capturas de pantalla de sus páginas principales y le muestra qué ha cambiado."
+
+#. Author of the plugin
+#: delta-qa.php:9
+#: src/AdminPage.php:69
+#: src/AdminPage.php:70
+#: src/AdminPage.php:309
+#: src/PendingJudgement.php:147
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+#. Author URI of the plugin
+#: delta-qa.php:10
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
+msgstr "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
+
+#: src/AdminPage.php:84
+#: src/AdminPage.php:110
+msgid "Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "Solo un administrador de este sitio puede conectarlo a Delta-QA. Inicie sesión con una cuenta de administrador o pídaselo a un administrador del sitio."
+
+#: src/AdminPage.php:148
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "Nada que revisar. Delta-QA tiene capturas de pantalla de sus páginas. En la próxima verificación, comparará las páginas con esas capturas."
+
+#. translators: %d: the number of pages that changed
+#: src/AdminPage.php:151
+#, php-format
+msgid "%d page changed at the latest check and waits for your review."
+msgid_plural "%d pages changed at the latest check and wait for your review."
+msgstr[0] "En la última verificación ha cambiado %d página y queda por revisar."
+msgstr[1] "En la última verificación han cambiado %d páginas y quedan por revisar."
+
+#: src/AdminPage.php:155
+msgid "See the latest check"
+msgstr "Ver la última verificación"
+
+#: src/AdminPage.php:155
+#: src/PendingJudgement.php:135
+msgid "Review the changes"
+msgstr "Revisar los cambios"
+
+#: src/AdminPage.php:160
+msgid "The latest screenshot of your home page"
+msgstr "La última captura de pantalla de su página de inicio"
+
+#: src/AdminPage.php:167
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "La última verificación no se pudo completar. Elija «Verificar ahora» para iniciarla de nuevo."
+
+#. translators: %s: the reference the support asks for
+#: src/AdminPage.php:170
+#, php-format
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s"
+msgstr "La última verificación no se pudo completar. Elija «Verificar ahora» para iniciarla de nuevo. Si vuelve a fallar, escriba a support@delta-qa.com indicando esta referencia: %s"
+
+#: src/AdminPage.php:174
+#: src/AdminPage.php:352
+msgid "See in Delta-QA"
+msgstr "Ver en Delta-QA"
+
+#: src/AdminPage.php:177
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "Delta-QA está tomando capturas de pantalla de sus páginas… El proceso tarda unos minutos. Puede salir de esta página mientras tanto."
+
+#: src/AdminPage.php:186
+msgid "Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "Solo un administrador de este sitio puede modificar estos ajustes. Inicie sesión con una cuenta de administrador o pídaselo a un administrador del sitio."
+
+#: src/AdminPage.php:209
+msgid "Settings saved."
+msgstr "Ajustes guardados."
+
+#: src/AdminPage.php:218
+msgid "Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "Solo un administrador de este sitio puede iniciar una verificación. Inicie sesión con una cuenta de administrador o pídaselo a un administrador del sitio."
+
+#: src/AdminPage.php:239
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "Verificación iniciada: Delta-QA está tomando capturas de pantalla de sus páginas. El resultado aparecerá aquí y en Delta-QA en unos minutos."
+
+#: src/AdminPage.php:249
+msgid "Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "Solo un administrador de este sitio puede ver las capturas de pantalla del sitio. Inicie sesión con una cuenta de administrador o pídaselo a un administrador del sitio."
+
+#: src/AdminPage.php:271
+msgid "No screenshot of your home page yet."
+msgstr "Todavía no hay ninguna captura de pantalla de su página de inicio."
+
+#: src/AdminPage.php:291
+#: src/Messages.php:60
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "No se ha podido contactar con Delta-QA. Su sitio no se ve afectado: vuelva a intentarlo en unos minutos."
+
+#. translators: %s: the updates that start a check, « WordPress, Plugins, Theme »
+#: src/AdminPage.php:294
+#, php-format
+msgid "Your site is checked after updates of: %s."
+msgstr "Su sitio se verifica cuando se actualiza alguno de estos componentes: %s."
+
+#: src/AdminPage.php:295
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "Las verificaciones automáticas están desactivadas. Puede seguir usando «Verificar ahora»."
+
+#: src/AdminPage.php:315
+#: src/Messages.php:49
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "Se ha eliminado este sitio de Delta-QA, así que ya no se verifica. Elija «Conectar a Delta-QA» para volver a añadirlo."
+
+#: src/AdminPage.php:329
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "Después de cada actualización, Delta-QA toma capturas de pantalla de las páginas principales de este sitio y le muestra qué ha cambiado."
+
+#: src/AdminPage.php:331
+msgid "Connect this site to Delta-QA"
+msgstr "Conectar este sitio a Delta-QA"
+
+#: src/AdminPage.php:332
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "En la ventana que se abre, inicie sesión o cree una cuenta gratuita. No tiene que copiar ninguna clave."
+
+#: src/AdminPage.php:336
+msgid "Connect to Delta-QA"
+msgstr "Conectar a Delta-QA"
+
+#. translators: %s: the address of the site
+#: src/AdminPage.php:348
+#, php-format
+msgid "This site is connected to Delta-QA: %s."
+msgstr "Este sitio está conectado a Delta-QA: %s."
+
+#: src/AdminPage.php:377
+#: src/AdminPage.php:379
+msgid "Check the site after updates of"
+msgstr "Verificar el sitio tras actualizar"
+
+#: src/AdminPage.php:384
+msgid "Including the automatic updates WordPress installs on its own."
+msgstr "Incluidas las actualizaciones automáticas que WordPress instala por sí solo."
+
+#: src/AdminPage.php:385
+msgid "Without waiting for an update"
+msgstr "Sin esperar a una actualización"
+
+#: src/AdminPage.php:386
+msgid "Check now"
+msgstr "Verificar ahora"
+
+#: src/AdminPage.php:387
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "Toma nuevas capturas de pantalla de sus páginas de inmediato. También puede hacerlo en Delta-QA."
+
+#: src/AdminPage.php:389
+msgid "Save Changes"
+msgstr "Guardar cambios"
+
+#: src/AdminPage.php:398
+msgid "WordPress"
+msgstr "WordPress"
+
+#: src/AdminPage.php:399
+msgid "Plugins"
+msgstr "Plugins"
+
+#: src/AdminPage.php:400
+msgid "Theme"
+msgstr "Tema"
+
+#: src/Messages.php:34
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "Ha cancelado la conexión y no ha cambiado nada. Cuando quiera continuar, elija «Conectar a Delta-QA»."
+
+#. translators: %s: the OAuth error code Delta-QA answered
+#: src/Messages.php:38
+#, php-format
+msgid "The connection did not go through (%s). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "La conexión no se ha completado (%s). Elija de nuevo «Conectar a Delta-QA». Si vuelve a fallar, escriba a support@delta-qa.com indicando este código."
+
+#: src/Messages.php:42
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "El intento de conexión ha tardado demasiado o se ha iniciado dos veces. Elija de nuevo «Conectar a Delta-QA» y complete el proceso en la ventana en un plazo de 15 minutos."
+
+#: src/Messages.php:45
+msgid "Delta-QA needs the time zone of this site as a city. In Settings > General, choose the city nearest to you instead of a UTC offset, save, then choose \"Connect to Delta-QA\" again."
+msgstr "Delta-QA necesita que la zona horaria de este sitio se indique con una ciudad. En Ajustes > Generales, elija la ciudad más cercana en lugar de un desfase respecto a UTC y guarde los cambios. Después, elija de nuevo «Conectar a Delta-QA»."
+
+#: src/Messages.php:47
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the security keys of the site, and these keys changed. Hosts change them, for example, when they move a site. Choose \"Connect to Delta-QA\"."
+msgstr "Este sitio debe conectarse de nuevo a Delta-QA: su conexión está protegida con las claves de seguridad del sitio, y esas claves han cambiado. Los proveedores de alojamiento las cambian, por ejemplo, al trasladar un sitio. Elija «Conectar a Delta-QA»."
+
+#: src/Messages.php:51
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "Este sitio todavía no está conectado a Delta-QA. Elija primero «Conectar a Delta-QA»."
+
+#. translators: 1: what Delta-QA answered, in a sentence; 2: the reference the support asks for
+#: src/Messages.php:55
+#, php-format
+msgid "Delta-QA: %1$s If you need help, write to support@delta-qa.com with this reference: %2$s"
+msgstr "Delta-QA: %1$s Si necesita ayuda, escriba a support@delta-qa.com indicando esta referencia: %2$s"
+
+#: src/PendingJudgement.php:151
+msgid "A check is waiting for your review."
+msgstr "Hay una verificación por revisar."
+
+#: src/PendingJudgement.php:198
+msgid "Delta-QA: a page changed at the latest check."
+msgstr "Delta-QA: una página ha cambiado en la última verificación."
+
+#. translators: %d: the number of pages that changed, two or more
+#: src/PendingJudgement.php:201
+#, php-format
+msgid "Delta-QA: %d page changed at the latest check."
+msgid_plural "Delta-QA: %d pages changed at the latest check."
+msgstr[0] "Delta-QA: %d página ha cambiado en la última verificación."
+msgstr[1] "Delta-QA: %d páginas han cambiado en la última verificación."
+
+#. translators: %s: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:208
+#, php-format
+msgid "Delta-QA: a page changed after %s."
+msgstr "Delta-QA: una página ha cambiado después de %s."
+
+#. translators: 1: the number of pages that changed, two or more; 2: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/PendingJudgement.php:213
+#, php-format
+msgid "Delta-QA: %1$d page changed after %2$s."
+msgid_plural "Delta-QA: %1$d pages changed after %2$s."
+msgstr[0] "Delta-QA: %1$d página ha cambiado después de %2$s."
+msgstr[1] "Delta-QA: %1$d páginas han cambiado después de %2$s."
+
+#: src/PendingJudgement.php:219
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "Revise el cambio: ¿una mejora o una regresión?"
+
+#: src/ReturnAddressPolicy.php:38
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "Delta-QA solo puede conectar un sitio si se accede a su panel de administración por HTTPS, en una dirección que empieza por https://. Pida a su proveedor de alojamiento que active HTTPS y vuelva a esta página."
+
+#: src/SitePages.php:51
+msgid "Home page"
+msgstr "Página de inicio"
+
+#: src/SitePages.php:54
+msgid "Blog page"
+msgstr "Página del blog"
+
+#: src/SitePages.php:76
+msgid "Shop"
+msgstr "Tienda"
+
+#: src/SitePages.php:76
+msgid "Cart"
+msgstr "Carrito"
+
+#: src/SitePages.php:103
+msgid "Blog post"
+msgstr "Entrada"
+
+#: src/SitePages.php:104
+msgid "Page"
+msgstr "Página"
+
+#: src/SitePages.php:105
+msgid "Product page"
+msgstr "Ficha de producto"
+
+#: src/UpdateDelivery.php:89
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "Dos horas después, una verificación anterior de este sitio seguía en curso, por lo que no se pudo incluir en ella esta actualización."
+
+#. translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence
+#: src/UpdateDelivery.php:108
+#, php-format
+msgid "Your site was not checked after the update %1$s. Reason: %2$s To check it now, choose \"Check now\"."
+msgstr "Su sitio no se ha verificado después de la actualización %1$s. Motivo: %2$s Para verificarlo ahora, elija «Verificar ahora»."
+
+#: src/UpdateWatch.php:141
+msgid "WordPress did not give the plugin the version from before the update. Your site is not affected."
+msgstr "WordPress no ha proporcionado al plugin la versión anterior a la actualización. Su sitio no se ve afectado."

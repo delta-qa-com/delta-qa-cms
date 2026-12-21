@@ -1,0 +1,193 @@
+# Brazilian Portuguese translation of Delta-QA Safe Updates.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: delta_qa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pt-br\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Delta-QA Safe Updates"
+msgstr "Delta-QA Safe Updates"
+
+msgid "After each update of Drupal, a module or your theme, Delta-QA takes screenshots of your main pages and shows you what changed."
+msgstr "Após cada atualização do Drupal, de um módulo ou do seu tema, o Delta-QA faz capturas de tela das suas páginas principais e mostra o que mudou."
+
+msgid "Delta-QA"
+msgstr "Delta-QA"
+
+msgid "Check the pages of this site after each update."
+msgstr "Verificar as páginas deste site após cada atualização."
+
+msgid "Delta-QA: updates to check"
+msgstr "Delta-QA: atualizações a verificar"
+
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "Após cada atualização, o Delta-QA faz capturas de tela das páginas principais deste site e mostra o que mudou."
+
+msgid "Connect this site to Delta-QA"
+msgstr "Conectar este site ao Delta-QA"
+
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "Uma janela vai abrir. Entre na sua conta ou crie uma conta gratuita. Não é preciso copiar nenhuma chave."
+
+msgid "Connect to Delta-QA"
+msgstr "Conectar ao Delta-QA"
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "O Delta-QA só pode conectar um site se o painel de administração estiver disponível por HTTPS, em um endereço que começa com https://. Peça ao seu provedor de hospedagem para ativar o HTTPS e volte a esta página."
+
+msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
+msgstr "Este site está conectado ao Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">Ver no Delta-QA</a>"
+
+msgid "See in Delta-QA"
+msgstr "Ver no Delta-QA"
+
+msgid "Back to the Delta-QA page"
+msgstr "Voltar à página do Delta-QA"
+
+msgid "Check the site after updates of"
+msgstr "Verificar o site após as atualizações de"
+
+msgid "Drupal"
+msgstr "Drupal"
+
+msgid "Modules"
+msgstr "Módulos"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
+msgstr "Isso inclui as atualizações que o módulo Automatic Updates instala automaticamente e as feitas com o Composer. Elas são detectadas na próxima execução do cron."
+
+msgid "Without waiting for an update"
+msgstr "Sem esperar uma atualização"
+
+msgid "Check now"
+msgstr "Verificar agora"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "Faz novas capturas de tela das suas páginas na hora. Você também pode fazer isso no Delta-QA."
+
+msgid "Save configuration"
+msgstr "Salvar configurações"
+
+msgid "The configuration options have been saved."
+msgstr "As configurações foram salvas."
+
+msgid "Status message"
+msgstr "Mensagem de status"
+
+msgid "Warning message"
+msgstr "Mensagem de aviso"
+
+msgid "Error message"
+msgstr "Mensagem de erro"
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "Seu site é verificado após atualizações dos seguintes itens: @updates."
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "As verificações automáticas estão desativadas. “Verificar agora” continua disponível."
+
+msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
+msgstr "A verificação começou. O Delta-QA está fazendo capturas de tela das suas páginas. O resultado vai aparecer aqui e no Delta-QA em alguns minutos."
+
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "O Delta-QA está fazendo capturas de tela das suas páginas… Isso leva alguns minutos. Você pode sair desta página enquanto isso."
+
+msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
+msgstr "Nada para revisar. Na próxima verificação, o Delta-QA vai comparar suas páginas com as capturas de tela que já fez."
+
+msgid "1 page changed at the latest check and waits for your review."
+msgid_plural "@count pages changed at the latest check and wait for your review."
+msgstr[0] "A última verificação detectou mudanças em @count página. Revise as mudanças."
+msgstr[1] "A última verificação detectou mudanças em @count páginas. Revise as mudanças."
+
+msgid "See the latest check"
+msgstr "Ver a última verificação"
+
+msgid "Review the changes"
+msgstr "Revisar as mudanças"
+
+msgid "The latest screenshot of your home page"
+msgstr "A última captura de tela da sua página inicial"
+
+msgid "No screenshot of your home page yet."
+msgstr "Ainda não há captura de tela da sua página inicial."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again."
+msgstr "Não foi possível concluir a última verificação. Clique em “Verificar agora” para tentar de novo."
+
+msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Não foi possível concluir a última verificação. Clique em “Verificar agora” para tentar de novo. Se a verificação falhar novamente, escreva para support@delta-qa.com e informe o número do chamado: @ticket"
+
+msgid "A check is waiting for your review."
+msgstr "Há uma verificação para você revisar."
+
+msgid "Delta-QA: a page changed at the latest check. @verdict"
+msgstr "Delta-QA: uma página mudou na última verificação. @verdict"
+
+msgid "Delta-QA: 1 page changed at the latest check. @verdict"
+msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
+msgstr[0] "Delta-QA: @count página mudou na última verificação. @verdict"
+msgstr[1] "Delta-QA: @count páginas mudaram na última verificação. @verdict"
+
+msgid "Delta-QA: a page changed after @updates. @verdict"
+msgstr "Delta-QA: uma página mudou após @updates. @verdict"
+
+msgid "Delta-QA: 1 page changed after @updates. @verdict"
+msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
+msgstr[0] "Delta-QA: @count página mudou após @updates. @verdict"
+msgstr[1] "Delta-QA: @count páginas mudaram após @updates. @verdict"
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "Revise a mudança: uma melhoria ou uma regressão?"
+
+msgid "Home page"
+msgstr "Página inicial"
+
+msgid "Product page"
+msgstr "Página do produto"
+
+msgid "Cart"
+msgstr "Carrinho"
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "Você cancelou a conexão e nada mudou. Clique em “Conectar ao Delta-QA” quando quiser continuar."
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "Não foi possível conectar o site (@error). Clique novamente em “Conectar ao Delta-QA”. Se a conexão falhar novamente, escreva para support@delta-qa.com e informe este código."
+
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "A conexão demorou demais ou a janela foi aberta duas vezes. Clique novamente em “Conectar ao Delta-QA” e conclua o processo nessa janela em até 15 minutos."
+
+msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
+msgstr "O Delta-QA precisa do fuso horário deste site. Em Configurações > Configurações regionais, escolha um fuso horário padrão, salve as alterações e clique novamente em “Conectar ao Delta-QA”."
+
+msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
+msgstr "É preciso conectar este site ao Delta-QA novamente. Isso acontece quando a chave secreta do site (hash_salt no settings.php) muda, por exemplo, após uma mudança de servidor. Clique em “Conectar ao Delta-QA”."
+
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "Este site ainda não está conectado ao Delta-QA. Primeiro, clique em “Conectar ao Delta-QA”."
+
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "Este site foi removido do Delta-QA e não é mais verificado. Clique em “Conectar ao Delta-QA” para adicioná-lo de novo."
+
+msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
+msgstr "Não foi possível contatar o Delta-QA. Seu site não foi afetado: tente de novo em alguns minutos."
+
+msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
+msgstr "Delta-QA: @reason Se precisar de ajuda, escreva para support@delta-qa.com e informe o número do chamado: @ticket"
+
+msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
+msgstr "Seu site não foi verificado após a atualização @update. Motivo: @reason Para verificar o site agora, clique em “Verificar agora”."
+
+msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
+msgstr "Uma verificação anterior deste site ainda estava em andamento duas horas depois. Por isso, não foi possível incluir esta atualização na verificação."
+
+msgid "Drupal could not schedule the message that tells Delta-QA about this update."
+msgstr "O Drupal não conseguiu agendar o envio da mensagem que avisa o Delta-QA sobre esta atualização."

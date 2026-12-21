@@ -7,12 +7,13 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The French translation says every text of the plugin, in the files WordPress loads.
+ * Each translation says every text of the plugin, in the files WordPress loads.
  */
 final class TranslationsUnitTest extends TestCase
 {
@@ -36,20 +37,37 @@ final class TranslationsUnitTest extends TestCase
         return $messages;
     }
 
+    /**
+     * @return array<string, array{string}> each translation of the plugin, its PO file by its locale
+     */
+    public static function locales(): array
+    {
+        $files = glob(self::LANGUAGES . 'delta-qa-*.po');
+        self::assertIsArray($files);
+        self::assertNotEmpty($files);
+        $locales = [];
+        foreach ($files as $file) {
+            $locales[substr(basename($file, '.po'), strlen('delta-qa-'))] = [basename($file)];
+        }
+
+        return $locales;
+    }
+
     #[Test]
-    #[TestDox('every text of the template has its French translation, and the compiled files exist')]
-    public function french(): void
+    #[DataProvider('locales')]
+    #[TestDox('every text of the template has its translation in $file, and the compiled files exist')]
+    public function translation(string $file): void
     {
         $sources = array_keys(self::messages('delta-qa.pot'));
-        $french = self::messages('delta-qa-fr_FR.po');
+        $translated = self::messages($file);
 
         self::assertNotEmpty($sources);
         foreach ($sources as $source) {
-            self::assertNotSame('', $french[$source] ?? '', 'no French for « ' . $source . ' »');
+            self::assertNotSame('', $translated[$source] ?? '', 'no translation for « ' . $source . ' »');
         }
-        self::assertSame([], array_diff(array_keys($french), $sources), 'a translation of a text the plugin no longer says');
-        self::assertFileExists(self::LANGUAGES . 'delta-qa-fr_FR.mo');
-        self::assertFileExists(self::LANGUAGES . 'delta-qa-fr_FR.l10n.php');
+        self::assertSame([], array_diff(array_keys($translated), $sources), 'a translation of a text the plugin no longer says');
+        self::assertFileExists(self::LANGUAGES . basename($file, '.po') . '.mo');
+        self::assertFileExists(self::LANGUAGES . basename($file, '.po') . '.l10n.php');
     }
 
     #[Test]

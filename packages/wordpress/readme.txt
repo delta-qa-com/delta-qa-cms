@@ -26,7 +26,7 @@ After each update of WordPress, a plugin or your theme, Delta-QA takes screensho
 * **Nothing is sent before you choose "Connect to Delta-QA".** Your data is hosted in France, by OVH.
 * **Nothing to build.** The plugin picks the pages and tells Delta-QA about each update: you only review what changed.
 
-The plugin speaks English and French.
+The plugin speaks English, French, German, Spanish, Brazilian Portuguese, Russian, Simplified Chinese and Arabic.
 
 = How it works =
 
