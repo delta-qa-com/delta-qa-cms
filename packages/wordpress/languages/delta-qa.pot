@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T20:04:31+00:00\n"
+"POT-Creation-Date: 2026-12-21T05:13:14+00:00\n"
 "Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
 "X-Domain: delta-qa\n"
@@ -20,10 +20,8 @@ msgid "Delta-QA Safe Updates"
 msgstr ""
 
 #. Plugin URI of the plugin
-#. Author URI of the plugin
 #: delta-qa.php:4
-#: delta-qa.php:10
-msgid "https://delta-qa.com"
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=plugin-uri"
 msgstr ""
 
 #. Description of the plugin
@@ -33,150 +31,155 @@ msgstr ""
 
 #. Author of the plugin
 #: delta-qa.php:9
-#: src/AdminPage.php:67
-#: src/AdminPage.php:68
-#: src/AdminPage.php:300
-#: src/PendingJudgement.php:144
+#: src/AdminPage.php:69
+#: src/AdminPage.php:70
+#: src/AdminPage.php:302
+#: src/PendingJudgement.php:147
 msgid "Delta-QA"
 msgstr ""
 
-#: src/AdminPage.php:82
-#: src/AdminPage.php:108
+#. Author URI of the plugin
+#: delta-qa.php:10
+msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
+msgstr ""
+
+#: src/AdminPage.php:84
+#: src/AdminPage.php:110
 msgid "You cannot link this site."
 msgstr ""
 
-#: src/AdminPage.php:144
+#: src/AdminPage.php:146
 msgid "First photo taken: the pages of this site are verified."
 msgstr ""
 
-#: src/AdminPage.php:146
-#: src/PendingJudgement.php:133
+#: src/AdminPage.php:148
+#: src/PendingJudgement.php:135
 msgid "See the verification"
 msgstr ""
 
-#: src/AdminPage.php:151
+#: src/AdminPage.php:153
 msgid "The latest photo of the home page"
 msgstr ""
 
-#: src/AdminPage.php:158
+#: src/AdminPage.php:160
 msgid "The verification could not finish."
 msgstr ""
 
 #. translators: %s: the ticket to quote to the support
-#: src/AdminPage.php:161
+#: src/AdminPage.php:163
 #, php-format
 msgid "The verification could not finish. Ticket to quote to the support: %s"
 msgstr ""
 
-#: src/AdminPage.php:165
-#: src/AdminPage.php:343
+#: src/AdminPage.php:167
+#: src/AdminPage.php:345
 msgid "See in Delta-QA"
 msgstr ""
 
-#: src/AdminPage.php:168
+#: src/AdminPage.php:170
 msgid "Delta-QA is verifying your pages…"
 msgstr ""
 
-#: src/AdminPage.php:177
+#: src/AdminPage.php:179
 msgid "You cannot change the settings of this site."
 msgstr ""
 
-#: src/AdminPage.php:200
+#: src/AdminPage.php:202
 msgid "Settings saved."
 msgstr ""
 
-#: src/AdminPage.php:209
+#: src/AdminPage.php:211
 msgid "You cannot verify this site."
 msgstr ""
 
-#: src/AdminPage.php:230
+#: src/AdminPage.php:232
 msgid "Delta-QA is verifying this site: the result appears here and in Delta-QA."
 msgstr ""
 
-#: src/AdminPage.php:240
+#: src/AdminPage.php:242
 msgid "You cannot see the photos of this site."
 msgstr ""
 
-#: src/AdminPage.php:262
+#: src/AdminPage.php:264
 msgid "No photo of the home page yet."
 msgstr ""
 
-#: src/AdminPage.php:282
+#: src/AdminPage.php:284
 #: src/Messages.php:60
 msgid "Delta-QA could not be reached. Try again in a moment."
 msgstr ""
 
 #. translators: %s: the updates that launch a verification, « WordPress, Plugins, Theme »
-#: src/AdminPage.php:285
+#: src/AdminPage.php:287
 #, php-format
 msgid "Automatic verification active: %s."
 msgstr ""
 
-#: src/AdminPage.php:286
+#: src/AdminPage.php:288
 msgid "Automatic verification off: « Verify now » stays possible."
 msgstr ""
 
-#: src/AdminPage.php:306
+#: src/AdminPage.php:308
 #: src/Messages.php:49
 msgid "This site is no longer linked to Delta-QA: it was deleted there. Connect to Delta-QA to link it again."
 msgstr ""
 
-#: src/AdminPage.php:320
+#: src/AdminPage.php:322
 msgid "Delta-QA verifies the pages of this site after each update."
 msgstr ""
 
-#: src/AdminPage.php:322
+#: src/AdminPage.php:324
 msgid "Link this site to Delta-QA"
 msgstr ""
 
-#: src/AdminPage.php:323
+#: src/AdminPage.php:325
 msgid "A window opens: you sign in, or you create your account. No key to copy."
 msgstr ""
 
-#: src/AdminPage.php:327
+#: src/AdminPage.php:329
 msgid "Connect to Delta-QA"
 msgstr ""
 
 #. translators: %s: the address of the site
-#: src/AdminPage.php:339
+#: src/AdminPage.php:341
 #, php-format
 msgid "This site is linked to Delta-QA: %s."
 msgstr ""
 
-#: src/AdminPage.php:368
 #: src/AdminPage.php:370
+#: src/AdminPage.php:372
 msgid "Verify automatically after an update of"
 msgstr ""
 
-#: src/AdminPage.php:375
+#: src/AdminPage.php:377
 msgid "The updates WordPress makes by itself count too."
 msgstr ""
 
-#: src/AdminPage.php:376
+#: src/AdminPage.php:378
 msgid "Without waiting for an update"
 msgstr ""
 
-#: src/AdminPage.php:377
+#: src/AdminPage.php:379
 msgid "Verify now"
 msgstr ""
 
-#: src/AdminPage.php:378
+#: src/AdminPage.php:380
 msgid "Always possible, here or in Delta-QA."
 msgstr ""
 
-#: src/AdminPage.php:380
+#: src/AdminPage.php:382
 msgid "Save Changes"
 msgstr ""
 
-#: src/AdminPage.php:389
+#: src/AdminPage.php:391
 msgid "WordPress"
 msgstr ""
 
-#: src/AdminPage.php:390
+#: src/AdminPage.php:392
 msgid "Plugins"
 msgstr ""
 
-#: src/AdminPage.php:391
+#: src/AdminPage.php:393
 msgid "Theme"
 msgstr ""
 
@@ -212,16 +215,16 @@ msgstr ""
 msgid "Delta-QA refused: %1$s Ticket to quote to the support: %2$s"
 msgstr ""
 
-#: src/PendingJudgement.php:147
+#: src/PendingJudgement.php:151
 msgid "A verification waits for your judgement."
 msgstr ""
 
-#: src/PendingJudgement.php:190
+#: src/PendingJudgement.php:198
 msgid "Delta-QA: a page changed at the latest verification."
 msgstr ""
 
 #. translators: %d: the number of pages that changed, two or more
-#: src/PendingJudgement.php:193
+#: src/PendingJudgement.php:201
 #, php-format
 msgid "Delta-QA: %d page changed at the latest verification."
 msgid_plural "Delta-QA: %d pages changed at the latest verification."
@@ -229,20 +232,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
-#: src/PendingJudgement.php:200
+#: src/PendingJudgement.php:208
 #, php-format
 msgid "Delta-QA: a page changed after %s."
 msgstr ""
 
 #. translators: 1: the number of pages that changed, two or more; 2: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
-#: src/PendingJudgement.php:205
+#: src/PendingJudgement.php:213
 #, php-format
 msgid "Delta-QA: %1$d page changed after %2$s."
 msgid_plural "Delta-QA: %1$d pages changed after %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/PendingJudgement.php:211
+#: src/PendingJudgement.php:219
 msgid "It is up to you to say whether it is an evolution or a regression."
 msgstr ""
 

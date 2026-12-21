@@ -3,13 +3,13 @@
     "description": "Delta-QA Safe Updates for Drupal: checks the pages of your site after each update",
     "type": "drupal-module",
     "license": "GPL-2.0-or-later",
-    "homepage": "https://delta-qa.com",
+    "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=drupal&utm_content=homepage",
     "keywords": ["drupal", "updates", "visual regression", "delta-qa"],
     "authors": [
         {
             "name": "Delta-QA",
             "email": "support@delta-qa.com",
-            "homepage": "https://delta-qa.com"
+            "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=drupal&utm_content=homepage"
         }
     ],
     "support": {

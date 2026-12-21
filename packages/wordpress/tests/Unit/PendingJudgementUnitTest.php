@@ -13,7 +13,9 @@ use DeltaQa\WordPress\OptionConnectionStore;
 use DeltaQa\WordPress\PendingJudgement;
 use DeltaQa\WordPress\Tests\Support\FakeTransport;
 use DeltaQa\WordPress\Tests\Support\WordPressTestCase;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Endpoint;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\Cms;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\Connection;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -41,7 +43,7 @@ final class PendingJudgementUnitTest extends WordPressTestCase
         $this->options[Linking::SITE_OPTION] = ['id' => 'site-1', 'url' => 'https://shop.example/', 'api' => self::APP . '/api/cms/v1'];
         (new OptionConnectionStore())->save(new Connection('client-1', 'dqo_access', 'dqr_refresh', new \DateTimeImmutable('+1 hour')));
         $this->delta = new FakeTransport();
-        $this->judgement = new PendingJudgement(new Linking(Endpoint::forApp(self::APP), $this->delta, new OptionConnectionStore()), $this->errorLog());
+        $this->judgement = new PendingJudgement(new Linking(Endpoint::forApp(self::APP), $this->delta, new OptionConnectionStore()), Campaign::inAdmin(Cms::Wordpress, self::APP), $this->errorLog());
     }
 
     /**

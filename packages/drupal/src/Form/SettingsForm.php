@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa\Form;
 
+use DeltaQa\Cms\Core\Campaign;
 use DeltaQa\Cms\Core\Model\AutoVerify;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -119,7 +120,7 @@ final class SettingsForm extends FormBase {
   private function linked(array $form, string $url): array {
     $form['linked'] = $this->message('status', $this->t('This site is linked to Delta-QA: <b>@site</b>. <a href=":sites" target="_blank" rel="noopener">See in Delta-QA</a>', [
       '@site' => (string) parse_url($url, PHP_URL_HOST),
-      ':sites' => AppUrl::sites(),
+      ':sites' => AppUrl::campaign()->link(AppUrl::sites(), Campaign::SEE_SITE),
     ]));
     $failure = $this->delivery->failure();
     if ($failure !== NULL) {

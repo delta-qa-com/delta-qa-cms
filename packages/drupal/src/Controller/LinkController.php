@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa\Controller;
 
+use DeltaQa\Cms\Core\Campaign;
 use DeltaQa\Cms\Core\Exception\SitePhotoNotFoundException;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Controller\ControllerBase;
@@ -55,7 +56,8 @@ final class LinkController extends ControllerBase {
    */
   public function connect(): Response {
     try {
-      return new TrustedRedirectResponse($this->linking->start((int) $this->currentUser()->id()));
+      $authorization = $this->linking->start((int) $this->currentUser()->id());
+      return new TrustedRedirectResponse(AppUrl::campaign()->link($authorization, Campaign::CONNECT));
     }
     catch (\Throwable $failure) {
       $this->messenger()->addError($this->messages->of($failure));
@@ -115,7 +117,7 @@ final class LinkController extends ControllerBase {
       return new JsonResponse($answer + [
         'state' => 'verified',
         'message' => (string) $this->t('First photo taken: the pages of this site are verified.'),
-        'link' => $site->lastVerification->url,
+        'link' => AppUrl::campaign()->link($site->lastVerification->url, Campaign::SEE_VERIFICATION),
         'linkLabel' => (string) $this->t('See the verification'),
         // The page gives the address of the photo: its CSRF token is written
         // in the HTML of the page, never in this answer.
@@ -130,7 +132,7 @@ final class LinkController extends ControllerBase {
         'message' => (string) ($ticket === NULL
           ? $this->t('The verification could not finish.')
           : $this->t('The verification could not finish. Ticket to quote to the support: @ticket', ['@ticket' => $ticket])),
-        'link' => AppUrl::sites(),
+        'link' => AppUrl::campaign()->link(AppUrl::sites(), Campaign::SEE_FAILED_VERIFICATION),
         'linkLabel' => (string) $this->t('See in Delta-QA'),
       ]);
     }

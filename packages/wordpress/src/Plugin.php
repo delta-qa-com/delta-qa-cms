@@ -7,7 +7,9 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress;
 
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Endpoint;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\Cms;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\OAuthClient;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\SystemClock;
 
@@ -28,19 +30,20 @@ final class Plugin
         });
         $appUrl = self::appUrl();
         $linking = new Linking(Endpoint::forApp($appUrl), new WpHttpTransport(), new OptionConnectionStore());
+        $campaign = Campaign::inAdmin(Cms::Wordpress, $appUrl);
         // An update is made in the admin, by WP-CLI or by WordPress itself from WP-Cron: watched in every request,
         // said only from WP-Cron.
         $delivery = new UpdateDelivery($linking, self::errorLog(...));
         $delivery->register();
         (new UpdateWatch($delivery))->register();
         // The state of the last verification is read by WP-Cron, shown by the admin.
-        $judgement = new PendingJudgement($linking, self::errorLog(...));
+        $judgement = new PendingJudgement($linking, $campaign, self::errorLog(...));
         $judgement->register();
         if (!is_admin()) {
             return;
         }
         $judgement->registerScreens();
-        (new AdminPage($linking, $judgement, $appUrl, $pluginFile, self::VERSION))->register();
+        (new AdminPage($linking, $judgement, $appUrl, $campaign, $pluginFile, self::VERSION))->register();
     }
 
     /**

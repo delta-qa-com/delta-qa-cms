@@ -1,6 +1,6 @@
 # Delta-QA Safe Updates — WordPress and Drupal
 
-Update your CMS, plugins and theme without fear: after each update, Delta-QA checks the pages of your site
+Update your CMS, plugins and theme without fear: after each update, [Delta-QA](https://delta-qa.com?utm_source=github&utm_medium=readme&utm_campaign=safe-updates&utm_content=repository) checks the pages of your site
 and shows you exactly what changed, before your visitors see it.
 
 This repository holds the code of the Delta-QA extensions for WordPress and Drupal. It is meant for site

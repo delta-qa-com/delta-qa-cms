@@ -3,12 +3,12 @@
     "description": "Delta-QA Safe Updates for WordPress: checks the pages of your site after each update",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
-    "homepage": "https://delta-qa.com",
+    "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=wordpress&utm_content=homepage",
     "authors": [
         {
             "name": "Delta-QA",
             "email": "support@delta-qa.com",
-            "homepage": "https://delta-qa.com"
+            "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=wordpress&utm_content=homepage"
         }
     ],
     "support": {

@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress;
 
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\ApiException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\DeltaQaException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\SiteNotFoundException;
@@ -40,6 +41,7 @@ final class PendingJudgement
      */
     public function __construct(
         private readonly Linking $linking,
+        private readonly Campaign $campaign,
         private readonly \Closure $report,
     ) {
     }
@@ -129,7 +131,7 @@ final class PendingJudgement
             return;
         }
         echo '<div class="notice notice-warning"><p>' . esc_html(self::sentence($state))
-            . ' <a href="' . esc_url($state['url']) . '" target="_blank" rel="noopener">'
+            . ' <a href="' . esc_url($this->campaign->link($state['url'], Campaign::NOTICE)) . '" target="_blank" rel="noopener">'
             . esc_html__('See the verification', 'delta-qa') . '</a></p></div>';
     }
 

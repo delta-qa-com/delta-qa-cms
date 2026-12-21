@@ -3,13 +3,13 @@
     "description": "Delta-QA Safe Updates: the PHP core shared by the WordPress plugin and the Drupal module",
     "type": "library",
     "license": "GPL-2.0-or-later",
-    "homepage": "https://delta-qa.com",
+    "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=safe-updates&utm_content=homepage",
     "keywords": ["wordpress", "drupal", "updates", "visual regression", "delta-qa"],
     "authors": [
         {
             "name": "Delta-QA",
             "email": "support@delta-qa.com",
-            "homepage": "https://delta-qa.com"
+            "homepage": "https://delta-qa.com?utm_source=packagist&utm_medium=composer&utm_campaign=safe-updates&utm_content=homepage"
         }
     ],
     "support": {

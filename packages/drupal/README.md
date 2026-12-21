@@ -1,6 +1,6 @@
 # Delta-QA Safe Updates
 
-Update Drupal, your modules and your theme without fear: after each update, Delta-QA checks the pages of your site
+Update Drupal, your modules and your theme without fear: after each update, [Delta-QA](https://delta-qa.com?utm_source=github&utm_medium=readme&utm_campaign=drupal&utm_content=drupal-module) checks the pages of your site
 and shows you exactly what changed, before your visitors see it.
 
 ## What the module does

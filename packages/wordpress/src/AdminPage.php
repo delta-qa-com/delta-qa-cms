@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress;
 
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\SitePhotoNotFoundException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\AutoVerify;
 
@@ -44,6 +45,7 @@ final class AdminPage
         private readonly Linking $linking,
         private readonly PendingJudgement $judgement,
         private readonly string $appUrl,
+        private readonly Campaign $campaign,
         private readonly string $pluginFile,
         private readonly string $version,
     ) {
@@ -89,7 +91,7 @@ final class AdminPage
             $this->backToThePage();
         }
         add_filter('allowed_redirect_hosts', fn (array $hosts): array => [...$hosts, (string) wp_parse_url($authorization, PHP_URL_HOST)]);
-        wp_safe_redirect($authorization);
+        wp_safe_redirect($this->campaign->link($authorization, Campaign::CONNECT));
         exit;
     }
 
@@ -142,7 +144,7 @@ final class AdminPage
             wp_send_json_success($boxes + [
                 'state' => 'verified',
                 'message' => __('First photo taken: the pages of this site are verified.', 'delta-qa'),
-                'link' => $site->lastVerification->url,
+                'link' => $this->campaign->link($site->lastVerification->url, Campaign::SEE_VERIFICATION),
                 'linkLabel' => __('See the verification', 'delta-qa'),
                 'photo' => add_query_arg(
                     ['action' => self::PHOTO_ACTION, '_wpnonce' => wp_create_nonce(self::PHOTO_ACTION)],
@@ -161,7 +163,7 @@ final class AdminPage
                         __('The verification could not finish. Ticket to quote to the support: %s', 'delta-qa'),
                         $site->lastFailedVerification->ticket,
                     ),
-                'link' => $this->sitesUrl(),
+                'link' => $this->campaign->link($this->sitesUrl(), Campaign::SEE_FAILED_VERIFICATION),
                 'linkLabel' => __('See in Delta-QA', 'delta-qa'),
             ]);
         }
@@ -339,7 +341,7 @@ final class AdminPage
                 esc_html__('This site is linked to Delta-QA: %s.', 'delta-qa'),
                 '<b>' . esc_html((string) wp_parse_url($url, PHP_URL_HOST)) . '</b>',
             )
-            . ' <a href="' . esc_url($this->sitesUrl()) . '" target="_blank" rel="noopener">'
+            . ' <a href="' . esc_url($this->campaign->link($this->sitesUrl(), Campaign::SEE_SITE)) . '" target="_blank" rel="noopener">'
             . esc_html__('See in Delta-QA', 'delta-qa') . '</a></p></div>';
         $failure = UpdateDelivery::failure();
         if ($failure !== null) {

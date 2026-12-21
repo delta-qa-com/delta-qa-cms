@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
+use DeltaQa\Cms\Core\Campaign;
 use DeltaQa\Cms\Core\Endpoint;
+use DeltaQa\Cms\Core\Model\Cms;
 use Drupal\Core\Site\Settings;
 
 /**
@@ -36,6 +38,13 @@ final class AppUrl {
    */
   public static function endpoint(): Endpoint {
     return Endpoint::forApp(self::get());
+  }
+
+  /**
+   * The campaign of the links a person opens at Delta-QA.
+   */
+  public static function campaign(): Campaign {
+    return Campaign::inAdmin(Cms::Drupal, self::get());
   }
 
   /**

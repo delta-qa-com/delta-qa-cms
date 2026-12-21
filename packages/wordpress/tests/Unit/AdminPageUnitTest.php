@@ -17,7 +17,9 @@ use DeltaQa\WordPress\PendingJudgement;
 use DeltaQa\WordPress\Tests\Support\FakeTransport;
 use DeltaQa\WordPress\Tests\Support\WordPressTestCase;
 use DeltaQa\WordPress\UpdateDelivery;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Endpoint;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\Cms;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\ApiException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\OAuthErrorException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\TransportException;
@@ -41,7 +43,7 @@ final class AdminPageUnitTest extends WordPressTestCase
         Functions\when('get_current_user_id')->justReturn(7);
         Functions\when('wp_nonce_url')->alias(static fn (string $url, string $action): string => $url . '&_wpnonce=nonce-of-' . $action);
         $linking = new Linking(Endpoint::forApp(self::APP), new FakeTransport(), new OptionConnectionStore());
-        $this->page = new AdminPage($linking, new PendingJudgement($linking, $this->errorLog()), self::APP, '/plugins/delta-qa/delta-qa.php', '0.1.0');
+        $this->page = new AdminPage($linking, new PendingJudgement($linking, Campaign::inAdmin(Cms::Wordpress, self::APP), $this->errorLog()), self::APP, Campaign::inAdmin(Cms::Wordpress, self::APP), '/plugins/delta-qa/delta-qa.php', '0.1.0');
     }
 
     private function rendered(): string
@@ -132,7 +134,7 @@ final class AdminPageUnitTest extends WordPressTestCase
         $delta = new FakeTransport();
         $linking = new Linking(Endpoint::forApp(self::APP), $delta, new OptionConnectionStore());
 
-        return [new AdminPage($linking, new PendingJudgement($linking, $this->errorLog()), self::APP, '/plugins/delta-qa/delta-qa.php', '0.1.0'), $delta];
+        return [new AdminPage($linking, new PendingJudgement($linking, Campaign::inAdmin(Cms::Wordpress, self::APP), $this->errorLog()), self::APP, Campaign::inAdmin(Cms::Wordpress, self::APP), '/plugins/delta-qa/delta-qa.php', '0.1.0'), $delta];
     }
 
     #[Test]

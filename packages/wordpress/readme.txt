@@ -29,7 +29,7 @@ All your sites on one screen in Delta-QA, the ones that changed first. Each site
 
 = External service =
 
-This plugin talks to Delta-QA, a service of Delta-QA ([delta-qa.com](https://delta-qa.com)), at `https://app.delta-qa.com`:
+This plugin talks to Delta-QA, a service of Delta-QA ([delta-qa.com](https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=readme)), at `https://app.delta-qa.com`:
 
 * when you choose « Connect to Delta-QA », your browser opens a window of Delta-QA where you sign in and link the site; the plugin registers the site as an application of Delta-QA (the name of the site and the address of its admin page) and receives an access token;
 * once the site is linked, the plugin sends Delta-QA the address of the site, its name, the version of WordPress, its language and its time zone, and the address of one published page of each type (post, page, product, category…), with the name of its type; Delta-QA then visits these public pages;
@@ -37,7 +37,7 @@ This plugin talks to Delta-QA, a service of Delta-QA ([delta-qa.com](https://del
 * while a person who manages the site uses its admin, the server of the site reads from Delta-QA, at most every two minutes and in the background (WP-Cron), whether the latest verification waits for a judgement;
 * when you delete the plugin, it withdraws its access at Delta-QA, then deletes its settings.
 
-Nothing is sent before you choose « Connect to Delta-QA ». Terms of service: https://delta-qa.com/terms — privacy policy: https://delta-qa.com/privacy
+Nothing is sent before you choose « Connect to Delta-QA ». Terms of service: [delta-qa.com/terms](https://delta-qa.com/terms?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=terms) — privacy policy: [delta-qa.com/privacy](https://delta-qa.com/privacy?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=privacy)
 
 An On-Premise installation of Delta-QA names its own address in `wp-config.php`:
 

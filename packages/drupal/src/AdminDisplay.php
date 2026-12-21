@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
+use DeltaQa\Cms\Core\Campaign;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Routing\AdminContext;
 use Drupal\Core\Session\AccountInterface;
@@ -60,7 +61,7 @@ final class AdminDisplay {
           '#template' => '{{ sentence }} <a href="{{ url }}" target="_blank" rel="noopener">{{ link }}</a>',
           '#context' => [
             'sentence' => $this->judgement->sentence($state),
-            'url' => $state['url'],
+            'url' => AppUrl::campaign()->link($state['url'], Campaign::NOTICE),
             'link' => $this->t('See the verification'),
           ],
         ],
