@@ -83,6 +83,21 @@ final class SitePagesUnitTest extends WordPressTestCase
     }
 
     #[Test]
+    #[TestDox('a type registered with a label escaped for HTML is said in plain text')]
+    public function labelsInPlainText(): void
+    {
+        // A plugin may register its labels through esc_html__(): « ' » and « & » come escaped.
+        $this->postTypes = ['event' => ['label' => 'Événement d&#039;été', 'entries' => [50]]];
+        $this->taxonomies = ['venue' => ['label' => 'Lieu &amp; date', 'terms' => [9]]];
+
+        self::assertSame([
+            ['url' => 'https://shop.example/', 'origin' => 'EXTENSION', 'pageType' => 'Home page'],
+            ['url' => 'https://shop.example/?p=50', 'origin' => 'EXTENSION', 'pageType' => "Événement d'été"],
+            ['url' => 'https://shop.example/?venue=9', 'origin' => 'EXTENSION', 'pageType' => 'Lieu & date'],
+        ], self::json((new SitePages(false))->proposed()));
+    }
+
+    #[Test]
     #[TestDox('a site that publishes nothing yet proposes its home page alone; a draft page of posts is not proposed')]
     public function nothingPublished(): void
     {

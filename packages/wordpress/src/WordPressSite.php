@@ -29,7 +29,7 @@ final class WordPressSite
      */
     public static function declarations(): SiteDeclarations
     {
-        $name = trim(wp_strip_all_tags(get_bloginfo('name')));
+        $name = PlainText::of(get_bloginfo('name'));
 
         return new SiteDeclarations(
             // A site may have no title: the screens of Delta-QA then name it by its address.

@@ -25,11 +25,11 @@
 
   // The photo comes through this admin, as an image or as the sentence that
   // says why there is none.
-  function showPhoto(status, url, label, settings) {
+  function showPhoto(status, label, settings) {
     const place = document.createElement('p');
     place.className = 'delta-qa__photo';
     status.after(place);
-    fetch(url, { credentials: 'same-origin' })
+    fetch(status.dataset.deltaQaPhoto, { credentials: 'same-origin' })
       .then((response) => {
         if (!response.ok) {
           return response.text().then((sentence) => {
@@ -77,7 +77,8 @@
   }
 
   function readStatus(status, settings) {
-    fetch(settings.status, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    // The address is in the page: its CSRF token is valid there only.
+    fetch(status.dataset.deltaQaStatus, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then((response) => response.json())
       .then((answer) => {
         if (!answer.state) {
@@ -87,7 +88,7 @@
         showBoxes(answer.autoVerify, settings);
         show(status, answer.message, answer.link, answer.linkLabel);
         if (answer.photo) {
-          showPhoto(status, answer.photo, answer.photoLabel, settings);
+          showPhoto(status, answer.photoLabel, settings);
         }
         if (answer.state === 'verifying') {
           window.setTimeout(() => readStatus(status, settings), POLL_MS);

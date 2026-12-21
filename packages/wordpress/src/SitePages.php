@@ -122,7 +122,7 @@ final class SitePages
      */
     private static function named(string $label): ?string
     {
-        $label = trim(wp_strip_all_tags($label));
+        $label = PlainText::of($label);
 
         return $label === '' ? null : $label;
     }

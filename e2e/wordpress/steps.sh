@@ -28,7 +28,7 @@ wordpress_install() {
     sleep 1
   done
   wait_for WordPress "$WP_URL/wp-login.php"
-  wp_cli core install --url="$WP_URL" --title="Delta-QA e2e" --admin_user="$WP_ADMIN_USER" \
+  wp_cli core install --url="$WP_URL" --title="$SITE_NAME" --admin_user="$WP_ADMIN_USER" \
     --admin_password="$WP_ADMIN_PASSWORD" --admin_email=e2e@example.com --skip-email
   wp_cli plugin activate delta-qa
 }

@@ -123,8 +123,11 @@ abstract class WordPressTestCase extends TestCase
         Functions\when('admin_url')->alias(fn (string $path = ''): string => $this->home . '/wp-admin/' . $path);
         Functions\when('wp_parse_url')->alias(fn (string $url, int $component = -1): mixed => parse_url($url, $component));
         Functions\when('wp_strip_all_tags')->alias(fn (string $text): string => strip_tags($text));
+        Functions\when('wp_specialchars_decode')->alias(static fn (string $text, int|string $quotes = ENT_NOQUOTES): string
+            => htmlspecialchars_decode($text, $quotes === ENT_QUOTES ? ENT_QUOTES : ENT_NOQUOTES));
+        // The title as WordPress keeps it: escaped for HTML when it is saved.
         Functions\when('get_bloginfo')->alias(fn (string $what): string => match ($what) {
-            'name' => 'Bougies d’ici',
+            'name' => 'Bougies d&#039;ici &amp; d&#039;ailleurs',
             'version' => '6.9',
             'language' => 'fr-FR',
             default => '',

@@ -14,6 +14,8 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# The title of the site, with what HTML escapes: the extension says it to Delta-QA as it was typed.
+SITE_NAME="Bougies d'ici & d'ailleurs"
 case "${1:-wordpress}" in
   wordpress)
     E2E_COMPOSE=(docker compose -f "$here/compose.yaml")
@@ -70,6 +72,16 @@ called() {
   echo "ok: $method $path → $status"
 }
 
+# The client the extension registered at the authorization server carries the title of the site, as it was typed.
+registered() {
+  if ! calls | jq -e -s --arg n "$SITE_NAME" \
+      'any(.[]; .method == "POST" and .path == "/oauth/register" and .status == 201 and .body.client_name == $n)' >/dev/null; then
+    echo "FAIL: no client registered under the name « $SITE_NAME »" >&2
+    return 1
+  fi
+  echo "ok: POST /oauth/register → 201, named « $SITE_NAME »"
+}
+
 echo "▶ The CMS ($cms), its extension as it ships, the stand-in for Delta-QA"
 "${E2E_COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
 "${E2E_COMPOSE[@]}" up -d --build --quiet-pull
@@ -86,7 +98,8 @@ if [[ "$authorize" != "http://localhost:8090/oauth/authorize?"* ]]; then
 fi
 window_returns "$(redirect_of "$authorize")"
 admin_says_linked
-called POST '/sites' 201 ".cms == \"$cms\" and .url == \"http://localhost/\""
+registered
+called POST '/sites' 201 ".cms == \"$cms\" and .url == \"http://localhost/\" and .name == $(jq -cn --arg n "$SITE_NAME" '$n')"
 called PUT '/sites/[^/]+/pages' 204 'length >= 1'
 called POST '/sites/[^/]+/verifications' 202
 

@@ -60,6 +60,13 @@ In the database of the site, sealed with a key drawn from the secret keys of `wp
 
 Delta-QA names a time zone by its place. Most offsets have one; a few that no place keeps all year (UTC+10:30, for example) are refused: choose a city in Settings > General, then connect again.
 
+== Screenshots ==
+
+1. Before the site is linked: one button, « Connect to Delta-QA ».
+2. The site linked: the latest photo of the home page, and the updates that launch a verification.
+3. A page changed after an update: a notice in the admin, and a « 1 » on the black bar and on the menu.
+4. The three boxes that say which updates launch a verification, and « Verify now ».
+
 == Changelog ==
 
 = 0.1.0 =

@@ -168,7 +168,7 @@ final class UpdateWatch
     private static function theme(string $slug): array
     {
         $theme = wp_get_theme($slug);
-        $name = $theme->get('Name');
+        $name = PlainText::of($theme->get('Name'));
         $version = $theme->get('Version');
 
         return ['name' => $name !== '' ? $name : $slug, 'version' => $version];

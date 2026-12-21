@@ -170,6 +170,20 @@ final class UpdateWatchUnitTest extends WordPressTestCase
     }
 
     #[Test]
+    #[TestDox('the name of a theme is said as its author wrote it, never as WordPress escapes it for HTML')]
+    public function themeNamedInPlainText(): void
+    {
+        // WP_Theme::get() passes the name through wp_kses(): « & » comes back as « &amp; ».
+        $this->themes['twentytwentyfive'] = ['Name' => 'Ink &amp; Paper <em>Pro</em>', 'Version' => '1.0'];
+        $this->watch->noteBefore(true, ['theme' => 'twentytwentyfive']);
+        $this->themes['twentytwentyfive']['Version'] = '1.1';
+
+        $this->watch->updatedInTheAdmin(self::inTheAdmin(), ['action' => 'update', 'type' => 'theme', 'themes' => ['twentytwentyfive']]);
+
+        self::assertSame([['kind' => 'THEME', 'automatic' => false, 'items' => [['name' => 'Ink & Paper Pro', 'from' => '1.0', 'to' => '1.1']]]], $this->planned());
+    }
+
+    #[Test]
     #[TestDox('an install, a translation, a package whose version did not move, or a site not linked: nothing is planned')]
     public function nothingMoved(): void
     {

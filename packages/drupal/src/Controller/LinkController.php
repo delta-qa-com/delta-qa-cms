@@ -117,7 +117,9 @@ final class LinkController extends ControllerBase {
         'message' => (string) $this->t('First photo taken: the pages of this site are verified.'),
         'link' => $site->lastVerification->url,
         'linkLabel' => (string) $this->t('See the verification'),
-        'photo' => Url::fromRoute('delta_qa.photo')->toString(),
+        // The page gives the address of the photo: its CSRF token is written
+        // in the HTML of the page, never in this answer.
+        'photo' => TRUE,
         'photoLabel' => (string) $this->t('The latest photo of the home page'),
       ]);
     }

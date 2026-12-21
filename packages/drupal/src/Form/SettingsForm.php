@@ -128,12 +128,24 @@ final class SettingsForm extends FormBase {
         '@reason' => $failure['reason'],
       ]));
     }
+    // The addresses the script reads carry a CSRF token: Drupal writes it in
+    // the HTML of the page only, where it replaces the placeholder of each
+    // address once the page is rendered. In the settings of the scripts, the
+    // placeholder would stay, and the route would refuse it.
+    $status = Url::fromRoute('delta_qa.status')->toString(TRUE);
+    $photo = Url::fromRoute('delta_qa.photo')->toString(TRUE);
     $form['status'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
       '#value' => '',
-      '#attributes' => ['class' => ['delta-qa__status'], 'data-delta-qa-status' => '', 'aria-live' => 'polite'],
+      '#attributes' => [
+        'class' => ['delta-qa__status'],
+        'data-delta-qa-status' => $status->getGeneratedUrl(),
+        'data-delta-qa-photo' => $photo->getGeneratedUrl(),
+        'aria-live' => 'polite',
+      ],
     ];
+    $status->merge($photo)->applyTo($form['status']);
     $form['auto_status'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
@@ -180,7 +192,6 @@ final class SettingsForm extends FormBase {
     ];
     $form['#attached'] = ['library' => ['delta_qa/admin'], 'drupalSettings' => []];
     $form['#attached']['drupalSettings']['deltaQa'] = [
-      'status' => Url::fromRoute('delta_qa.status')->toString(),
       'unreachable' => (string) $this->t('Delta-QA could not be reached. Try again in a moment.'),
       'boxes' => array_map('strval', $this->boxes()),
       'autoVerifyOn' => (string) $this->t('Automatic verification active: @updates.'),

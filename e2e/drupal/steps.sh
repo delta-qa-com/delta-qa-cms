@@ -28,7 +28,7 @@ attribute_of_tag() {
 # Drupal installed on SQLite with the standard profile, told where Delta-QA is, then Token and the module installed.
 drupal_install() {
   wait_for Drupal "$DRUPAL_URL/"
-  drupal_console install standard --site-name "Delta-QA e2e" --password "$DRUPAL_ADMIN_PASSWORD" --no-interaction \
+  drupal_console install standard --site-name "$SITE_NAME" --password "$DRUPAL_ADMIN_PASSWORD" --no-interaction \
     >/dev/null
   in_site bash -c "chmod u+w web/sites/default/settings.php \
     && echo \"\\\$settings['delta_qa_app_url'] = 'http://localhost:8090';\" >> web/sites/default/settings.php"
@@ -89,6 +89,25 @@ admin_says_linked() {
     echo "FAIL: the page of the module does not say the site is linked" >&2
     return 1
   fi
+  admin_reads_status "$page"
+}
+
+# The script of the page reads the state of the site at the address the page gives it, with the CSRF token of this
+# session: Drupal answers the state, never a refusal of the token.
+admin_reads_status() {
+  local page=$1 status answer
+  status=$(attribute_of_tag "$page" 'data-delta-qa-status=' data-delta-qa-status)
+  if [[ "$status" != /admin/config/services/delta-qa/status\?token=* ]]; then
+    echo "FAIL: the page of the module gives its script no address for the state: « $status »" >&2
+    return 1
+  fi
+  answer=$(browser -H 'Accept: application/json' -w '\n%{http_code}' "$DRUPAL_URL$status")
+  if [[ "${answer##*$'\n'}" != 200 ]] || ! jq -e '.state | type == "string"' <<<"${answer%$'\n'*}" >/dev/null; then
+    echo "FAIL: the state of the site, read as the page reads it, answered:" >&2
+    echo "$answer" >&2
+    return 1
+  fi
+  echo "ok: the page reads the state of the site → $(jq -r .state <<<"${answer%$'\n'*}")"
 }
 
 # The version of Token on the disk of the site.

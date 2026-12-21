@@ -86,7 +86,7 @@ final class LinkingUnitTest extends WordPressTestCase
 
         self::assertSame(['GET ' . self::APP . '/.well-known/oauth-authorization-server', 'POST ' . self::APP . '/api/oauth/register'], $this->delta->calls());
         self::assertSame(['https://shop.example/wp-admin/admin.php?page=delta-qa'], $this->delta->json(1)['redirect_uris']);
-        self::assertSame('Bougies d’ici', $this->delta->json(1)['client_name']);
+        self::assertSame("Bougies d'ici & d'ailleurs", $this->delta->json(1)['client_name']);
         self::assertSame(self::APP . '/api/cms/v1', $query['resource']);
         self::assertSame(self::RETURN, $query['redirect_uri']);
         self::assertSame('client-1', $query['client_id']);
@@ -117,7 +117,7 @@ final class LinkingUnitTest extends WordPressTestCase
         self::assertSame(self::APP . '/api/cms/v1', $this->delta->form(2)['resource']);
         self::assertSame([
             'url' => 'https://shop.example/',
-            'name' => 'Bougies d’ici',
+            'name' => "Bougies d'ici & d'ailleurs",
             'cms' => 'WORDPRESS',
             'cmsVersion' => '6.9',
             'language' => 'fr-FR',
