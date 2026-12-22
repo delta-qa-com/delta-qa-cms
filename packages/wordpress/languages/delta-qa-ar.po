@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: Delta-QA <support@delta-qa.com>\n"
 "Last-Translator: Delta-QA <support@delta-qa.com>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T08:30:21+00:00\n"
-"POT-Creation-Date: 2026-12-21T08:29:55+00:00\n"
+"PO-Revision-Date: 2026-12-22T21:57:09+00:00\n"
+"POT-Creation-Date: 2026-12-22T14:06:58+00:00\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
-"Project-Id-Version: Delta-QA Safe Updates 0.1.0\n"
+"Project-Id-Version: Delta-QA Safe Updates 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/delta-qa\n"
 "X-Domain: delta-qa\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -31,10 +31,10 @@ msgstr "بعد كل تحديث لـ WordPress أو لإحدى إضافاته أ�
 
 #. Author of the plugin
 #: delta-qa.php:9
-#: src/AdminPage.php:69
-#: src/AdminPage.php:70
-#: src/AdminPage.php:309
-#: src/PendingJudgement.php:147
+#: src/AdminPage.php:97
+#: src/AdminPage.php:247
+#: src/PendingJudgement.php:100
+#: src/PendingJudgement.php:132
 msgid "Delta-QA"
 msgstr "Delta-QA"
 
@@ -43,17 +43,320 @@ msgstr "Delta-QA"
 msgid "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
 msgstr "https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=author-uri"
 
-#: src/AdminPage.php:84
-#: src/AdminPage.php:110
+#: src/AdminPage.php:112
+#: src/AdminPage.php:137
 msgid "Only an administrator of this site can connect it to Delta-QA. Sign in with an administrator account, or ask an administrator of the site."
 msgstr "لا يستطيع ربط هذا الموقع بـ Delta-QA إلا أحد مديريه. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
 
-#: src/AdminPage.php:148
-msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
-msgstr "لا تغييرات تحتاج إلى تفحّص. لدى Delta-QA لقطات شاشة لصفحاتك، وسيقارن الصفحات بهذه اللقطات في عملية التحقق التالية."
+#: src/AdminPage.php:169
+msgid "This site is connected, but its first check could not start."
+msgstr "هذا الموقع مرتبط، لكن تعذّر بدء أول عملية تحقق منه."
+
+#: src/AdminPage.php:181
+#: src/NotCheckedNotice.php:74
+msgid "Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "لا يستطيع تغيير هذه الإعدادات إلا أحد مديري هذا الموقع. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
+
+#: src/AdminPage.php:203
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+#: src/AdminPage.php:212
+msgid "Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "لا يستطيع بدء التحقق إلا أحد مديري هذا الموقع. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
+
+#: src/AdminPage.php:230
+msgid "Check started."
+msgstr "بدأ التحقق."
+
+#: src/AdminPage.php:268
+msgid "WordPress"
+msgstr "WordPress"
+
+#: src/AdminPage.php:269
+msgid "Plugins"
+msgstr "الإضافات"
+
+#: src/AdminPage.php:270
+msgid "Theme"
+msgstr "القالب"
+
+#: src/AdminPage.php:276
+msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
+msgstr "بعد كل تحديث، يلتقط Delta-QA لقطات شاشة للصفحات الرئيسية لهذا الموقع ويعرض لك ما تغيّر."
+
+#: src/AdminPage.php:278
+msgid "Connect this site to Delta-QA"
+msgstr "ربط هذا الموقع بـ Delta-QA"
+
+#: src/AdminPage.php:279
+msgid "A window opens: sign in, or create your free account. No key to copy."
+msgstr "ستفتح نافذة لتسجيل الدخول أو إنشاء حساب مجاني. لا حاجة إلى نسخ أي مفتاح."
+
+#: src/AdminPage.php:282
+#: src/NotCheckedNotice.php:55
+#: src/PageScript.php:144
+msgid "Connect to Delta-QA"
+msgstr "الربط بـ Delta-QA"
+
+#. translators: %s: the address of the site
+#: src/AdminPage.php:293
+#, php-format
+msgid "This site is connected to Delta-QA: %s."
+msgstr "هذا الموقع مرتبط بـ Delta-QA: %s."
+
+#: src/AdminPage.php:296
+#: src/PageScript.php:168
+msgid "See in Delta-QA"
+msgstr "العرض في Delta-QA"
+
+#: src/AdminPage.php:297
+msgid "Connect with another account"
+msgstr "الربط بحساب آخر"
+
+#: src/AdminPage.php:299
+msgid "This page needs JavaScript to show the state of your site and to save your choices. Turn it on in your browser, then reload this page."
+msgstr "تحتاج هذه الصفحة إلى JavaScript لعرض حالة موقعك وحفظ اختياراتك. فعّله في متصفحك، ثم أعد تحميل هذه الصفحة."
+
+#: src/AdminPage.php:341
+#: src/AdminPage.php:343
+msgid "Check the site after updates of"
+msgstr "التحقق من الموقع بعد تحديث ما يلي"
+
+#: src/AdminPage.php:348
+msgid "Including the automatic updates WordPress installs on its own."
+msgstr "بما في ذلك التحديثات التلقائية التي يثبّتها WordPress من تلقاء نفسه."
+
+#: src/AdminPage.php:349
+msgid "Without waiting for an update"
+msgstr "دون انتظار تحديث"
+
+#: src/AdminPage.php:350
+msgid "Check now"
+msgstr "التحقق الآن"
+
+#: src/AdminPage.php:351
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "لالتقاط لقطات شاشة جديدة لصفحاتك فورًا. يمكنك إجراء التحقق أيضًا من داخل Delta-QA."
+
+#: src/AdminPage.php:353
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+#: src/Messages.php:38
+msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
+msgstr "استغرق الربط وقتًا أطول من المسموح، أو فُتحت نافذة الربط مرتين. اختر «الربط بـ Delta-QA» مجددًا وأكمل الخطوات في النافذة خلال 15 دقيقة."
+
+#: src/Messages.php:41
+msgid "Delta-QA needs the time zone of this site as a city. In Settings > General, choose the city nearest to you instead of a UTC offset, save, then choose \"Connect to Delta-QA\" again."
+msgstr "يحتاج Delta-QA إلى تحديد المنطقة الزمنية لموقعك باسم مدينة. من «الإعدادات > عام»، اختر أقرب مدينة إليك بدلًا من تحديد فارق التوقيت عن UTC. احفظ التغيير، ثم اختر «الربط بـ Delta-QA» مجددًا."
+
+#: src/Messages.php:45
+msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
+msgstr "لم يُربط هذا الموقع بـ Delta-QA بعد. اختر «الربط بـ Delta-QA» أولًا."
+
+#: src/Messages.php:47
+msgid "Your Delta-QA plan does not allow another site: each site counts as a journey. Move to a higher plan in Delta-QA, then choose \"Connect to Delta-QA\" again."
+msgstr "لا تسمح باقتك في Delta-QA بإضافة موقع آخر: كل موقع يُحتسب مسارًا. انتقل إلى باقة أعلى في Delta-QA، ثم اختر «الربط بـ Delta-QA» مجددًا."
+
+#: src/Messages.php:49
+msgid "Your site is not affected: try again in a few minutes."
+msgstr "لم يتأثر موقعك. أعد المحاولة بعد بضع دقائق."
+
+#: src/Messages.php:51
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "ألغيت الربط، ولم يتغيّر شيء. اختر «الربط بـ Delta-QA» عندما تكون مستعدًا."
+
+#. translators: %s: the OAuth error code Delta-QA answered
+#: src/Messages.php:55
+#, php-format
+msgid "The connection did not go through (%s). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "لم يكتمل الربط (%s). اختر «الربط بـ Delta-QA» مجددًا. إذا تعذّر الربط مرة أخرى، فاكتب إلى support@delta-qa.com واذكر هذا الرمز."
+
+#: src/Messages.php:70
+msgid "This month's checkpoints are used up: checks resume on the 1st of next month, or as soon as you move to a higher plan."
+msgstr "نفد رصيد checkpoints لهذا الشهر: تُستأنف عمليات التحقق في اليوم الأول من الشهر القادم، أو فور انتقالك إلى باقة أعلى."
+
+#: src/Messages.php:73
+msgid "This site is suspended or archived in Delta-QA: reactivate or restore it there first."
+msgstr "هذا الموقع معلّق أو مؤرشف في Delta-QA: أعد تفعيله أو استعده هناك أولًا."
+
+#: src/Messages.php:75
+msgid "This site has no page to check: add one in Delta-QA first."
+msgstr "لا توجد في هذا الموقع صفحة للتحقق منها: أضف صفحة في Delta-QA أولًا."
+
+#: src/Messages.php:76
+msgid "A check of this site is under way."
+msgstr "تجري الآن عملية تحقق من هذا الموقع."
+
+#: src/Messages.php:83
+msgid "Delta-QA refuses this site's connection: the person who connected it may have left the workspace, or lost their role in it."
+msgstr "يرفض Delta-QA اتصال هذا الموقع: قد يكون الشخص الذي ربط الموقع قد غادر المساحة أو فقد دوره فيها."
+
+#: src/Messages.php:85
+msgid "Delta-QA could not be reached."
+msgstr "تعذّر الوصول إلى Delta-QA."
+
+#. translators: %s: the error code Delta-QA answered
+#: src/Messages.php:89
+#, php-format
+msgid "Delta-QA answered with an error (%s)."
+msgstr "ردّ Delta-QA برسالة خطأ (%s)."
+
+#. translators: 1: the error code Delta-QA answered; 2: the reference the support asks for
+#: src/Messages.php:95
+#, php-format
+msgid "Delta-QA answered with an error (%1$s). If you need help, write to support@delta-qa.com with this reference: %2$s."
+msgstr "ردّ Delta-QA برسالة خطأ (%1$s). إذا احتجت إلى مساعدة، فاكتب إلى support@delta-qa.com واذكر هذا الرمز: %2$s."
+
+#: src/Messages.php:109
+msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
+msgstr "أُزيل هذا الموقع من Delta-QA، لذا توقّفت عمليات التحقق منه. اختر «الربط بـ Delta-QA» لإضافته من جديد."
+
+#: src/Messages.php:111
+msgid "Delta-QA no longer accepts this site's connection, so this site is no longer checked. This happens when its access is withdrawn in Delta-QA, or when a backup of the site is restored. Choose \"Connect to Delta-QA\" to check it again."
+msgstr "لم يعد Delta-QA يقبل اتصال هذا الموقع، لذا توقّفت عمليات التحقق منه. يحدث ذلك عند سحب صلاحية وصوله في Delta-QA، أو عند استعادة نسخة احتياطية من الموقع. اختر «الربط بـ Delta-QA» للتحقق منه من جديد."
+
+#: src/Messages.php:113
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the security keys of the site, and these keys changed. Hosts change them, for example, when they move a site. Choose \"Connect to Delta-QA\"."
+msgstr "يجب ربط هذا الموقع بـ Delta-QA من جديد. فمفاتيح أمان الموقع تحمي الاتصال، وقد تغيّرت هذه المفاتيح. قد يغيّرها مزوّد الاستضافة عند نقل الموقع مثلًا. اختر «الربط بـ Delta-QA»."
+
+#: src/Messages.php:115
+msgid "This site was connected to Delta-QA at another address, so nothing is checked here. If it moved, or if this copy should be checked too, choose \"Connect to Delta-QA\": the connection of the original site does not change."
+msgstr "رُبط هذا الموقع بـ Delta-QA باستخدام عنوان آخر، لذا لا يجري أي تحقق هنا. إذا تغيّر عنوان الموقع، أو إذا أردت التحقق من هذه النسخة أيضًا، فاختر «الربط بـ Delta-QA»: لن يتغيّر ربط الموقع الأصلي."
+
+#. translators: %s: the updates: « WooCommerce 9.4 → 9.5, Yoast SEO 24.0 → 24.1 »
+#: src/Messages.php:127
+#, php-format
+msgid "Delta-QA has not checked your site after %s yet."
+msgstr "لم يتحقق Delta-QA من موقعك حتى الآن بعد تحديث ما يلي: %s."
+
+#: src/Messages.php:130
+msgid "On the Delta-QA page, choose \"Connect with another account\"."
+msgstr "في صفحة Delta-QA، اختر «الربط بحساب آخر»."
+
+#: src/Messages.php:131
+msgid "The plugin tries again by itself."
+msgstr "ستعيد الإضافة المحاولة من تلقاء نفسها."
+
+#. translators: %s: the updates: « WooCommerce 9.4 → 9.5, Yoast SEO 24.0 → 24.1 »
+#: src/Messages.php:142
+#, php-format
+msgid "Delta-QA did not check your site after %s."
+msgstr "لم يتحقق Delta-QA من موقعك بعد تحديث ما يلي: %s."
+
+#: src/Messages.php:144
+msgid "The next check will show what changed."
+msgstr "ستعرض عملية التحقق التالية ما تغيّر."
+
+#: src/Messages.php:153
+msgid "The scheduled tasks of this site have not run for several hours: Delta-QA does not know about its latest updates, and has not checked them. Ask your host to run them (WP-Cron) at least once an hour. Meanwhile, choose \"Check now\" after each update."
+msgstr "لم تُنفَّذ المهام المجدولة لهذا الموقع منذ عدة ساعات: لا يعرف Delta-QA آخر تحديثات الموقع ولم يتحقق منها. اطلب من مزوّد الاستضافة تشغيل هذه المهام (WP-Cron) مرة كل ساعة على الأقل. وإلى ذلك الحين، اختر «التحقق الآن» بعد كل تحديث."
+
+#. translators: %s: the first of the updates: « WooCommerce 9.5, Yoast SEO 24.1 »
+#: src/Messages.php:165
+#, php-format
+msgid "%s and others"
+msgstr "%s وغيرها"
+
+#: src/Messages.php:179
+msgid "Your site refused Delta-QA (bot protection: captcha, Cloudflare, AWS…). Delta-QA does not bypass it: disable it for Delta-QA."
+msgstr "منع موقعك Delta-QA من الوصول إليه (حماية من الروبوتات: captcha أو Cloudflare أو AWS…). لا يتجاوز Delta-QA هذه الحماية: عطّلها لـ Delta-QA."
+
+#: src/Messages.php:180
+msgid "A page of your site took too long to respond."
+msgstr "استغرقت إحدى صفحات موقعك وقتًا أطول من اللازم للرد."
+
+#: src/Messages.php:181
+msgid "Your site was unreachable: network, DNS, certificate, or a redirect that never ends."
+msgstr "تعذّر الوصول إلى موقعك: الشبكة أو DNS أو الشهادة أو إعادة توجيه لا تنتهي."
+
+#: src/Messages.php:183
+msgid "Your site answered with an error instead of showing a page. Open your pages in a private window of your browser, as your visitors see them: if you see an error, it needs fixing on your site."
+msgstr "أجاب موقعك بخطأ بدلًا من عرض إحدى الصفحات. افتح صفحاتك باستخدام نافذة تصفّح خاصة في متصفحك لتراها كما يراها زوّارك. إذا رأيت خطأ، فيجب إصلاحه في موقعك."
+
+#: src/Messages.php:185
+msgid "Your site refused files of its own pages, though the check asked for no more than a browser does: it limits its visitors."
+msgstr "رفض موقعك إتاحة ملفات صفحاته، مع أن عملية التحقق لم تطلب سوى ما يطلبه المتصفح. يقيّد الموقع وصول الزوّار."
+
+#: src/Messages.php:187
+msgid "Your server asks for a password before showing the pages. Save its username and password in the workspace settings of Delta-QA."
+msgstr "يطلب خادمك كلمة مرور قبل عرض الصفحات. احفظ اسم المستخدم وكلمة المرور لهذا الخادم في Delta-QA، ضمن إعدادات المساحة."
+
+#: src/Messages.php:189
+msgid "A page of your site requested an address of a private network, which Delta-QA cannot open. If your site needs it, ask your team to make it reachable from the Internet."
+msgstr "طلبت إحدى صفحات موقعك عنوانًا على شبكة خاصة لا يستطيع Delta-QA الوصول إليه. إذا كان موقعك يحتاج إلى هذا العنوان، فاطلب من فريقك جعله متاحًا عبر الإنترنت."
+
+#. translators: %s: the reference the support asks for
+#: src/Messages.php:193
+#, php-format
+msgid "If it happens again, write to support@delta-qa.com with this reference: %s."
+msgstr "إذا تكرر ذلك، فاكتب إلى support@delta-qa.com واذكر هذا الرمز: %s."
+
+#: src/Messages.php:199
+msgid "The latest check was cancelled."
+msgstr "أُلغيت آخر عملية تحقق."
+
+#: src/Messages.php:199
+msgid "Delta-QA could not finish the latest check of your site."
+msgstr "تعذّر على Delta-QA إكمال آخر عملية تحقق من موقعك."
+
+#: src/Messages.php:201
+msgid "Choose \"Check now\" to run it again."
+msgstr "اختر «التحقق الآن» لإجراء التحقق مرة أخرى."
+
+#: src/Messages.php:215
+msgid "Your site is protected by your network: Delta-QA cannot reach it from the Internet. To use Delta-QA securely on this site, contact support@delta-qa.com for an On-Premise installation."
+msgstr "موقعك محمي بشبكتك: لا يستطيع Delta-QA الوصول إليه من الإنترنت. لاستخدام Delta-QA بأمان على هذا الموقع، تواصل مع support@delta-qa.com بشأن تثبيت Delta-QA محليًا (On-Premise)."
+
+#: src/NotCheckedNotice.php:55
+msgid "Open the Delta-QA page"
+msgstr "فتح صفحة Delta-QA"
+
+#: src/NotCheckedNotice.php:62
+msgid "Hide this message"
+msgstr "إخفاء هذه الرسالة"
+
+#: src/PageScript.php:65
+msgid "The state of your site could not be read. Reload this page."
+msgstr "تعذّرت قراءة حالة موقعك. أعد تحميل هذه الصفحة."
+
+#. translators: %s: the updates that start a check, « WordPress, Plugins, Theme »
+#: src/PageScript.php:68
+#, php-format
+msgid "Your site is checked after updates of: %s."
+msgstr "يجري التحقق من موقعك بعد تحديث ما يلي: %s."
+
+#: src/PageScript.php:69
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "عمليات التحقق التلقائية معطّلة. لا يزال بإمكانك استخدام «التحقق الآن»."
+
+#: src/PageScript.php:90
+msgid "Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site."
+msgstr "لا يستطيع رؤية لقطات شاشة هذا الموقع إلا أحد مديريه. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
+
+#: src/PageScript.php:113
+msgid "No screenshot of your home page yet."
+msgstr "لا توجد لقطة شاشة لصفحتك الرئيسية بعد."
+
+#: src/PageScript.php:163
+msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
+msgstr "يلتقط Delta-QA لقطات شاشة لصفحاتك… يستغرق ذلك بضع دقائق، ويمكنك مغادرة هذه الصفحة."
+
+#: src/PageScript.php:172
+msgid "This site has not been checked yet. Choose \"Check now\" to take its first screenshots."
+msgstr "لم يتم التحقق من هذا الموقع بعد. اختر «التحقق الآن» لالتقاط أولى لقطات الشاشة."
+
+#: src/PageScript.php:176
+msgid "The latest screenshot of your home page"
+msgstr "آخر لقطة شاشة لصفحتك الرئيسية"
+
+#: src/PageScript.php:190
+msgid "Nothing to review. The next check compares your pages again."
+msgstr "لا تغييرات تحتاج إلى تفحّص. ستقارن عملية التحقق التالية صفحاتك من جديد."
 
 #. translators: %d: the number of pages that changed
-#: src/AdminPage.php:151
+#: src/PageScript.php:193
 #, php-format
 msgid "%d page changed at the latest check and waits for your review."
 msgid_plural "%d pages changed at the latest check and wait for your review."
@@ -64,183 +367,27 @@ msgstr[3] "تغيّرت %d صفحات في آخر عملية تحقق. تفحّ�
 msgstr[4] "تغيّرت %d صفحةً في آخر عملية تحقق. تفحّص التغييرات."
 msgstr[5] "عدد الصفحات التي تغيّرت في آخر عملية تحقق: %d. تفحّص التغييرات."
 
-#: src/AdminPage.php:155
+#. translators: %s: the date and the time of the latest check
+#: src/PageScript.php:198
+#, php-format
+msgid "Latest check: %s."
+msgstr "آخر عملية تحقق: %s."
+
+#: src/PageScript.php:203
 msgid "See the latest check"
 msgstr "عرض آخر عملية تحقق"
 
-#: src/AdminPage.php:155
-#: src/PendingJudgement.php:135
+#: src/PageScript.php:203
+#: src/PendingJudgement.php:85
 msgid "Review the changes"
 msgstr "تفحّص التغييرات"
 
-#: src/AdminPage.php:160
-msgid "The latest screenshot of your home page"
-msgstr "آخر لقطة شاشة لصفحتك الرئيسية"
-
-#: src/AdminPage.php:167
-msgid "The latest check could not finish. Choose \"Check now\" to run it again."
-msgstr "تعذّر إكمال آخر عملية تحقق. اختر «التحقق الآن» للمحاولة مجددًا."
-
-#. translators: %s: the reference the support asks for
-#: src/AdminPage.php:170
-#, php-format
-msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s"
-msgstr "تعذّر إكمال آخر عملية تحقق. اختر «التحقق الآن» للمحاولة مجددًا. إذا تعذّر إكمالها مرة أخرى، فاكتب إلى support@delta-qa.com واذكر رقم التذكرة: %s"
-
-#: src/AdminPage.php:174
-#: src/AdminPage.php:352
-msgid "See in Delta-QA"
-msgstr "العرض في Delta-QA"
-
-#: src/AdminPage.php:177
-msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
-msgstr "يلتقط Delta-QA لقطات شاشة لصفحاتك… يستغرق ذلك بضع دقائق، ويمكنك مغادرة هذه الصفحة."
-
-#: src/AdminPage.php:186
-msgid "Only an administrator of this site can change these settings. Sign in with an administrator account, or ask an administrator of the site."
-msgstr "لا يستطيع تغيير هذه الإعدادات إلا أحد مديري هذا الموقع. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
-
-#: src/AdminPage.php:209
-msgid "Settings saved."
-msgstr "تم حفظ الإعدادات."
-
-#: src/AdminPage.php:218
-msgid "Only an administrator of this site can start a check. Sign in with an administrator account, or ask an administrator of the site."
-msgstr "لا يستطيع بدء التحقق إلا أحد مديري هذا الموقع. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
-
-#: src/AdminPage.php:239
-msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
-msgstr "بدأ التحقق. يلتقط Delta-QA الآن لقطات شاشة لصفحاتك. ستظهر النتيجة هنا وفي Delta-QA خلال بضع دقائق."
-
-#: src/AdminPage.php:249
-msgid "Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site."
-msgstr "لا يستطيع رؤية لقطات شاشة هذا الموقع إلا أحد مديريه. سجّل الدخول بحساب مدير، أو اطلب ذلك من أحد مديري الموقع."
-
-#: src/AdminPage.php:271
-msgid "No screenshot of your home page yet."
-msgstr "لا توجد لقطة شاشة لصفحتك الرئيسية بعد."
-
-#: src/AdminPage.php:291
-#: src/Messages.php:60
-msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
-msgstr "تعذّر الوصول إلى Delta-QA. لم يتأثر موقعك. أعد المحاولة بعد بضع دقائق."
-
-#. translators: %s: the updates that start a check, « WordPress, Plugins, Theme »
-#: src/AdminPage.php:294
-#, php-format
-msgid "Your site is checked after updates of: %s."
-msgstr "يجري التحقق من موقعك بعد تحديث ما يلي: %s."
-
-#: src/AdminPage.php:295
-msgid "Automatic checks are off. You can still use \"Check now\"."
-msgstr "عمليات التحقق التلقائية معطّلة. لا يزال بإمكانك استخدام «التحقق الآن»."
-
-#: src/AdminPage.php:315
-#: src/Messages.php:49
-msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
-msgstr "أُزيل هذا الموقع من Delta-QA، لذا توقّفت عمليات التحقق منه. اختر «الربط بـ Delta-QA» لإضافته من جديد."
-
-#: src/AdminPage.php:329
-msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
-msgstr "بعد كل تحديث، يلتقط Delta-QA لقطات شاشة للصفحات الرئيسية لهذا الموقع ويعرض لك ما تغيّر."
-
-#: src/AdminPage.php:331
-msgid "Connect this site to Delta-QA"
-msgstr "ربط هذا الموقع بـ Delta-QA"
-
-#: src/AdminPage.php:332
-msgid "A window opens: sign in, or create your free account. No key to copy."
-msgstr "ستفتح نافذة لتسجيل الدخول أو إنشاء حساب مجاني. لا حاجة إلى نسخ أي مفتاح."
-
-#: src/AdminPage.php:336
-msgid "Connect to Delta-QA"
-msgstr "الربط بـ Delta-QA"
-
-#. translators: %s: the address of the site
-#: src/AdminPage.php:348
-#, php-format
-msgid "This site is connected to Delta-QA: %s."
-msgstr "هذا الموقع مرتبط بـ Delta-QA: %s."
-
-#: src/AdminPage.php:377
-#: src/AdminPage.php:379
-msgid "Check the site after updates of"
-msgstr "التحقق من الموقع بعد تحديث ما يلي"
-
-#: src/AdminPage.php:384
-msgid "Including the automatic updates WordPress installs on its own."
-msgstr "بما في ذلك التحديثات التلقائية التي يثبّتها WordPress من تلقاء نفسه."
-
-#: src/AdminPage.php:385
-msgid "Without waiting for an update"
-msgstr "دون انتظار تحديث"
-
-#: src/AdminPage.php:386
-msgid "Check now"
-msgstr "التحقق الآن"
-
-#: src/AdminPage.php:387
-msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
-msgstr "لالتقاط لقطات شاشة جديدة لصفحاتك فورًا. يمكنك إجراء التحقق أيضًا من داخل Delta-QA."
-
-#: src/AdminPage.php:389
-msgid "Save Changes"
-msgstr "حفظ التغييرات"
-
-#: src/AdminPage.php:398
-msgid "WordPress"
-msgstr "WordPress"
-
-#: src/AdminPage.php:399
-msgid "Plugins"
-msgstr "الإضافات"
-
-#: src/AdminPage.php:400
-msgid "Theme"
-msgstr "القالب"
-
-#: src/Messages.php:34
-msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
-msgstr "ألغيت الربط، ولم يتغيّر شيء. اختر «الربط بـ Delta-QA» عندما تكون مستعدًا."
-
-#. translators: %s: the OAuth error code Delta-QA answered
-#: src/Messages.php:38
-#, php-format
-msgid "The connection did not go through (%s). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
-msgstr "لم يكتمل الربط (%s). اختر «الربط بـ Delta-QA» مجددًا. إذا تعذّر الربط مرة أخرى، فاكتب إلى support@delta-qa.com واذكر هذا الرمز."
-
-#: src/Messages.php:42
-msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
-msgstr "استغرق الربط وقتًا أطول من المسموح، أو فُتحت نافذة الربط مرتين. اختر «الربط بـ Delta-QA» مجددًا وأكمل الخطوات في النافذة خلال 15 دقيقة."
-
-#: src/Messages.php:45
-msgid "Delta-QA needs the time zone of this site as a city. In Settings > General, choose the city nearest to you instead of a UTC offset, save, then choose \"Connect to Delta-QA\" again."
-msgstr "يحتاج Delta-QA إلى تحديد المنطقة الزمنية لموقعك باسم مدينة. من «الإعدادات > عام»، اختر أقرب مدينة إليك بدلًا من تحديد فارق التوقيت عن UTC. احفظ التغيير، ثم اختر «الربط بـ Delta-QA» مجددًا."
-
-#: src/Messages.php:47
-msgid "This site needs to connect to Delta-QA again: its connection is locked with the security keys of the site, and these keys changed. Hosts change them, for example, when they move a site. Choose \"Connect to Delta-QA\"."
-msgstr "يجب ربط هذا الموقع بـ Delta-QA من جديد. فمفاتيح أمان الموقع تحمي الاتصال، وقد تغيّرت هذه المفاتيح. قد يغيّرها مزوّد الاستضافة عند نقل الموقع مثلًا. اختر «الربط بـ Delta-QA»."
-
-#: src/Messages.php:51
-msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
-msgstr "هذا الموقع غير مرتبط بـ Delta-QA بعد. اختر «الربط بـ Delta-QA» أولًا."
-
-#. translators: 1: what Delta-QA answered, in a sentence; 2: the reference the support asks for
-#: src/Messages.php:55
-#, php-format
-msgid "Delta-QA: %1$s If you need help, write to support@delta-qa.com with this reference: %2$s"
-msgstr "Delta-QA: %1$s إذا احتجت إلى مساعدة، فاكتب إلى support@delta-qa.com واذكر رقم التذكرة: %2$s"
-
-#: src/PendingJudgement.php:151
-msgid "A check is waiting for your review."
-msgstr "هناك عملية تحقق تحتاج منك إلى تفحّص نتائجها."
-
-#: src/PendingJudgement.php:198
+#: src/PendingJudgement.php:148
 msgid "Delta-QA: a page changed at the latest check."
 msgstr "Delta-QA: تغيّرت صفحة في آخر عملية تحقق."
 
 #. translators: %d: the number of pages that changed, two or more
-#: src/PendingJudgement.php:201
+#: src/PendingJudgement.php:151
 #, php-format
 msgid "Delta-QA: %d page changed at the latest check."
 msgid_plural "Delta-QA: %d pages changed at the latest check."
@@ -252,69 +399,63 @@ msgstr[4] "Delta-QA: تغيّرت %d صفحةً في آخر عملية تحقق.
 msgstr[5] "Delta-QA: عدد الصفحات التي تغيّرت في آخر عملية تحقق: %d."
 
 #. translators: %s: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
-#: src/PendingJudgement.php:208
+#: src/PendingJudgement.php:158
 #, php-format
 msgid "Delta-QA: a page changed after %s."
-msgstr "Delta-QA: تغيّرت صفحة بعد %s."
+msgstr "Delta-QA: تغيّرت صفحة بعد التحديث (%s)."
 
 #. translators: 1: the number of pages that changed, two or more; 2: the updates, each by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
-#: src/PendingJudgement.php:213
+#: src/PendingJudgement.php:163
 #, php-format
 msgid "Delta-QA: %1$d page changed after %2$s."
 msgid_plural "Delta-QA: %1$d pages changed after %2$s."
-msgstr[0] "Delta-QA: عدد الصفحات التي تغيّرت بعد %2$s: %1$d."
-msgstr[1] "Delta-QA: تغيّرت صفحة واحدة بعد %2$s."
-msgstr[2] "Delta-QA: تغيّرت صفحتان بعد %2$s."
-msgstr[3] "Delta-QA: تغيّرت %1$d صفحات بعد %2$s."
-msgstr[4] "Delta-QA: تغيّرت %1$d صفحةً بعد %2$s."
-msgstr[5] "Delta-QA: عدد الصفحات التي تغيّرت بعد %2$s: %1$d."
+msgstr[0] "Delta-QA: عدد الصفحات التي تغيّرت بعد التحديث (%2$s): %1$d."
+msgstr[1] "Delta-QA: تغيّرت صفحة واحدة بعد التحديث (%2$s)."
+msgstr[2] "Delta-QA: تغيّرت صفحتان بعد التحديث (%2$s)."
+msgstr[3] "Delta-QA: تغيّرت %1$d صفحات بعد التحديث (%2$s)."
+msgstr[4] "Delta-QA: تغيّرت %1$d صفحةً بعد التحديث (%2$s)."
+msgstr[5] "Delta-QA: عدد الصفحات التي تغيّرت بعد التحديث (%2$s): %1$d."
 
-#: src/PendingJudgement.php:219
+#: src/PendingJudgement.php:169
 msgid "Review the change: an enhancement, or a regression?"
 msgstr "تفحّص التغيير: هل هو «تحسين» أم «انحدار»؟"
+
+#: src/PendingJudgement.php:177
+msgid "A check is waiting for your review."
+msgstr "هناك عملية تحقق تحتاج منك إلى تفحّص نتائجها."
+
+#: src/Plugin.php:71
+msgid "Delta-QA does not check this site: the address of Delta-QA written in wp-config.php (DELTA_QA_APP_URL) is not a web address. Correct it, for example: https://delta-qa.example.com"
+msgstr "لا يتحقق Delta-QA من هذا الموقع: عنوان Delta-QA المكتوب في wp-config.php (DELTA_QA_APP_URL) ليس عنوان ويب. صحّحه، مثلًا: https://delta-qa.example.com"
 
 #: src/ReturnAddressPolicy.php:38
 msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
 msgstr "لا يمكن ربط موقع بـ Delta-QA إلا إذا أمكن فتح لوحة إدارته عبر HTTPS، على عنوان يبدأ بـ https://. اطلب من مزوّد الاستضافة تفعيل HTTPS، ثم عُد إلى هذه الصفحة."
 
-#: src/SitePages.php:51
+#: src/SitePages.php:59
 msgid "Home page"
 msgstr "الصفحة الرئيسية"
 
-#: src/SitePages.php:54
+#: src/SitePages.php:62
 msgid "Blog page"
 msgstr "صفحة المدونة"
 
-#: src/SitePages.php:76
+#: src/SitePages.php:84
 msgid "Shop"
 msgstr "المتجر"
 
-#: src/SitePages.php:76
+#: src/SitePages.php:84
 msgid "Cart"
 msgstr "سلة المشتريات"
 
-#: src/SitePages.php:103
+#: src/SitePages.php:125
 msgid "Blog post"
 msgstr "مقالة"
 
-#: src/SitePages.php:104
+#: src/SitePages.php:126
 msgid "Page"
 msgstr "صفحة"
 
-#: src/SitePages.php:105
+#: src/SitePages.php:127
 msgid "Product page"
 msgstr "صفحة المنتج"
-
-#: src/UpdateDelivery.php:89
-msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
-msgstr "كانت عملية تحقق سابقة لهذا الموقع لا تزال جارية بعد ساعتين، لذا تعذّرت إضافة هذا التحديث إليها."
-
-#. translators: 1: what the update moved (« WooCommerce 9.5 → 9.5.1 »); 2: why it was not said, in a sentence
-#: src/UpdateDelivery.php:108
-#, php-format
-msgid "Your site was not checked after the update %1$s. Reason: %2$s To check it now, choose \"Check now\"."
-msgstr "لم يتم التحقق من موقعك بعد التحديث %1$s. السبب: %2$s للتحقق من موقعك الآن، اختر «التحقق الآن»."
-
-#: src/UpdateWatch.php:141
-msgid "WordPress did not give the plugin the version from before the update. Your site is not affected."
-msgstr "لم يزوّد WordPress الإضافة برقم الإصدار الذي كان مستخدمًا قبل التحديث. لم يتأثر موقعك."

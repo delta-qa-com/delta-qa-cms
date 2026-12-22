@@ -7,7 +7,7 @@ namespace Drupal\delta_qa\Http;
 use Drupal\delta_qa\CmsCore\Exception\TransportException;
 use Drupal\delta_qa\CmsCore\Http\HttpRequest;
 use Drupal\delta_qa\CmsCore\Http\HttpResponse;
-use Drupal\delta_qa\CmsCore\Http\HttpTransport;
+use Drupal\delta_qa\CmsCore\Http\HttpTransportInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
@@ -18,12 +18,7 @@ use GuzzleHttp\RequestOptions;
  * The headers leave as they are, no redirect is followed, every status is
  * answered. Only a request that got no answer at all raises.
  */
-final class GuzzleTransport implements HttpTransport {
-
-  /**
-   * Seconds a call may last: a gesture of the admin, or a task of cron.
-   */
-  private const TIMEOUT_SECONDS = 20;
+final class GuzzleTransport implements HttpTransportInterface {
 
   public function __construct(private readonly ClientInterface $client) {
   }

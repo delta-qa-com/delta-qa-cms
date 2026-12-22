@@ -8,8 +8,8 @@ declare(strict_types=1);
 namespace DeltaQa\WordPress;
 
 /**
- * The connection window came back, but this person started no connection — or started it more than
- * {@see Linking::PENDING_SECONDS} seconds ago, or the window already came back once.
+ * The connection window came back, but this person opened none, opened it too long ago, or it already came back once
+ * ({@see ConnectionWindow}).
  */
 final class NoAuthorizationUnderWayException extends \RuntimeException
 {

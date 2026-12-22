@@ -55,7 +55,7 @@ final class GuzzleTransportTest extends UnitTestCase {
     $response = $transport->send(new HttpRequest('POST', 'https://app.delta-qa.test/api/cms/v1/sites', [
       'Authorization' => 'Bearer secret-token',
       'Content-Type' => 'application/json',
-    ], '{"url":"https://shop.example/"}'));
+    ], '{"url":"https://gooddeal.example/"}'));
 
     self::assertSame(201, $response->status);
     self::assertSame('{"id":"s-1"}', $response->body);
@@ -64,8 +64,8 @@ final class GuzzleTransportTest extends UnitTestCase {
     self::assertInstanceOf(Request::class, $request);
     self::assertSame('POST', $request->getMethod());
     self::assertSame('Bearer secret-token', $request->getHeaderLine('Authorization'));
-    self::assertSame((string) strlen('{"url":"https://shop.example/"}'), $request->getHeaderLine('Content-Length'));
-    self::assertSame('{"url":"https://shop.example/"}', (string) $request->getBody());
+    self::assertSame((string) strlen('{"url":"https://gooddeal.example/"}'), $request->getHeaderLine('Content-Length'));
+    self::assertSame('{"url":"https://gooddeal.example/"}', (string) $request->getBody());
     $options = $this->sent[0]['options'];
     self::assertFalse($options['allow_redirects']);
     self::assertFalse($options['http_errors']);

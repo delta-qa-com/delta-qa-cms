@@ -8,3 +8,8 @@ admin:
     - core/drupal
     - core/drupalSettings
     - core/once
+
+toolbar:
+  css:
+    component:
+      css/delta_qa.toolbar.css: {}

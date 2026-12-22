@@ -8,26 +8,27 @@ declare(strict_types=1);
 namespace DeltaQa\WordPress;
 
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\SitePhotoNotFoundException;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Extension;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Failure\Failure;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Link\LinkedSite;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\AutoVerify;
 
 /**
- * The page of the plugin in the admin, « Delta-QA »: one gesture before the site is linked — « Connect to Delta-QA »
- * —, then the site linked and the state of its first verification.
+ * The page of the plugin in the admin, « Delta-QA »: one gesture before the site is linked — « Connect to Delta-QA » —,
+ * then the site linked, the updates that check it and « Check now ».
  *
- * The page never calls Delta-QA while it loads: the state is read once it is shown, by the script of the page
- * ({@see status()}), then the latest photo of the home page ({@see photo()}), which the server of this site reads
- * from Delta-QA: the access to Delta-QA never reaches the browser.
+ * The page never calls Delta-QA while it loads: its script reads the state of the site once it is shown
+ * ({@see PageScript}).
+ *
+ * @phpstan-type Notice array{type: 'success'|'warning'|'error', message: string}
  */
 final class AdminPage
 {
+    public const SLUG = 'delta-qa';
+
     public const CAPABILITY = 'manage_options';
 
     public const CONNECT_ACTION = 'delta_qa_connect';
-
-    public const STATUS_ACTION = 'delta_qa_status';
-
-    public const PHOTO_ACTION = 'delta_qa_photo';
 
     public const AUTO_VERIFY_ACTION = 'delta_qa_auto_verify';
 
@@ -39,15 +40,20 @@ final class AdminPage
     /** Set on the page the window comes back to, once the connection is read: the window closes itself. */
     private const DONE_PARAMETER = 'delta-qa-done';
 
+    /** What the page says once, of what this person has just done. */
     private const NOTICE_TRANSIENT = 'delta_qa_notice_';
 
+    private const NOTICE_SECONDS = 900;
+
+    /**
+     * @param \Closure(): Extension $extension
+     */
     public function __construct(
-        private readonly Linking $linking,
+        private readonly \Closure $extension,
+        private readonly ConnectionWindow $window,
         private readonly PendingJudgement $judgement,
-        private readonly string $appUrl,
         private readonly Campaign $campaign,
-        private readonly string $pluginFile,
-        private readonly string $version,
+        private readonly string $appUrl,
     ) {
     }
 
@@ -56,20 +62,42 @@ final class AdminPage
         add_action('admin_menu', [$this, 'addMenu']);
         add_action('admin_init', [$this, 'receiveReturn']);
         add_action('admin_post_' . self::CONNECT_ACTION, [$this, 'connect']);
-        add_action('wp_ajax_' . self::STATUS_ACTION, [$this, 'status']);
-        add_action('wp_ajax_' . self::PHOTO_ACTION, [$this, 'photo']);
         add_action('admin_post_' . self::AUTO_VERIFY_ACTION, [$this, 'saveAutoVerify']);
         add_action('admin_post_' . self::VERIFY_NOW_ACTION, [$this, 'verifyNow']);
-        add_action('admin_enqueue_scripts', [$this, 'enqueue']);
+    }
+
+    /**
+     * @return string the address of the page: where the window comes back
+     */
+    public static function address(): string
+    {
+        return admin_url('admin.php?page=' . self::SLUG);
+    }
+
+    /**
+     * @return string what opens the window: « Connect to Delta-QA »
+     */
+    public static function connectAddress(): string
+    {
+        return add_query_arg(
+            ['action' => self::CONNECT_ACTION, '_wpnonce' => wp_create_nonce(self::CONNECT_ACTION)],
+            admin_url('admin-post.php'),
+        );
+    }
+
+    public static function isRequested(): bool
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which page of the admin is asked for.
+        return isset($_GET['page']) && $_GET['page'] === self::SLUG;
     }
 
     public function addMenu(): void
     {
         add_menu_page(
             __('Delta-QA', 'delta-qa'),
-            PendingJudgement::menuTitle(esc_html__('Delta-QA', 'delta-qa')),
+            $this->judgement->menuTitle(),
             self::CAPABILITY,
-            Linking::PAGE,
+            self::SLUG,
             [$this, 'render'],
             'dashicons-visibility',
         );
@@ -85,12 +113,12 @@ final class AdminPage
         }
         check_admin_referer(self::CONNECT_ACTION);
         try {
-            $authorization = $this->linking->start(get_current_user_id());
+            $authorization = $this->window->open(get_current_user_id());
         } catch (\Throwable $failure) {
             $this->keepNotice(['type' => 'error', 'message' => Messages::of($failure)]);
-            $this->backToThePage();
+            $this->closeTheWindow();
         }
-        add_filter('allowed_redirect_hosts', fn (array $hosts): array => [...$hosts, (string) wp_parse_url($authorization, PHP_URL_HOST)]);
+        add_filter('allowed_redirect_hosts', static fn (array $hosts): array => [...$hosts, (string) wp_parse_url($authorization, PHP_URL_HOST)]);
         wp_safe_redirect($this->campaign->link($authorization, Campaign::CONNECT));
         exit;
     }
@@ -102,8 +130,7 @@ final class AdminPage
     public function receiveReturn(): void
     {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- the OAuth `state`, checked by the core, binds the return to the connection this person started.
-        $page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-        if ($page !== Linking::PAGE || !isset($_GET['state']) || (!isset($_GET['code']) && !isset($_GET['error']))) {
+        if (!self::isRequested() || !isset($_GET['state']) || (!isset($_GET['code']) && !isset($_GET['error']))) {
             return;
         }
         if (!current_user_can(self::CAPABILITY)) {
@@ -116,65 +143,35 @@ final class AdminPage
             }
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
-        try {
-            $this->linking->complete(get_current_user_id(), $query);
-        } catch (\Throwable $failure) {
-            $this->keepNotice(['type' => 'error', 'message' => Messages::of($failure)]);
+        // What a window before this one said no longer holds: without JavaScript, nothing has taken it away.
+        $this->takeNotice();
+        $notice = $this->connected($query);
+        if ($notice !== null) {
+            $this->keepNotice($notice);
         }
-        $this->backToThePage();
+        $this->closeTheWindow();
     }
 
     /**
-     * The state of the site at Delta-QA, for the script of the page: whether its first verification is done.
+     * @param array<string, string> $query what the window came back with
+     *
+     * @return Notice|null what the page says besides the state of the site; null when there is nothing to add
      */
-    public function status(): void
+    public function connected(#[\SensitiveParameter] array $query): ?array
     {
-        if (!current_user_can(self::CAPABILITY)) {
-            wp_send_json_error(null, 403);
-        }
-        check_ajax_referer(self::STATUS_ACTION);
         try {
-            $site = $this->linking->readSite();
+            $notChecked = $this->window->comeBack(get_current_user_id(), $query);
         } catch (\Throwable $failure) {
-            wp_send_json_error(['message' => Messages::of($failure)]);
+            return ['type' => 'error', 'message' => Messages::of($failure)];
         }
-        $this->judgement->remember($site);
-        $boxes = ['autoVerify' => $site->autoVerify->toJson()];
-        if ($site->lastVerification !== null) {
-            $pending = $site->lastVerification->pendingPages;
-            wp_send_json_success($boxes + [
-                'state' => 'verified',
-                'message' => $pending === 0
-                    ? __('Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them.', 'delta-qa')
-                    : sprintf(
-                        /* translators: %d: the number of pages that changed */
-                        _n('%d page changed at the latest check and waits for your review.', '%d pages changed at the latest check and wait for your review.', $pending, 'delta-qa'),
-                        $pending,
-                    ),
-                'link' => $this->campaign->link($site->lastVerification->url, Campaign::SEE_VERIFICATION),
-                'linkLabel' => $pending === 0 ? __('See the latest check', 'delta-qa') : __('Review the changes', 'delta-qa'),
-                'photo' => add_query_arg(
-                    ['action' => self::PHOTO_ACTION, '_wpnonce' => wp_create_nonce(self::PHOTO_ACTION)],
-                    admin_url('admin-ajax.php'),
-                ),
-                'photoLabel' => __('The latest screenshot of your home page', 'delta-qa'),
-            ]);
-        }
-        if ($site->lastFailedVerification !== null) {
-            wp_send_json_success($boxes + [
-                'state' => 'failed',
-                'message' => $site->lastFailedVerification->ticket === null
-                    ? __('The latest check could not finish. Choose "Check now" to run it again.', 'delta-qa')
-                    : sprintf(
-                        /* translators: %s: the reference the support asks for */
-                        __('The latest check could not finish. Choose "Check now" to run it again. If it fails again, write to support@delta-qa.com with this reference: %s', 'delta-qa'),
-                        $site->lastFailedVerification->ticket,
-                    ),
-                'link' => $this->campaign->link($this->sitesUrl(), Campaign::SEE_FAILED_VERIFICATION),
-                'linkLabel' => __('See in Delta-QA', 'delta-qa'),
-            ]);
-        }
-        wp_send_json_success($boxes + ['state' => 'verifying', 'message' => __('Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page.', 'delta-qa')]);
+
+        return $notChecked === null ? null : [
+            'type' => 'warning',
+            'message' => Messages::said(
+                __('This site is connected, but its first check could not start.', 'delta-qa'),
+                Messages::reason(Failure::of($notChecked)),
+            ),
+        ];
     }
 
     /**
@@ -195,13 +192,12 @@ final class AdminPage
     /**
      * @param list<string> $ticked the boxes ticked: `core`, `extensions`, `theme`
      *
-     * @return array{type: 'success'|'error', message: string} what the page says once the boxes are written, or
-     *                                                          why they are not
+     * @return Notice
      */
     public function savedAutoVerify(array $ticked): array
     {
         try {
-            $this->linking->setAutoVerify(new AutoVerify(in_array('core', $ticked, true), in_array('extensions', $ticked, true), in_array('theme', $ticked, true)));
+            ($this->extension)()->link->setAutoVerify(new AutoVerify(in_array('core', $ticked, true), in_array('extensions', $ticked, true), in_array('theme', $ticked, true)));
         } catch (\Throwable $failure) {
             return ['type' => 'error', 'message' => Messages::of($failure)];
         }
@@ -210,7 +206,7 @@ final class AdminPage
     }
 
     /**
-     * « Check now »: Delta-QA verifies this site, whatever its boxes.
+     * « Check now »: Delta-QA checks this site, whatever its boxes.
      */
     public function verifyNow(): void
     {
@@ -223,77 +219,17 @@ final class AdminPage
     }
 
     /**
-     * @return array{type: 'success'|'error', message: string} what the page says once the verification is launched,
-     *                                                          or why it is not
+     * @return Notice
      */
     public function verifiedNow(): array
     {
         try {
-            $this->linking->verifyNow();
+            ($this->extension)()->updates->checkNow();
         } catch (\Throwable $failure) {
             return ['type' => 'error', 'message' => Messages::of($failure)];
         }
-        // The verification covers an update that could not be said.
-        UpdateDelivery::forgetFailure();
 
-        return ['type' => 'success', 'message' => __('Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes.', 'delta-qa')];
-    }
-
-    /**
-     * The latest photo of the home page, for the script of the page: the image itself, or the sentence that says
-     * why there is none.
-     */
-    public function photo(): void
-    {
-        if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('Only an administrator of this site can see its screenshots. Sign in with an administrator account, or ask an administrator of the site.', 'delta-qa'), 403);
-        }
-        check_ajax_referer(self::PHOTO_ACTION);
-        $response = $this->photoResponse();
-        status_header($response['status']);
-        header('Content-Type: ' . $response['type']);
-        header('X-Content-Type-Options: nosniff');
-        header('Content-Security-Policy: sandbox; default-src \'none\'');
-        header('Cache-Control: private, max-age=60');
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a JPEG checked by its type, or a plain text sentence, both sent with nosniff.
-        echo $response['body'];
-        exit;
-    }
-
-    /**
-     * @return array{status: int, type: string, body: string} what {@see photo()} answers
-     */
-    public function photoResponse(): array
-    {
-        try {
-            $photo = $this->linking->homePhoto();
-        } catch (SitePhotoNotFoundException) {
-            return ['status' => 404, 'type' => 'text/plain; charset=utf-8', 'body' => __('No screenshot of your home page yet.', 'delta-qa')];
-        } catch (\Throwable $failure) {
-            return ['status' => 502, 'type' => 'text/plain; charset=utf-8', 'body' => Messages::of($failure)];
-        }
-
-        return ['status' => 200, 'type' => $photo->contentType, 'body' => $photo->bytes];
-    }
-
-    public function enqueue(string $hook): void
-    {
-        if ($hook !== 'toplevel_page_' . Linking::PAGE) {
-            return;
-        }
-        $base = plugin_dir_url($this->pluginFile);
-        wp_enqueue_style('delta-qa-admin', $base . 'assets/admin.css', [], $this->version);
-        wp_enqueue_script('delta-qa-admin', $base . 'assets/admin.js', [], $this->version, ['in_footer' => true]);
-        wp_localize_script('delta-qa-admin', 'deltaQaAdmin', [
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'statusAction' => self::STATUS_ACTION,
-            'statusNonce' => wp_create_nonce(self::STATUS_ACTION),
-            'unreachable' => __('Delta-QA could not be reached. Your site is not affected: try again in a few minutes.', 'delta-qa'),
-            'boxes' => self::boxes(),
-            /* translators: %s: the updates that start a check, « WordPress, Plugins, Theme » */
-            'autoVerifyOn' => __('Your site is checked after updates of: %s.', 'delta-qa'),
-            'autoVerifyOff' => __('Automatic checks are off. You can still use "Check now".', 'delta-qa'),
-        ]);
+        return ['type' => 'success', 'message' => __('Check started.', 'delta-qa')];
     }
 
     public function render(): void
@@ -302,37 +238,49 @@ final class AdminPage
             return;
         }
         $done = isset($_GET[self::DONE_PARAMETER]); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only says the window may close itself.
-        // The page the window comes back to leaves at once: the notice waits for the page that stays.
-        $notice = $done ? null : $this->takeNotice();
-        $site = $this->linking->linkedSite();
+        // The page the window comes back to leaves at once: the page that stays says the notice too, this one only to a
+        // browser without JavaScript, where it stays.
+        $notice = $done ? $this->notice() : $this->takeNotice();
+        $link = ($this->extension)()->link;
+        $site = $link->linked();
+        $reason = $link->unlinked();
+        $unlinked = $reason === null ? null : Messages::unlinked($reason);
         echo '<div class="wrap delta-qa"' . ($done ? ' data-delta-qa-done="1"' : '') . '>';
         echo '<h1>' . esc_html__('Delta-QA', 'delta-qa') . '</h1>';
-        if ($notice !== null) {
-            echo '<div class="notice notice-' . esc_attr($notice['type']) . ' inline"><p>' . esc_html($notice['message']) . '</p></div>';
+        if ($notice !== null && $notice['message'] !== $unlinked) {
+            self::say($notice['type'], esc_html($notice['message']));
         }
-        if ($site === null && Linking::unlinkedByDeltaQa()) {
-            echo '<div class="notice notice-warning inline"><p>'
-                . esc_html__('This site was removed from Delta-QA, so it is no longer checked. Choose "Connect to Delta-QA" to add it back.', 'delta-qa')
-                . '</p></div>';
+        if ($unlinked !== null) {
+            self::say('warning', esc_html($unlinked));
         }
         if ($site === null) {
             $this->renderConnect();
         } else {
-            $this->renderLinked($site['url']);
+            $this->renderLinked($site);
         }
         echo '</div>';
     }
 
+    /**
+     * @return array{core: string, extensions: string, theme: string} each box, by the updates it names
+     */
+    public static function boxes(): array
+    {
+        return [
+            'core' => __('WordPress', 'delta-qa'),
+            'extensions' => __('Plugins', 'delta-qa'),
+            'theme' => __('Theme', 'delta-qa'),
+        ];
+    }
+
     private function renderConnect(): void
     {
-        echo '<div class="notice notice-info inline"><p>'
-            . esc_html__('After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed.', 'delta-qa') . '</p></div>';
+        self::say('info', esc_html__('After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed.', 'delta-qa'));
         echo '<div class="card delta-qa__box">';
         echo '<h2>' . esc_html__('Connect this site to Delta-QA', 'delta-qa') . '</h2>';
         echo '<p>' . esc_html__('A window opens: sign in, or create your free account. No key to copy.', 'delta-qa') . '</p>';
-        if (ReturnAddressPolicy::accepts(Linking::returnAddress())) {
-            $connect = wp_nonce_url(admin_url('admin-post.php?action=' . self::CONNECT_ACTION), self::CONNECT_ACTION);
-            echo '<p><a class="button button-primary" data-delta-qa-connect href="' . esc_url($connect) . '">'
+        if (ReturnAddressPolicy::accepts(self::address())) {
+            echo '<p><a class="button button-primary" data-delta-qa-connect href="' . esc_url(self::connectAddress()) . '">'
                 . esc_html__('Connect to Delta-QA', 'delta-qa') . '</a></p>';
         } else {
             echo '<p class="delta-qa__refused">' . esc_html(ReturnAddressPolicy::refusal()) . '</p>';
@@ -340,27 +288,45 @@ final class AdminPage
         echo '</div>';
     }
 
-    private function renderLinked(string $url): void
+    private function renderLinked(LinkedSite $site): void
     {
-        echo '<div class="notice notice-success inline"><p>'
-            . sprintf(
-                /* translators: %s: the address of the site */
-                esc_html__('This site is connected to Delta-QA: %s.', 'delta-qa'),
-                '<b>' . esc_html((string) wp_parse_url($url, PHP_URL_HOST)) . '</b>',
-            )
-            . ' <a href="' . esc_url($this->campaign->link($this->sitesUrl(), Campaign::SEE_SITE)) . '" target="_blank" rel="noopener">'
-            . esc_html__('See in Delta-QA', 'delta-qa') . '</a></p></div>';
-        $failure = UpdateDelivery::failure();
-        if ($failure !== null) {
-            echo '<div class="notice notice-error inline"><p>' . esc_html($failure) . '</p></div>';
-        }
-        echo '<p class="delta-qa__status" data-delta-qa-status aria-live="polite"><span class="spinner is-active"></span></p>';
+        self::say('success', sprintf(
+            /* translators: %s: the address of the site */
+            esc_html__('This site is connected to Delta-QA: %s.', 'delta-qa'),
+            '<b>' . esc_html((string) wp_parse_url($site->url, PHP_URL_HOST)) . '</b>',
+        ) . ' <a href="' . esc_url($this->campaign->link(rtrim($this->appUrl, '/') . '/sites', Campaign::SEE_SITE)) . '" target="_blank" rel="noopener">'
+            . esc_html__('See in Delta-QA', 'delta-qa') . '</a> | <a data-delta-qa-connect href="' . esc_url(self::connectAddress()) . '">'
+            . esc_html__('Connect with another account', 'delta-qa') . '</a>');
+        $this->renderWhatIsNotChecked();
+        self::say('warning', esc_html__('This page needs JavaScript to show the state of your site and to save your choices. Turn it on in your browser, then reload this page.', 'delta-qa'), 'hide-if-js');
+        echo '<p class="delta-qa__status hide-if-no-js" data-delta-qa-status aria-live="polite"><span class="spinner is-active"></span></p>';
+        echo '<p class="delta-qa__photo" data-delta-qa-photo></p>';
         $this->renderSettings();
     }
 
     /**
-     * The updates that launch a verification — one box each, ticked until Delta-QA says how they are —, and
-     * « Check now ». The boxes are read once the page is shown ({@see status()}): until then they wait, disabled.
+     * The updates no check followed yet — those Delta-QA has not been able to take, those it refused —, and the tasks of
+     * the site that no longer tell them. How the latest check ended, the script of the page says.
+     */
+    private function renderWhatIsNotChecked(): void
+    {
+        $updates = ($this->extension)()->updates;
+        $waiting = $updates->waiting();
+        if ($waiting !== null) {
+            self::say('warning', esc_html(Messages::waiting($waiting)));
+        }
+        $refused = $updates->refused();
+        if ($refused !== null) {
+            self::say('error', esc_html(Messages::refused($refused)));
+        }
+        if (DeferredTask::lateSince() !== null) {
+            self::say('warning', esc_html(Messages::tasksLate()));
+        }
+    }
+
+    /**
+     * The updates that check the site — one box each, ticked until Delta-QA says how they are —, and « Check now ». The
+     * boxes are read once the page is shown ({@see PageScript}): until then they wait, disabled.
      */
     private function renderSettings(): void
     {
@@ -390,43 +356,42 @@ final class AdminPage
     }
 
     /**
-     * @return array{core: string, extensions: string, theme: string} each box, by the updates it names
+     * A notice that stays where it is written in the page.
      */
-    private static function boxes(): array
+    private static function say(string $type, string $html, string ...$classes): void
     {
-        return [
-            'core' => __('WordPress', 'delta-qa'),
-            'extensions' => __('Plugins', 'delta-qa'),
-            'theme' => __('Theme', 'delta-qa'),
-        ];
-    }
-
-    private function sitesUrl(): string
-    {
-        return rtrim($this->appUrl, '/') . '/sites';
+        wp_admin_notice($html, ['type' => $type, 'additional_classes' => ['inline', ...array_values($classes)]]);
     }
 
     /**
-     * @param array{type: 'success'|'error', message: string} $notice
+     * @param Notice $notice
      */
     private function keepNotice(array $notice): void
     {
-        set_transient(self::NOTICE_TRANSIENT . get_current_user_id(), $notice, Linking::PENDING_SECONDS);
+        set_transient(self::NOTICE_TRANSIENT . get_current_user_id(), $notice, self::NOTICE_SECONDS);
     }
 
     /**
-     * @return array{type: string, message: string}|null
+     * @return Notice|null what there is to say, said once
      */
     private function takeNotice(): ?array
     {
-        $key = self::NOTICE_TRANSIENT . get_current_user_id();
-        $notice = get_transient($key);
-        delete_transient($key);
-        if (!is_array($notice) || !in_array($notice['type'] ?? null, ['success', 'error'], true) || !is_string($notice['message'] ?? null)) {
-            return null;
-        }
+        $notice = $this->notice();
+        delete_transient(self::NOTICE_TRANSIENT . get_current_user_id());
 
-        return ['type' => $notice['type'], 'message' => $notice['message']];
+        return $notice;
+    }
+
+    /**
+     * @return Notice|null
+     */
+    private function notice(): ?array
+    {
+        $notice = get_transient(self::NOTICE_TRANSIENT . get_current_user_id());
+        $type = is_array($notice) ? $notice['type'] ?? null : null;
+        $message = is_array($notice) ? $notice['message'] ?? null : null;
+
+        return in_array($type, ['success', 'warning', 'error'], true) && is_string($message) ? ['type' => $type, 'message' => $message] : null;
     }
 
     /**
@@ -434,16 +399,16 @@ final class AdminPage
      */
     private function toThePage(): never
     {
-        wp_safe_redirect(Linking::returnAddress());
+        wp_safe_redirect(self::address());
         exit;
     }
 
     /**
      * Leaves the address that carried the answer for the page of the plugin, which closes the window it opens in.
      */
-    private function backToThePage(): never
+    private function closeTheWindow(): never
     {
-        wp_safe_redirect(Linking::returnAddress() . '&' . self::DONE_PARAMETER . '=1');
+        wp_safe_redirect(add_query_arg(self::DONE_PARAMETER, '1', self::address()));
         exit;
     }
 }

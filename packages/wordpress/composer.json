@@ -47,6 +47,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "DeltaQa\\Cms\\Core\\Tests\\Support\\": "../core/tests/Support/",
             "DeltaQa\\WordPress\\": "src/",
             "DeltaQa\\WordPress\\Tests\\": "tests/"
         }

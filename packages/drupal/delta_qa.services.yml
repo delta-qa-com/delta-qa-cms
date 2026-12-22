@@ -3,9 +3,9 @@ services:
     parent: logger.channel_base
     arguments: ['delta_qa']
 
-  delta_qa.endpoint:
-    class: Drupal\delta_qa\CmsCore\Endpoint
-    factory: ['Drupal\delta_qa\AppUrl', 'endpoint']
+  # What the core of the integrations asks of Drupal.
+  delta_qa.clock:
+    class: Drupal\delta_qa\CmsCore\SystemClock
 
   delta_qa.transport:
     class: Drupal\delta_qa\Http\GuzzleTransport
@@ -18,69 +18,166 @@ services:
     class: Drupal\delta_qa\StateConnectionStore
     arguments: ['@state', '@delta_qa.secret_box']
 
-  delta_qa.messages:
-    class: Drupal\delta_qa\Messages
+  delta_qa.memory:
+    class: Drupal\delta_qa\StateMemory
+    arguments: ['@state', '@cache_tags.invalidator']
 
-  delta_qa.site:
-    class: Drupal\delta_qa\DrupalSite
-    arguments: ['@config.factory', '@language_manager']
+  delta_qa.basic_site_settings:
+    class: Drupal\delta_qa\BasicSiteSettings
+    arguments: ['@config.factory', '@language_manager', '@path_alias.manager']
 
   delta_qa.site_pages:
     class: Drupal\delta_qa\SitePages
-    arguments: ['@entity_type.manager', '@database', '@config.factory', '@router.route_provider', '@delta_qa.site']
-
-  delta_qa.linking:
-    class: Drupal\delta_qa\Linking
     arguments:
-      - '@delta_qa.endpoint'
-      - '@delta_qa.transport'
-      - '@delta_qa.connection_store'
-      - '@state'
-      - '@delta_qa.secret_box'
-      - '@delta_qa.site'
-      - '@delta_qa.site_pages'
+      - '@entity_type.manager'
+      - '@database'
+      - '@delta_qa.basic_site_settings'
+      - '@router.route_provider'
+      - '@language_manager'
+
+  delta_qa.site:
+    class: Drupal\delta_qa\DrupalSite
+    arguments:
+      - '@delta_qa.basic_site_settings'
+      - '@config.factory'
+      - '@language_manager'
       - '@request_stack'
-      - '@datetime.time'
-      - '@cache.default'
-      - '@cache_tags.invalidator'
+      - '@delta_qa.site_pages'
+      - '@path.validator'
+
+  delta_qa.drupal_version:
+    class: Drupal\delta_qa\DrupalVersion
+    arguments: ['%app.root%']
+
+  delta_qa.automatic_updates:
+    class: Drupal\delta_qa\AutomaticUpdates
+    arguments: ['@state', '@delta_qa.drupal_version']
+
+  delta_qa.ongoing_update:
+    class: Drupal\delta_qa\OngoingUpdate
+    arguments:
+      - '@state'
+      - '@module_handler'
+      - '@update.update_hook_registry'
+      - '@update.post_update_registry'
+      - '@delta_qa.clock'
 
   delta_qa.software:
     class: Drupal\delta_qa\InstalledSoftware
-    arguments: ['@extension.list.module', '@extension.list.theme', '@info_parser', '%app.root%']
+    arguments:
+      - '@module_handler'
+      - '@theme_handler'
+      - '@config.factory'
+      - '@delta_qa.drupal_version'
+      - '@delta_qa.automatic_updates'
+      - '@delta_qa.ongoing_update'
+      - '%app.root%'
 
-  delta_qa.update_delivery:
-    class: Drupal\delta_qa\UpdateDelivery
-    arguments: ['@queue', '@delta_qa.linking', '@state', '@logger.channel.delta_qa', '@datetime.time', '@delta_qa.messages']
+  # The core, on this site.
+  delta_qa.extension:
+    class: Drupal\delta_qa\DeltaQa
+    arguments:
+      - '@delta_qa.transport'
+      - '@delta_qa.connection_store'
+      - '@delta_qa.memory'
+      - '@delta_qa.site'
+      - '@delta_qa.software'
+      - '@delta_qa.clock'
+      - '@logger.channel.delta_qa'
 
-  delta_qa.update_watch:
-    class: Drupal\delta_qa\UpdateWatch
-    arguments: ['@delta_qa.software', '@state', '@delta_qa.update_delivery']
+  # What the pages of the admin say of it.
+  delta_qa.messages:
+    class: Drupal\delta_qa\Messages
+
+  delta_qa.connection_window:
+    class: Drupal\delta_qa\ConnectionWindow
+    arguments:
+      - '@request_stack'
+      - '@delta_qa.secret_box'
+      - '@delta_qa.clock'
+      - '@delta_qa.ongoing_update'
+      - '@delta_qa.cron_runs'
 
   delta_qa.judgement:
     class: Drupal\delta_qa\PendingJudgement
-    arguments: ['@delta_qa.linking', '@state', '@logger.channel.delta_qa', '@datetime.time', '@cache_tags.invalidator']
+    arguments: ['@delta_qa.extension', '@state', '@delta_qa.clock']
+
+  delta_qa.cron_runs:
+    class: Drupal\delta_qa\CronRuns
+    arguments:
+      - '@state'
+      - '@config.factory'
+      - '@delta_qa.site'
+      - '@delta_qa.clock'
+      - '@lock'
+
+  delta_qa.troubles:
+    class: Drupal\delta_qa\Troubles
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.site'
+      - '@delta_qa.cron_runs'
+      - '@delta_qa.ongoing_update'
+      - '@delta_qa.messages'
+
+  delta_qa.not_checked_notice:
+    class: Drupal\delta_qa\NotCheckedNotice
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.troubles'
+      - '@current_user'
+      - '@user.data'
+      - '@redirect.destination'
+      - '@renderer'
 
   delta_qa.admin_display:
     class: Drupal\delta_qa\AdminDisplay
-    arguments: ['@delta_qa.judgement', '@delta_qa.linking', '@current_user', '@router.admin_context', '@module_handler']
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.judgement'
+      - '@delta_qa.not_checked_notice'
+      - '@delta_qa.messages'
+      - '@current_user'
+      - '@current_route_match'
+      - '@router.admin_context'
+      - '@messenger'
+      - '@plugin.manager.sdc'
+
+  delta_qa.status_report:
+    class: Drupal\delta_qa\StatusReport
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.troubles'
+      - '@delta_qa.messages'
+
+  delta_qa.uninstallation:
+    class: Drupal\delta_qa\Uninstallation
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.connection_store'
+      - '@delta_qa.memory'
+      - '@state'
+      - '@logger.channel.delta_qa'
 
   # The hooks. Drupal 11.1 and later find the class by itself; Drupal 10 needs it here, for delta_qa.module.
   Drupal\delta_qa\Hook\DeltaQaHooks:
     class: Drupal\delta_qa\Hook\DeltaQaHooks
-    arguments: ['@delta_qa.update_watch', '@delta_qa.judgement', '@delta_qa.admin_display']
-
-  delta_qa.uninstallation:
-    class: Drupal\delta_qa\Uninstallation
-    arguments: ['@delta_qa.connection_store', '@delta_qa.endpoint', '@delta_qa.transport', '@state', '@queue', '@logger.channel.delta_qa', '@cache_tags.invalidator']
+    arguments:
+      - '@delta_qa.extension'
+      - '@delta_qa.cron_runs'
+      - '@delta_qa.ongoing_update'
+      - '@delta_qa.judgement'
+      - '@delta_qa.admin_display'
+      - '@delta_qa.status_report'
 
   delta_qa.admin_terminate_subscriber:
     class: Drupal\delta_qa\EventSubscriber\AdminTerminateSubscriber
-    arguments: ['@current_user', '@delta_qa.update_watch', '@delta_qa.judgement']
+    arguments: ['@current_user', '@delta_qa.judgement']
     tags:
       - { name: event_subscriber }
 
   delta_qa.automatic_update_subscriber:
     class: Drupal\delta_qa\EventSubscriber\AutomaticUpdateSubscriber
-    arguments: ['@delta_qa.update_watch']
+    arguments: ['@delta_qa.automatic_updates', '@logger.channel.delta_qa']
     tags:
       - { name: event_subscriber }

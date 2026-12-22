@@ -22,7 +22,18 @@ delta_qa.return:
   defaults:
     _controller: '\Drupal\delta_qa\Controller\LinkController::return'
   requirements:
+    # The controller asks for the permission: with cookie_samesite: Strict, the browser first comes back without a session.
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+delta_qa.hide_notice:
+  path: '/admin/config/services/delta-qa/hide-notice'
+  defaults:
+    _controller: '\Drupal\delta_qa\Controller\HideNoticeController::hide'
+  requirements:
     _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
   options:
     no_cache: TRUE
 

@@ -3,8 +3,8 @@
 # drupal.org holds the module alone, this directory: the templates read .gitlab-ci.yml at the root of that repository.
 #
 # The templates install the module with Composer, then run PHPUnit, PHPStan, PHPCS (Coder), cspell, ESLint and
-# Stylelint. The repository holds the module as it ships (scripts/build.sh): the core of the CMS integrations is inside
-# it, under src/CmsCore, and the module needs no package from outside Drupal.
+# Stylelint. The repository holds the module as it ships: the core it shares with the WordPress plugin is inside it,
+# under src/CmsCore, and the module needs no package from outside Drupal.
 include:
   - project: $_GITLAB_TEMPLATES_REPO
     ref: $_GITLAB_TEMPLATES_REF
@@ -18,7 +18,7 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   # The newest minor of Drupal ahead of its release.
   OPT_IN_TEST_NEXT_MINOR: 1
-  # cspell reads English: it skips the French translation, and the words below are right (OAuth and sodium names,
-  # the French labels of Delta-QA buttons cited in comments, a plugin name).
+  # cspell reads English: it skips the translations, and the words below are right (OAuth, sodium and libxml names, a
+  # plugin, a module, and GoodDeal, the site of the tests).
   _CSPELL_IGNORE_PATHS: "translations/*.po"
-  _CSPELL_WORDS: "PKCE, unticked, Yoast, KEYBYTES, NONCEBYTES, SECRETBOX, secretbox, generichash, Vérifier, maintenant, attente"
+  _CSPELL_WORDS: "PKCE, unticked, KEYBYTES, NONCEBYTES, SECRETBOX, secretbox, generichash, NOERROR, Yoast, Webform, gooddeal"

@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Drupal\Tests\delta_qa\Kernel;
 
 use Drupal\delta_qa\CmsCore\Model\PageRequest;
-use Drupal\delta_qa\SitePages;
+use Drupal\delta_qa\DrupalSite;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\path_alias\Entity\PathAlias;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * The pages proposed: one of each type the site publishes, open to all.
@@ -27,14 +29,13 @@ final class SitePagesTest extends DeltaQaKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'user', 'field', 'filter', 'text', 'node', 'taxonomy', 'delta_qa'];
+  protected static $modules = ['field', 'filter', 'text', 'node', 'taxonomy'];
 
   /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
-    $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installEntitySchema('taxonomy_term');
     // Drupal 11 makes the index with the terms; Drupal 10 declares it apart.
@@ -70,7 +71,14 @@ final class SitePagesTest extends DeltaQaKernelTestBase {
     $this->content('article', 'Draft', 3000, FALSE);
     $front = $this->content('page', 'Front', 5000);
     $about = $this->content('page', 'About', 4000);
-    $this->config('system.site')->set('page.front', '/node/' . $front->id())->save();
+    $lost = $this->content('page', 'Page not found', 6000);
+    PathAlias::create(['path' => '/node/' . $lost->id(), 'alias' => '/lost'])->save();
+    $closed = $this->content('page', 'Access denied', 7000);
+    $this->config('system.site')
+      ->set('page.front', '/node/' . $front->id())
+      ->set('page.403', '/node/' . $closed->id())
+      ->set('page.404', '/lost')
+      ->save();
     $rare = Term::create(['vid' => 'tags', 'name' => 'Rare']);
     $rare->save();
     $used = Term::create(['vid' => 'tags', 'name' => 'Used']);
@@ -86,14 +94,12 @@ final class SitePagesTest extends DeltaQaKernelTestBase {
       ])->execute();
     }
 
-    $pages = $this->service('delta_qa.site_pages', SitePages::class)->proposed();
-
     self::assertSame([
-      ['http://localhost/', 'Home page'],
-      ['http://localhost/node/' . $latest->id(), 'Article'],
-      ['http://localhost/node/' . $about->id(), 'Basic page'],
-      ['http://localhost/taxonomy/term/' . $used->id(), 'Tags'],
-    ], array_map(static fn (PageRequest $page): array => [$page->url, $page->pageType], $pages));
+      ['https://gooddeal.example/', 'Home page'],
+      ['https://gooddeal.example/node/' . $latest->id(), 'Article'],
+      ['https://gooddeal.example/node/' . $about->id(), 'Basic page'],
+      ['https://gooddeal.example/taxonomy/term/' . $used->id(), 'Tags'],
+    ], $this->proposed());
   }
 
   /**
@@ -103,9 +109,18 @@ final class SitePagesTest extends DeltaQaKernelTestBase {
     $this->content('article', 'Public', 1000);
     Role::load(RoleInterface::ANONYMOUS_ID)?->revokePermission('access content')->save();
 
-    $pages = $this->service('delta_qa.site_pages', SitePages::class)->proposed();
+    self::assertSame([['https://gooddeal.example/', 'Home page']], $this->proposed());
+  }
 
-    self::assertSame(['http://localhost/'], array_map(static fn (PageRequest $page): string => $page->url, $pages));
+  /**
+   * The pages the module proposes, on this site.
+   *
+   * @return list<array{string, string|null}>
+   *   The address of each, and what it shows.
+   */
+  private function proposed(): array {
+    $pages = $this->answers(Request::create(self::SITE . self::PAGE), fn (): array => $this->service('delta_qa.site', DrupalSite::class)->pages());
+    return array_map(static fn (PageRequest $page): array => [$page->url, $page->pageType], $pages);
   }
 
 }

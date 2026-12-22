@@ -1,38 +1,54 @@
 <?php
 
-// SPDX-FileCopyrightText: Delta-QA
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 declare(strict_types=1);
 
 namespace DeltaQa\Cms\Core\Model;
 
 /**
- * A page of the list the extension sends: Delta-QA visits it at each verification.
+ * A page of the list the extension sends: each check visits it.
  */
-final class PageRequest
-{
-    /**
-     * @param string      $url      the absolute http or https address of the page
-     * @param string|null $pageType its type as the CMS names it (« Page simple »); null when it has none
-     */
-    public function __construct(
-        public readonly string $url,
-        public readonly ?string $pageType,
-        public readonly PageOrigin $origin,
-    ) {
+final class PageRequest {
+
+  /**
+   * The most pages a site lists.
+   */
+  public const MAX_LISTED = 100;
+
+  /**
+   * The longest type Delta-QA keeps: a longer one is sent cut.
+   */
+  public const MAX_TYPE = 100;
+
+  /**
+   * Constructs a new PageRequest object.
+   *
+   * @param string $url
+   *   The absolute http or https address of the page.
+   * @param string|null $pageType
+   *   Its type, as the CMS names it: "Basic page". NULL when it has none.
+   * @param \DeltaQa\Cms\Core\Model\PageOrigin $origin
+   *   Who puts it in the list.
+   */
+  public function __construct(
+    public readonly string $url,
+    public readonly ?string $pageType,
+    public readonly PageOrigin $origin,
+  ) {
+  }
+
+  /**
+   * Returns the page as Delta-QA receives it.
+   *
+   * @return array{url: string, origin: string, pageType?: string}
+   *   Its fields, by name.
+   */
+  public function toJson(): array {
+    $json = ['url' => $this->url, 'origin' => $this->origin->value];
+    if ($this->pageType !== NULL) {
+      $json['pageType'] = Text::atMost($this->pageType, self::MAX_TYPE);
     }
 
-    /**
-     * @return array{url: string, origin: string, pageType?: string}
-     */
-    public function toJson(): array
-    {
-        $json = ['url' => $this->url, 'origin' => $this->origin->value];
-        if ($this->pageType !== null) {
-            $json['pageType'] = $this->pageType;
-        }
+    return $json;
+  }
 
-        return $json;
-    }
 }

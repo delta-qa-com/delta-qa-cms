@@ -1,0 +1,5 @@
+name: 'Shop'
+type: module
+description: 'The main module of a project of GoodDeal that has two.'
+package: Testing
+core_version_requirement: ^10.6 || ^11

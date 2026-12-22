@@ -2,19 +2,24 @@
  * SPDX-FileCopyrightText: Delta-QA
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * The page of the plugin: « Connect to Delta-QA » opens one window; the window, once it came back, closes itself
- * and shows the linked site in the page that opened it; the state of the first verification is read once the
- * page is shown, never while it loads; once verified, the latest photo of the home page, read through this admin.
- * The three boxes, read with the state, wait disabled until Delta-QA says how they are.
+ * The page of the plugin: « Connect to Delta-QA » opens one window, which closes itself once it came back and shows
+ * the linked site in the page that opened it. The state of the site and the latest photo of its home page are read
+ * once the page is shown, never while it loads. The three boxes wait, disabled, until Delta-QA says how they are.
  */
 (function () {
 	'use strict';
 
 	var settings = window.deltaQaAdmin;
 	var POLL_MS = 5000;
+	var RELOAD_MS = 1000;
+	var CHANNEL = 'delta-qa';
+	var opened = null;
+	var cameBack = false;
+	var leaving = false;
+	var said = '';
 
 	function openWindow(event) {
-		var opened = window.open(event.currentTarget.href, 'delta-qa-connect', 'width=520,height=720');
+		opened = window.open(event.currentTarget.href, 'delta-qa-connect', 'width=520,height=720');
 		if (opened) {
 			event.preventDefault();
 			opened.focus();
@@ -22,12 +27,24 @@
 		// A blocked window: the link opens in this tab, and the connection comes back to this page.
 	}
 
-	function openedByThePage() {
-		if (!window.opener || window.opener.closed) {
-			return false;
+	// The window did not show its result here: the person closed it, or a sign-in page on its way cut it from this page.
+	// This one then shows what the site is now — once the person comes to it, for what a gesture gives is said once, in
+	// the window they look at.
+	function showWhatTheWindowDid() {
+		if (cameBack || (opened && opened.closed)) {
+			window.setTimeout(function () {
+				if (!leaving) {
+					window.location.reload();
+				}
+			}, RELOAD_MS);
 		}
+	}
+
+	// The page that opened this window still shows the plugin: left for another one, it is not to be loaded again under
+	// what the person types there.
+	function openedByThePage() {
 		try {
-			return window.opener.location.origin === window.location.origin;
+			return Boolean(window.opener && window.opener.document.querySelector('[data-delta-qa-connect]'));
 		} catch (crossOrigin) {
 			return false;
 		}
@@ -39,6 +56,7 @@
 		if (!document.querySelector('[data-delta-qa-done]')) {
 			return false;
 		}
+		new BroadcastChannel(CHANNEL).postMessage('came back');
 		if (openedByThePage()) {
 			window.opener.location.reload();
 			window.close();
@@ -50,55 +68,70 @@
 		return true;
 	}
 
-	function show(status, message, link, linkLabel, spinning) {
+	// Read again every few seconds while a check runs, the state is written only when it changes: a screen reader says
+	// each writing.
+	function show(status, answer) {
+		var toSay = [answer.state, answer.message, answer.link].join('\n');
+		if (toSay === said) {
+			return;
+		}
+		said = toSay;
 		status.textContent = '';
-		if (spinning) {
+		if (answer.state === 'under_way') {
 			var spinner = document.createElement('span');
 			spinner.className = 'spinner is-active';
 			status.appendChild(spinner);
 		}
-		status.appendChild(document.createTextNode(message));
-		if (link) {
+		status.appendChild(document.createTextNode(answer.message));
+		if (answer.link) {
 			var anchor = document.createElement('a');
-			anchor.href = link;
-			anchor.target = '_blank';
-			anchor.rel = 'noopener';
-			anchor.textContent = linkLabel;
+			anchor.href = answer.link;
+			anchor.textContent = answer.linkLabel;
+			if (answer.connects) {
+				anchor.addEventListener('click', openWindow);
+			} else {
+				anchor.target = '_blank';
+				anchor.rel = 'noopener';
+			}
 			status.appendChild(document.createTextNode(' '));
 			status.appendChild(anchor);
 		}
 	}
 
-	// The photo comes through this admin, as an image or as the sentence that says why there is none.
-	function showPhoto(status, url, label) {
-		var place = document.createElement('p');
-		place.className = 'delta-qa__photo';
-		status.after(place);
-		fetch(url, { credentials: 'same-origin' })
-			.then(function (response) {
-				if (!response.ok) {
-					return response.text().then(function (sentence) {
-						place.textContent = sentence;
-					});
-				}
-				return response.blob().then(function (image) {
-					var img = document.createElement('img');
-					img.src = URL.createObjectURL(image);
-					img.alt = label;
-					place.appendChild(img);
+	// The photo comes through this admin. Without one, the same address says why, in a sentence.
+	function showPhoto(url, label) {
+		var place = document.querySelector('[data-delta-qa-photo]');
+		if (!place || place.getAttribute('data-delta-qa-photo') === url) {
+			return;
+		}
+		place.setAttribute('data-delta-qa-photo', url);
+		place.textContent = '';
+		var img = document.createElement('img');
+		img.alt = label;
+		img.addEventListener('error', function () {
+			fetch(url, { credentials: 'same-origin' })
+				.then(function (response) {
+					var sentence = (response.headers.get('Content-Type') || '').indexOf('text/plain') === 0;
+					return sentence ? response.text() : settings.unread;
+				})
+				.catch(function () {
+					return settings.unread;
+				})
+				.then(function (sentence) {
+					place.textContent = sentence;
 				});
-			})
-			.catch(function () {
-				place.textContent = settings.unreachable;
-			});
+		});
+		img.src = url;
+		place.appendChild(img);
 	}
 
-	// The boxes as Delta-QA keeps them, and the line that says which updates launch a verification.
+	// The boxes as Delta-QA keeps them, and the line that says which updates check the site. Read again while a
+	// check runs, they are left as the person ticks them.
 	function showBoxes(boxes) {
 		var fieldset = document.querySelector('[data-delta-qa-boxes]');
 		var line = document.querySelector('[data-delta-qa-auto-status]');
 		var save = document.querySelector('[data-delta-qa-save]');
-		if (!fieldset || !boxes) {
+		if (!fieldset || !fieldset.disabled) {
 			return;
 		}
 		var active = [];
@@ -127,24 +160,30 @@
 				return response.json();
 			})
 			.then(function (answer) {
-				if (!answer.success) {
-					show(status, answer.data && answer.data.message ? answer.data.message : settings.unreachable);
+				if (!answer.data) {
+					throw new Error('This admin gave no state of the site');
+				}
+				if (answer.data.unlinked) {
+					// The page says why the site is no longer linked, and offers to connect it.
+					window.location.reload();
 					return;
 				}
-				var state = answer.data;
-				showBoxes(state.autoVerify);
-				show(status, state.message, state.link, state.linkLabel, state.state === 'verifying');
-				if (state.photo) {
-					showPhoto(status, state.photo, state.photoLabel);
+				show(status, answer.data);
+				if (!answer.success) {
+					return;
 				}
-				if (state.state === 'verifying') {
+				showBoxes(answer.data.autoVerify);
+				if (answer.data.photo) {
+					showPhoto(answer.data.photo, answer.data.photoLabel);
+				}
+				if (answer.data.state === 'under_way') {
 					window.setTimeout(function () {
 						readStatus(status);
 					}, POLL_MS);
 				}
 			})
 			.catch(function () {
-				show(status, settings.unreachable);
+				show(status, { message: settings.unread });
 			});
 	}
 
@@ -155,9 +194,16 @@
 		document.querySelectorAll('[data-delta-qa-connect]').forEach(function (link) {
 			link.addEventListener('click', openWindow);
 		});
+		window.addEventListener('beforeunload', function () {
+			leaving = true;
+		});
+		window.addEventListener('focus', showWhatTheWindowDid);
 		var status = document.querySelector('[data-delta-qa-status]');
 		if (status && settings) {
 			readStatus(status);
 		}
+		new BroadcastChannel(CHANNEL).addEventListener('message', function () {
+			cameBack = true;
+		});
 	});
 })();

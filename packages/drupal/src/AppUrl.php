@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
+use Drupal\Core\Site\Settings;
 use Drupal\delta_qa\CmsCore\Campaign;
 use Drupal\delta_qa\CmsCore\Endpoint;
 use Drupal\delta_qa\CmsCore\Model\Cms;
-use Drupal\Core\Site\Settings;
 
 /**
  * Where Delta-QA answers.
@@ -17,34 +17,21 @@ use Drupal\Core\Site\Settings;
  */
 final class AppUrl {
 
-  public const SETTING = 'delta_qa_app_url';
+  private const SETTING = 'delta_qa_app_url';
 
   /**
-   * The address of the screens of Delta-QA.
+   * The API of Delta-QA and its authorization server.
    *
-   * @throws \InvalidArgumentException
-   *   When the setting is defined but is not an address.
+   * @return \Drupal\delta_qa\CmsCore\Endpoint|null
+   *   NULL when the address written in settings.php is not a web address.
    */
-  public static function get(): string {
-    $url = Settings::get(self::SETTING, Endpoint::SAAS_URL);
-    if (!is_string($url) || $url === '') {
-      throw new \InvalidArgumentException('$settings[\'' . self::SETTING . '\'] is defined but is not an address');
+  public static function endpoint(): ?Endpoint {
+    try {
+      return Endpoint::forApp(self::get());
     }
-    return $url;
-  }
-
-  /**
-   * The endpoint of the CMS API and of the authorization server.
-   */
-  public static function endpoint(): Endpoint {
-    return Endpoint::forApp(self::get());
-  }
-
-  /**
-   * The campaign of the links a person opens at Delta-QA.
-   */
-  public static function campaign(): Campaign {
-    return Campaign::inAdmin(Cms::Drupal, self::get());
+    catch (\InvalidArgumentException) {
+      return NULL;
+    }
   }
 
   /**
@@ -52,6 +39,26 @@ final class AppUrl {
    */
   public static function sites(): string {
     return rtrim(self::get(), '/') . '/sites';
+  }
+
+  /**
+   * A link a person opens at Delta-QA, with the campaign of the module.
+   *
+   * @param string $url
+   *   The address, at Delta-QA.
+   * @param string $place
+   *   The place of the link in the admin: a constant of Campaign.
+   */
+  public static function link(string $url, string $place): string {
+    return Campaign::inAdmin(Cms::Drupal, self::get())->link($url, $place);
+  }
+
+  /**
+   * The address of the screens of Delta-QA, as settings.php names it.
+   */
+  private static function get(): string {
+    $url = Settings::get(self::SETTING, Endpoint::SAAS_URL);
+    return is_string($url) ? $url : '';
   }
 
 }

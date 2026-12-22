@@ -1,8 +1,16 @@
-# PHPStan on the module, run from a Drupal project (scripts/check.sh): phpstan-drupal and the deprecation rules are
-# found by the extension installer of drupal/core-dev.
+# PHPStan on the module, run from a Drupal project: phpstan-drupal and the deprecation rules are found by the extension
+# installer of drupal/core-dev.
 parameters:
     level: max
     paths:
         - .
     excludePaths:
         - vendor (?)
+    ignoreErrors:
+        # What a hook answers is documented on the hook, never on what implements it.
+        -
+            identifier: missingType.iterableValue
+            paths:
+                - delta_qa.install
+                - delta_qa.module
+                - src/Hook/DeltaQaHooks.php

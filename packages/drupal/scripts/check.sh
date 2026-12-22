@@ -8,7 +8,7 @@
 #
 #   DOCKER=1 bash scripts/check.sh
 #
-# DRUPAL is the version of Drupal the project requires (^11 by default, ^10.3 for the oldest supported). The project
+# DRUPAL is the version of Drupal the project requires (^11 by default, ^10.6 for the oldest supported). The project
 # is built once in build/drupal-<version> at the root of the repository; the module, built as it ships with the core
 # inside it (scripts/build.sh), is copied into it at each run.
 set -euo pipefail

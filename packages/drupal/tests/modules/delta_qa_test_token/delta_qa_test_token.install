@@ -1,0 +1,14 @@
+<?php
+
+/**
+ * @file
+ * The database updates of a module of GoodDeal.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Stands for what an update changes in the database.
+ */
+function delta_qa_test_token_update_10001(): void {
+}

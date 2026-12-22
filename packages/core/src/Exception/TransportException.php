@@ -1,15 +1,24 @@
 <?php
 
-// SPDX-FileCopyrightText: Delta-QA
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 declare(strict_types=1);
 
 namespace DeltaQa\Cms\Core\Exception;
 
+use DeltaQa\Cms\Core\Failure\FailureKind;
+
 /**
- * No answer arrived: the transport of the CMS raises it, keeping the failure of its client as the cause.
+ * No answer arrived.
+ *
+ * The transport of the CMS raises it, and keeps the failure of its client as
+ * the cause.
  */
-final class TransportException extends DeltaQaException
-{
+final class TransportException extends DeltaQaException {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function kind(): FailureKind {
+    return FailureKind::Passing;
+  }
+
 }

@@ -1,15 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: Delta-QA
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 declare(strict_types=1);
 
 namespace DeltaQa\Cms\Core\Exception;
 
 /**
- * Delta-QA answered the error `INTERNAL_ERROR`.
+ * Delta-QA answered the error INTERNAL_ERROR.
  */
-final class InternalErrorException extends ApiException
-{
+final class InternalErrorException extends ApiException {
 }

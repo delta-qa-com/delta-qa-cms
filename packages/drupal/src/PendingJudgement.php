@@ -4,196 +4,65 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use Drupal\delta_qa\CmsCore\Exception\ApiException;
-use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
-use Drupal\delta_qa\CmsCore\Exception\SiteNotFoundException;
-use Drupal\delta_qa\CmsCore\Model\Site;
-use Drupal\Component\Datetime\TimeInterface;
-use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\State\StateInterface;
-use Drupal\Core\StringTranslation\StringTranslationTrait;
-use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\delta_qa\Exception\SiteNotLinkedException;
-use Drupal\delta_qa\Exception\UnreadableSecretException;
-use Psr\Log\LoggerInterface;
+use Drupal\delta_qa\CmsCore\ClockInterface;
+use Drupal\delta_qa\CmsCore\Link\Judgement;
 
 /**
- * Says in the admin that the last verification waits for a judgement.
+ * The last check of the site, while it waits for a person's judgement.
  *
- * A warning message on every page of the admin, and a « 1 » in the toolbar.
- * No page of the admin waits for Delta-QA: the pages read the state the module
- * keeps. Once a page of the admin is sent, and at each cron, the state older
- * than FRESH_SECONDS is read again; the page of the module, which reads the
- * site anyway, keeps what it read. The message so shows at most two minutes
- * and one page late, and leaves as late once the judgement is given in
- * Delta-QA. Delta-QA out of reach, the state read before stays and the failure
- * is written in the log.
+ * No page of the admin calls Delta-QA: the pages say what was read last. It is
+ * read again when it is older than FRESH_SECONDS, once a page of the admin is
+ * sent and at each cron. The admin so says it at most two minutes and one page
+ * late, and stops as late once the judgement is given in Delta-QA.
+ *
+ * With PHP-FPM, the browser has left by then. Another server keeps it waiting
+ * for the end of that call: after a failure, Delta-QA is left alone for longer.
  */
 final class PendingJudgement {
 
-  use StringTranslationTrait;
-
   /**
-   * The last verification, while it waits for a judgement; absent otherwise.
+   * When the site is to be read next from here.
    */
-  public const KEY = 'delta_qa.judgement';
+  public const KEY = 'delta_qa.next_read';
 
-  /**
-   * When the state was read last.
-   */
-  public const READ_KEY = 'delta_qa.judgement_read';
+  private const FRESH_SECONDS = 120;
 
-  public const FRESH_SECONDS = 120;
-
-  /**
-   * What the pages that show the state depend on.
-   */
-  public const CACHE_TAG = 'delta_qa_judgement';
+  private const AFTER_FAILURE_SECONDS = 900;
 
   public function __construct(
-    private readonly Linking $linking,
+    private readonly DeltaQa $deltaQa,
     private readonly StateInterface $state,
-    private readonly LoggerInterface $logger,
-    private readonly TimeInterface $time,
-    private readonly CacheTagsInvalidatorInterface $tags,
+    private readonly ClockInterface $clock,
   ) {
   }
 
   /**
-   * Reads the state again when it is no longer fresh.
+   * The last check read, while it waits for a judgement.
+   */
+  public function read(): ?Judgement {
+    return $this->deltaQa->extension()?->link->judgement();
+  }
+
+  /**
+   * Reads the site again at Delta-QA when it was read long ago.
    */
   public function refreshIfStale(): void {
-    $read = $this->state->get(self::READ_KEY);
-    if ($this->linking->linkedSite() === NULL || (is_int($read) && $this->time->getCurrentTime() - $read < self::FRESH_SECONDS)) {
+    $link = $this->deltaQa->extension()?->link;
+    if ($link?->linked() === NULL) {
       return;
     }
-    $this->refresh();
-  }
-
-  /**
-   * Reads the site at Delta-QA and keeps whether it waits for a judgement.
-   */
-  public function refresh(): void {
-    $this->state->set(self::READ_KEY, $this->time->getCurrentTime());
-    try {
-      $site = $this->linking->readSite();
-    }
-    catch (SiteNotFoundException | SiteNotLinkedException) {
-      // The site is no longer linked: the page of the module says it, the
-      // admin says nothing more.
-      $this->forget();
+    $now = $this->clock->now()->getTimestamp();
+    $next = $this->state->get(self::KEY);
+    // A clock put back leaves too far in the future what was noted before.
+    if (is_int($next) && $next > $now && $next <= $now + self::AFTER_FAILURE_SECONDS) {
       return;
     }
-    catch (DeltaQaException | UnreadableSecretException $failure) {
-      $this->logger->warning('The last verification was not read (@failure@ticket); the admin shows the state read before.', [
-        '@failure' => (new \ReflectionClass($failure))->getShortName(),
-        '@ticket' => $failure instanceof ApiException ? ', ' . $failure->errorCode . ', ticket ' . $failure->ticket : '',
-      ]);
-      return;
+    // Noted first, as if it failed: the pages sent meanwhile do not read it.
+    $this->state->set(self::KEY, $now + self::AFTER_FAILURE_SECONDS);
+    if ($link->refresh()) {
+      $this->state->set(self::KEY, $now + self::FRESH_SECONDS);
     }
-    $this->remember($site);
-  }
-
-  /**
-   * Keeps the state of the site just read at Delta-QA.
-   */
-  public function remember(Site $site): void {
-    $this->state->set(self::READ_KEY, $this->time->getCurrentTime());
-    $last = $site->lastVerification;
-    if ($last === NULL || !$last->isPending()) {
-      $this->forget();
-      return;
-    }
-    $state = ['pages' => $last->pendingPages, 'launches' => $last->launches, 'url' => $last->url];
-    if ($this->state->get(self::KEY) !== $state) {
-      $this->state->set(self::KEY, $state);
-      $this->tags->invalidateTags([self::CACHE_TAG]);
-    }
-  }
-
-  /**
-   * The last verification, while it waits for a judgement.
-   *
-   * @return array{pages: int, launches: list<string>, url: string}|null
-   *   Its pages that changed, the updates that launched it, its address.
-   */
-  public function state(): ?array {
-    if ($this->linking->linkedSite() === NULL) {
-      return NULL;
-    }
-    $state = $this->state->get(self::KEY);
-    if (
-      !is_array($state) || !is_int($state['pages'] ?? NULL) || !is_string($state['url'] ?? NULL)
-      || !is_array($state['launches'] ?? NULL) || !array_is_list($state['launches'])
-    ) {
-      return NULL;
-    }
-    $launches = [];
-    foreach ($state['launches'] as $launch) {
-      if (!is_string($launch)) {
-        return NULL;
-      }
-      $launches[] = $launch;
-    }
-    return ['pages' => $state['pages'], 'launches' => $launches, 'url' => $state['url']];
-  }
-
-  /**
-   * The sentence of the message.
-   *
-   * @param array{pages: int, launches: list<string>, url: string} $state
-   *   The last verification.
-   *
-   * @return \Drupal\Core\StringTranslation\TranslatableMarkup
-   *   « Delta-QA: a page changed after Token 8.x-1.18. Review the change: an
-   *   enhancement, or a regression? »
-   */
-  public function sentence(array $state): TranslatableMarkup {
-    $pages = $state['pages'];
-    $updates = self::updates($state['launches']);
-    $verdict = $this->t('Review the change: an enhancement, or a regression?');
-    if ($updates === '') {
-      return $pages === 1
-        ? $this->t('Delta-QA: a page changed at the latest check. @verdict', ['@verdict' => $verdict])
-        : $this->formatPlural($pages, 'Delta-QA: 1 page changed at the latest check. @verdict', 'Delta-QA: @count pages changed at the latest check. @verdict', ['@verdict' => $verdict]);
-    }
-    $arguments = ['@updates' => $updates, '@verdict' => $verdict];
-    return $pages === 1
-      ? $this->t('Delta-QA: a page changed after @updates. @verdict', $arguments)
-      : $this->formatPlural(
-        $pages,
-        'Delta-QA: 1 page changed after @updates. @verdict',
-        'Delta-QA: @count pages changed after @updates. @verdict',
-        $arguments,
-      );
-  }
-
-  /**
-   * Forgets the state: nothing waits for a judgement.
-   */
-  public function forget(): void {
-    if ($this->state->get(self::KEY) !== NULL) {
-      $this->state->delete(self::KEY);
-      $this->tags->invalidateTags([self::CACHE_TAG]);
-    }
-  }
-
-  /**
-   * Each update by its new version.
-   *
-   * @param list<string> $launches
-   *   Each as the module named it: « Token 8.x-1.17 → 8.x-1.18 ».
-   *
-   * @return string
-   *   For instance « Token 8.x-1.18, Drupal 11.5.2 ».
-   */
-  private static function updates(array $launches): string {
-    $named = [];
-    foreach ($launches as $launch) {
-      $named[] = preg_replace('/ \S* → (\S+)(?=, |$)/u', ' $1', $launch)
-        ?? throw new \UnexpectedValueException('The updates of the last verification could not be read');
-    }
-    return implode(', ', $named);
   }
 
 }

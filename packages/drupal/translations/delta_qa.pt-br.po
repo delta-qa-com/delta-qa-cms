@@ -21,8 +21,11 @@ msgstr "Delta-QA"
 msgid "Check the pages of this site after each update."
 msgstr "Verificar as páginas deste site após cada atualização."
 
-msgid "Delta-QA: updates to check"
-msgstr "Delta-QA: atualizações a verificar"
+msgid "The configuration options have been saved."
+msgstr "As configurações foram salvas."
+
+msgid "Check started."
+msgstr "A verificação começou."
 
 msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
 msgstr "Após cada atualização, o Delta-QA faz capturas de tela das páginas principais deste site e mostra o que mudou."
@@ -33,23 +36,53 @@ msgstr "Conectar este site ao Delta-QA"
 msgid "A window opens: sign in, or create your free account. No key to copy."
 msgstr "Uma janela vai abrir. Entre na sua conta ou crie uma conta gratuita. Não é preciso copiar nenhuma chave."
 
+msgid "Delta-QA will check the site visitors open at @address. If this is not the address of your site, open this page at the right address first."
+msgstr "O Delta-QA vai verificar o site que os visitantes acessam pelo endereço @address. Se esse não for o endereço do seu site, primeiro abra esta página no endereço correto."
+
 msgid "Connect to Delta-QA"
 msgstr "Conectar ao Delta-QA"
 
-msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
-msgstr "O Delta-QA só pode conectar um site se o painel de administração estiver disponível por HTTPS, em um endereço que começa com https://. Peça ao seu provedor de hospedagem para ativar o HTTPS e volte a esta página."
-
-msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
-msgstr "Este site está conectado ao Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">Ver no Delta-QA</a>"
+msgid "This site is connected to Delta-QA: @site."
+msgstr "Este site está conectado ao Delta-QA: @site."
 
 msgid "See in Delta-QA"
 msgstr "Ver no Delta-QA"
 
-msgid "Back to the Delta-QA page"
-msgstr "Voltar à página do Delta-QA"
+msgid "Connect with another account"
+msgstr "Conectar com outra conta"
+
+msgid "This page needs JavaScript to show the state of your site and to save your choices. Turn it on in your browser, then reload this page."
+msgstr "Esta página precisa de JavaScript para mostrar o status do seu site e salvar suas escolhas. Ative-o no navegador e depois recarregue esta página."
+
+msgid "Reading the state of your site…"
+msgstr "Consultando o status do seu site…"
+
+msgid "However the update is made: in the admin, with Composer, or by the Automatic Updates module. The check starts at the next cron run."
+msgstr "Não importa como a atualização é feita: pelo painel de administração, com o Composer ou pelo módulo Automatic Updates. A verificação começa na próxima execução do agendador de tarefas (cron)."
 
 msgid "Check the site after updates of"
 msgstr "Verificar o site após as atualizações de"
+
+msgid "Without waiting for an update"
+msgstr "Sem esperar uma atualização"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "Faz novas capturas de tela das suas páginas na hora. Você também pode fazer isso no Delta-QA."
+
+msgid "Check now"
+msgstr "Verificar agora"
+
+msgid "Save configuration"
+msgstr "Salvar configurações"
+
+msgid "The state of your site could not be read. Reload this page."
+msgstr "Não foi possível consultar o status do seu site. Recarregue esta página."
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "Seu site é verificado após atualizações dos seguintes itens: @updates."
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "As verificações automáticas estão desativadas. “Verificar agora” continua disponível."
 
 msgid "Drupal"
 msgstr "Drupal"
@@ -60,24 +93,6 @@ msgstr "Módulos"
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
-msgstr "Isso inclui as atualizações que o módulo Automatic Updates instala automaticamente e as feitas com o Composer. Elas são detectadas na próxima execução do cron."
-
-msgid "Without waiting for an update"
-msgstr "Sem esperar uma atualização"
-
-msgid "Check now"
-msgstr "Verificar agora"
-
-msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
-msgstr "Faz novas capturas de tela das suas páginas na hora. Você também pode fazer isso no Delta-QA."
-
-msgid "Save configuration"
-msgstr "Salvar configurações"
-
-msgid "The configuration options have been saved."
-msgstr "As configurações foram salvas."
-
 msgid "Status message"
 msgstr "Mensagem de status"
 
@@ -87,65 +102,58 @@ msgstr "Mensagem de aviso"
 msgid "Error message"
 msgstr "Mensagem de erro"
 
-msgid "Your site is checked after updates of: @updates."
-msgstr "Seu site é verificado após atualizações dos seguintes itens: @updates."
+msgid "Review the changes"
+msgstr "Revisar as mudanças"
 
-msgid "Automatic checks are off. You can still use \"Check now\"."
-msgstr "As verificações automáticas estão desativadas. “Verificar agora” continua disponível."
+msgid "Delta-QA: a check is waiting for your review."
+msgstr "Delta-QA: há uma verificação para você revisar."
 
-msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
-msgstr "A verificação começou. O Delta-QA está fazendo capturas de tela das suas páginas. O resultado vai aparecer aqui e no Delta-QA em alguns minutos."
+msgid "A check is waiting for your review."
+msgstr "Há uma verificação para você revisar."
+
+msgid "Not connected"
+msgstr "Não conectado"
+
+msgid "This site is not connected to Delta-QA yet."
+msgstr "Este site ainda não está conectado ao Delta-QA."
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Open the Delta-QA page"
+msgstr "Abrir a página do Delta-QA"
+
+msgid "This site is connected, but its first check could not start."
+msgstr "Este site está conectado, mas não foi possível iniciar a primeira verificação."
+
+msgid "No screenshot of your home page yet."
+msgstr "Ainda não há captura de tela da sua página inicial."
+
+msgid "The latest screenshot of your home page"
+msgstr "A última captura de tela da sua página inicial"
 
 msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
 msgstr "O Delta-QA está fazendo capturas de tela das suas páginas… Isso leva alguns minutos. Você pode sair desta página enquanto isso."
 
-msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
-msgstr "Nada para revisar. Na próxima verificação, o Delta-QA vai comparar suas páginas com as capturas de tela que já fez."
+msgid "This site has not been checked yet. Choose \"Check now\" to take its first screenshots."
+msgstr "Este site ainda não foi verificado. Clique em “Verificar agora” para fazer as primeiras capturas de tela."
+
+msgid "Nothing to review. The next check compares your pages again."
+msgstr "Nada para revisar. A próxima verificação vai comparar suas páginas de novo."
 
 msgid "1 page changed at the latest check and waits for your review."
 msgid_plural "@count pages changed at the latest check and wait for your review."
 msgstr[0] "A última verificação detectou mudanças em @count página. Revise as mudanças."
 msgstr[1] "A última verificação detectou mudanças em @count páginas. Revise as mudanças."
 
+msgid "Latest check: @date."
+msgstr "Última verificação: @date."
+
 msgid "See the latest check"
 msgstr "Ver a última verificação"
 
-msgid "Review the changes"
-msgstr "Revisar as mudanças"
-
-msgid "The latest screenshot of your home page"
-msgstr "A última captura de tela da sua página inicial"
-
-msgid "No screenshot of your home page yet."
-msgstr "Ainda não há captura de tela da sua página inicial."
-
-msgid "The latest check could not finish. Choose \"Check now\" to run it again."
-msgstr "Não foi possível concluir a última verificação. Clique em “Verificar agora” para tentar de novo."
-
-msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
-msgstr "Não foi possível concluir a última verificação. Clique em “Verificar agora” para tentar de novo. Se a verificação falhar novamente, escreva para support@delta-qa.com e informe o número do chamado: @ticket"
-
-msgid "A check is waiting for your review."
-msgstr "Há uma verificação para você revisar."
-
-msgid "Delta-QA: a page changed at the latest check. @verdict"
-msgstr "Delta-QA: uma página mudou na última verificação. @verdict"
-
-msgid "Delta-QA: 1 page changed at the latest check. @verdict"
-msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
-msgstr[0] "Delta-QA: @count página mudou na última verificação. @verdict"
-msgstr[1] "Delta-QA: @count páginas mudaram na última verificação. @verdict"
-
-msgid "Delta-QA: a page changed after @updates. @verdict"
-msgstr "Delta-QA: uma página mudou após @updates. @verdict"
-
-msgid "Delta-QA: 1 page changed after @updates. @verdict"
-msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
-msgstr[0] "Delta-QA: @count página mudou após @updates. @verdict"
-msgstr[1] "Delta-QA: @count páginas mudaram após @updates. @verdict"
-
-msgid "Review the change: an enhancement, or a regression?"
-msgstr "Revise a mudança: uma melhoria ou uma regressão?"
+msgid "Back to the Delta-QA page"
+msgstr "Voltar à página do Delta-QA"
 
 msgid "Home page"
 msgstr "Página inicial"
@@ -156,11 +164,23 @@ msgstr "Página do produto"
 msgid "Cart"
 msgstr "Carrinho"
 
-msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
-msgstr "Você cancelou a conexão e nada mudou. Clique em “Conectar ao Delta-QA” quando quiser continuar."
+msgid "Hide this message"
+msgstr "Ocultar esta mensagem"
 
-msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
-msgstr "Não foi possível conectar o site (@error). Clique novamente em “Conectar ao Delta-QA”. Se a conexão falhar novamente, escreva para support@delta-qa.com e informe este código."
+msgid "About"
+msgstr "Sobre"
+
+msgid "Uses"
+msgstr "Usos"
+
+msgid "On the <a href=\":page\">Delta-QA page</a>, choose \"Connect to Delta-QA\": a window opens, where you sign in or create your free account."
+msgstr "Na <a href=\":page\">página do Delta-QA</a>, clique em “Conectar ao Delta-QA”. Uma janela vai abrir. Entre na sua conta ou crie uma conta gratuita."
+
+msgid "Report the updates"
+msgstr "Informar as atualizações"
+
+msgid "Updates are reported by cron, however they are made. Cron must run at the address of this site: with Drush, add --uri and this address."
+msgstr "O agendador de tarefas (cron) informa as atualizações, não importa como sejam feitas. Ele precisa ser executado com o endereço deste site: com o Drush, adicione --uri e esse endereço."
 
 msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
 msgstr "A conexão demorou demais ou a janela foi aberta duas vezes. Clique novamente em “Conectar ao Delta-QA” e conclua o processo nessa janela em até 15 minutos."
@@ -168,26 +188,165 @@ msgstr "A conexão demorou demais ou a janela foi aberta duas vezes. Clique nova
 msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
 msgstr "O Delta-QA precisa do fuso horário deste site. Em Configurações > Configurações regionais, escolha um fuso horário padrão, salve as alterações e clique novamente em “Conectar ao Delta-QA”."
 
-msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
-msgstr "É preciso conectar este site ao Delta-QA novamente. Isso acontece quando a chave secreta do site (hash_salt no settings.php) muda, por exemplo, após uma mudança de servidor. Clique em “Conectar ao Delta-QA”."
-
 msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
 msgstr "Este site ainda não está conectado ao Delta-QA. Primeiro, clique em “Conectar ao Delta-QA”."
+
+msgid "Your Delta-QA plan does not allow another site: each site counts as a journey. Move to a higher plan in Delta-QA, then choose \"Connect to Delta-QA\" again."
+msgstr "Seu plano do Delta-QA não permite adicionar outro site: cada site conta como um percurso. Mude para um plano superior no Delta-QA e clique novamente em “Conectar ao Delta-QA”."
+
+msgid "Your site is not affected: try again in a few minutes."
+msgstr "Seu site não foi afetado: tente de novo em alguns minutos."
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "Você cancelou a conexão e nada mudou. Clique em “Conectar ao Delta-QA” quando quiser continuar."
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "Não foi possível conectar o site (@error). Clique novamente em “Conectar ao Delta-QA”. Se a conexão falhar novamente, escreva para support@delta-qa.com e informe este código."
+
+msgid "This month's checkpoints are used up: checks resume on the 1st of next month, or as soon as you move to a higher plan."
+msgstr "Os checkpoints deste mês acabaram: as verificações voltam no dia 1º do próximo mês ou assim que você mudar para um plano superior."
+
+msgid "This site is suspended or archived in Delta-QA: reactivate or restore it there first."
+msgstr "Este site está suspenso ou arquivado no Delta-QA: primeiro, reative-o ou restaure-o lá."
+
+msgid "This site has no page to check: add one in Delta-QA first."
+msgstr "Este site não tem nenhuma página para verificar: primeiro, adicione uma no Delta-QA."
+
+msgid "A check of this site is under way."
+msgstr "Uma verificação deste site está em andamento."
+
+msgid "Delta-QA refuses this site's connection: the person who connected it may have left the workspace, or lost their role in it."
+msgstr "O Delta-QA recusa a conexão deste site: a pessoa que o conectou pode ter saído do espaço ou perdido a função que tinha nele."
+
+msgid "Delta-QA could not be reached."
+msgstr "Não foi possível contatar o Delta-QA."
+
+msgid "Delta-QA answered with an error (@code)."
+msgstr "O Delta-QA respondeu com um erro (@code)."
+
+msgid "Delta-QA answered with an error (@code). If you need help, write to support@delta-qa.com with this reference: @ticket."
+msgstr "O Delta-QA respondeu com um erro (@code). Se precisar de ajuda, escreva para support@delta-qa.com e informe este código de referência: @ticket."
+
+msgid "Nothing is checked at this address: this site is connected to Delta-QA at @address. If both addresses open the same site, there is nothing to do here. If the site moved, or if this copy should be checked too, choose \"Connect to Delta-QA\"."
+msgstr "Nada é verificado neste endereço: este site está conectado ao Delta-QA com o endereço @address. Se os dois endereços levam ao mesmo site, não há nada a fazer aqui. Se o site mudou de endereço ou se esta cópia também deve ser verificada, clique em “Conectar ao Delta-QA”."
 
 msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
 msgstr "Este site foi removido do Delta-QA e não é mais verificado. Clique em “Conectar ao Delta-QA” para adicioná-lo de novo."
 
-msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
-msgstr "Não foi possível contatar o Delta-QA. Seu site não foi afetado: tente de novo em alguns minutos."
+msgid "Delta-QA no longer accepts this site's connection, so this site is no longer checked. This happens when its access is withdrawn in Delta-QA, or when a backup of the site is restored. Choose \"Connect to Delta-QA\" to check it again."
+msgstr "O Delta-QA não aceita mais a conexão deste site e, por isso, deixou de verificá-lo. Isso acontece quando o acesso do site é revogado no Delta-QA ou quando um backup do site é restaurado. Clique em “Conectar ao Delta-QA” para voltar a verificá-lo."
 
-msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
-msgstr "Delta-QA: @reason Se precisar de ajuda, escreva para support@delta-qa.com e informe o número do chamado: @ticket"
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the secret key of the site (hash_salt in settings.php), and this key changed. Hosts change it, for example, when they move a site. Choose \"Connect to Delta-QA\"."
+msgstr "É preciso conectar este site ao Delta-QA novamente porque a chave secreta do site (hash_salt no settings.php), que protege a conexão, mudou. Provedores de hospedagem podem trocar essa chave, por exemplo, quando migram um site. Clique em “Conectar ao Delta-QA”."
 
-msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
-msgstr "Seu site não foi verificado após a atualização @update. Motivo: @reason Para verificar o site agora, clique em “Verificar agora”."
+msgid "Delta-QA: a page changed at the latest check."
+msgstr "Delta-QA: uma página mudou na última verificação."
 
-msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
-msgstr "Uma verificação anterior deste site ainda estava em andamento duas horas depois. Por isso, não foi possível incluir esta atualização na verificação."
+msgid "Delta-QA: 1 page changed at the latest check."
+msgid_plural "Delta-QA: @count pages changed at the latest check."
+msgstr[0] "Delta-QA: @count página mudou na última verificação."
+msgstr[1] "Delta-QA: @count páginas mudaram na última verificação."
 
-msgid "Drupal could not schedule the message that tells Delta-QA about this update."
-msgstr "O Drupal não conseguiu agendar o envio da mensagem que avisa o Delta-QA sobre esta atualização."
+msgid "Delta-QA: a page changed after @updates."
+msgstr "Delta-QA: uma página mudou após a atualização (@updates)."
+
+msgid "Delta-QA: 1 page changed after @updates."
+msgid_plural "Delta-QA: @count pages changed after @updates."
+msgstr[0] "Delta-QA: @count página mudou após a atualização (@updates)."
+msgstr[1] "Delta-QA: @count páginas mudaram após a atualização (@updates)."
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "Revise a mudança: uma melhoria ou uma regressão?"
+
+msgid "Delta-QA has not checked your site after @updates yet."
+msgstr "O Delta-QA ainda não verificou seu site após a atualização (@updates)."
+
+msgid "On the Delta-QA page, choose \"Connect with another account\"."
+msgstr "Na página do Delta-QA, clique em “Conectar com outra conta”."
+
+msgid "The module tries again by itself."
+msgstr "O módulo vai tentar de novo automaticamente."
+
+msgid "Delta-QA did not check your site after @updates."
+msgstr "O Delta-QA não verificou seu site após a atualização (@updates)."
+
+msgid "The next check will show what changed."
+msgstr "A próxima verificação vai mostrar o que mudou."
+
+msgid "This site is in maintenance mode, or has database updates to run: its latest updates will be checked once that is done."
+msgstr "Este site está em modo de manutenção ou tem atualizações pendentes no banco de dados. As últimas atualizações do site serão verificadas quando ele estiver fora do modo de manutenção e não houver atualizações pendentes no banco de dados."
+
+msgid "This site is in maintenance mode: Delta-QA would only see its maintenance page. First turn this mode off in Configuration > Development > Maintenance mode."
+msgstr "Este site está em modo de manutenção: o Delta-QA veria apenas a página de manutenção. Primeiro, desative esse modo em Configurações > Desenvolvimento > Modo de manutenção."
+
+msgid "Delta-QA does not see the updates of modules or themes whose files give no version: @software. After you change one of them, choose \"Check now\"."
+msgstr "O Delta-QA não detecta as atualizações de módulos ou temas cujos arquivos não informam uma versão: @software. Depois de alterar um deles, clique em “Verificar agora”."
+
+msgid "@software and others"
+msgstr "@software e outros"
+
+msgid "The last cron run used the address @cron, not the one of this site: updates are not reported to Delta-QA from there. Run cron at @site. With Drush, add --uri=@site."
+msgstr "A última execução do agendador de tarefas (cron) usou @cron, um endereço diferente do endereço deste site. Quando o cron é executado nesse endereço, as atualizações não são informadas ao Delta-QA. Execute o cron com o endereço @site. Com o Drush, adicione --uri=@site."
+
+msgid "Cron has not run recently on this site: Delta-QA does not know about its latest updates, and has not checked them. Look at Configuration > System > Cron, or ask your host to run cron at least once an hour. Meanwhile, choose \"Check now\" after each update."
+msgstr "O agendador de tarefas (cron) não foi executado recentemente neste site: o Delta-QA não sabe das últimas atualizações e não as verificou. Consulte Configurações > Sistema > Agendador de tarefas ou peça ao seu provedor de hospedagem que execute o cron pelo menos uma vez por hora. Enquanto isso, clique em “Verificar agora” após cada atualização."
+
+msgid "Cron does not report the updates of this site to Delta-QA: it runs with another PHP installation, or with other settings, than this page."
+msgstr "O agendador de tarefas (cron) não informa ao Delta-QA as atualizações deste site: a instalação do PHP ou as configurações usadas para executar o cron são diferentes das usadas nesta página."
+
+msgid "Your site refused Delta-QA (bot protection: captcha, Cloudflare, AWS…). Delta-QA does not bypass it: disable it for Delta-QA."
+msgstr "Seu site bloqueou o Delta-QA (proteção contra robôs: captcha, Cloudflare, AWS…). O Delta-QA não contorna essa proteção: desative-a para o Delta-QA."
+
+msgid "A page of your site took too long to respond."
+msgstr "Uma página do seu site demorou demais para responder."
+
+msgid "Your site was unreachable: network, DNS, certificate, or a redirect that never ends."
+msgstr "Não foi possível acessar seu site: rede, DNS, certificado ou um redirecionamento sem fim."
+
+msgid "Your site answered with an error instead of showing a page. Open your pages in a private window of your browser, as your visitors see them: if you see an error, it needs fixing on your site."
+msgstr "Seu site respondeu com um erro em vez de mostrar uma página. Abra suas páginas em uma janela anônima do navegador para ver o que os visitantes veem. Se aparecer um erro, é preciso corrigi-lo no seu site."
+
+msgid "Your site refused files of its own pages, though the check asked for no more than a browser does: it limits its visitors."
+msgstr "Seu site negou o acesso a arquivos das próprias páginas, embora a verificação só tenha solicitado o que um navegador solicita. O site restringe o acesso dos visitantes."
+
+msgid "Your server asks for a password before showing the pages. Save its username and password in the workspace settings of Delta-QA."
+msgstr "Seu servidor pede uma senha antes de mostrar as páginas. Salve o nome de usuário e a senha desse servidor nas configurações do seu espaço no Delta-QA."
+
+msgid "A page of your site requested an address of a private network, which Delta-QA cannot open. If your site needs it, ask your team to make it reachable from the Internet."
+msgstr "Uma página do seu site tentou acessar um endereço em uma rede privada. O Delta-QA não consegue acessar esse endereço. Se o seu site precisa dele, peça à sua equipe que o torne acessível pela Internet."
+
+msgid "If it happens again, write to support@delta-qa.com with this reference: @ticket."
+msgstr "Se isso acontecer de novo, escreva para support@delta-qa.com e informe este código de referência: @ticket."
+
+msgid "The latest check was cancelled."
+msgstr "A última verificação foi cancelada."
+
+msgid "Delta-QA could not finish the latest check of your site."
+msgstr "O Delta-QA não conseguiu concluir a última verificação do seu site."
+
+msgid "Choose \"Check now\" to run it again."
+msgstr "Clique em “Verificar agora” para repetir a verificação."
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "O Delta-QA só pode conectar um site se o painel de administração estiver disponível por HTTPS, em um endereço que começa com https://. Peça ao seu provedor de hospedagem para ativar o HTTPS e volte a esta página."
+
+msgid "If this page already opens at https:// in your browser, a proxy in front of your site receives HTTPS without telling Drupal: ask your host to declare this proxy in settings.php (reverse_proxy)."
+msgstr "Se esta página já abre no seu navegador em um endereço que começa com https://, um proxy recebe as conexões HTTPS do seu site sem informar o Drupal. Peça ao seu provedor de hospedagem que declare esse proxy em settings.php (reverse_proxy)."
+
+msgid "Visitors cannot open the home page of this site: Delta-QA would find an error there. First choose a page open to everyone in Configuration > System > Basic site settings."
+msgstr "Os visitantes não conseguem abrir a página inicial deste site: o Delta-QA encontraria um erro ao tentar abri-la. Primeiro, escolha uma página acessível a todos em Configurações > Sistema > Configuração básica do site."
+
+msgid "Delta-QA does not check this site: the address of Delta-QA written in settings.php (delta_qa_app_url) is not a web address. Correct it, for example: https://delta-qa.example.com"
+msgstr "O Delta-QA não verifica este site: o endereço do Delta-QA configurado em settings.php (delta_qa_app_url) não é um endereço da web. Corrija-o, por exemplo: https://delta-qa.example.com"
+
+msgid "Check that cron and this page get the same values for hash_salt and delta_qa_app_url from settings.php. An environment variable may be missing where cron runs. If the values match, check Reports > Recent log messages."
+msgstr "No settings.php, hash_salt e delta_qa_app_url devem ter os mesmos valores para o cron e para esta página: talvez falte uma variável de ambiente onde o cron é executado. Se os valores forem iguais, consulte Relatórios > Mensagens recentes do registro."
+
+msgid "Delta-QA needs the sodium extension of PHP to keep the connection of this site confidential. Ask your host to turn it on."
+msgstr "O Delta-QA precisa da extensão sodium do PHP para preservar a confidencialidade da conexão deste site. Peça ao seu provedor de hospedagem para ativá-la."
+
+msgid "@updates and others"
+msgstr "@updates e outras atualizações"
+
+msgid "Your site is protected by your network: Delta-QA cannot reach it from the Internet. To use Delta-QA securely on this site, contact support@delta-qa.com for an On-Premise installation."
+msgstr "Seu site está protegido pela sua rede: o Delta-QA não consegue acessá-lo pela Internet. Para usar o Delta-QA com segurança neste site, entre em contato com support@delta-qa.com para uma instalação On-Premise."

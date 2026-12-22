@@ -23,20 +23,32 @@ function delta_qa_cron(): void {
 
 /**
  * Implements hook_page_top().
- *
- * @phpstan-param array<string, mixed> $page_top
  */
 #[LegacyHook]
-function delta_qa_page_top(array &$page_top): void {
-  \Drupal::service(DeltaQaHooks::class)->pageTop($page_top);
+function delta_qa_page_top(): void {
+  \Drupal::service(DeltaQaHooks::class)->pageTop();
 }
 
 /**
  * Implements hook_toolbar().
- *
- * @phpstan-return array<string, mixed>
  */
 #[LegacyHook]
 function delta_qa_toolbar(): array {
   return \Drupal::service(DeltaQaHooks::class)->toolbar();
+}
+
+/**
+ * Implements hook_navigation_content_top().
+ */
+#[LegacyHook]
+function delta_qa_navigation_content_top(): array {
+  return \Drupal::service(DeltaQaHooks::class)->navigationContentTop();
+}
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function delta_qa_help(string $route_name): ?string {
+  return \Drupal::service(DeltaQaHooks::class)->help($route_name);
 }

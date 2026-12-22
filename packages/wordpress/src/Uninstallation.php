@@ -7,61 +7,66 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress;
 
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\OAuthClient;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Extension;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Link\Kept;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Link\Unlinked;
 
 /**
- * The deletion of the plugin: withdraws the access of this site at Delta-QA, then deletes what the plugin keeps.
+ * The deletion of the plugin: each site of the network withdraws its access at Delta-QA, then forgets what the plugin
+ * kept.
  *
- * WordPress gives a deletion no way to show a sentence nor to be cancelled: a failure that stopped it would leave
- * the plugin in place, and the person unable to delete it while Delta-QA cannot be reached. So a withdrawal that
- * fails never stops the deletion: it is said in the error log of the site — what failed, the ticket to quote, and
- * that the access is withdrawn in Delta-QA —, and the settings are deleted all the same, the tokens with them. A
- * failure the plugin does not know stops the deletion, after the settings are deleted.
+ * WordPress gives a deletion no way to show a sentence nor to be cancelled: an access that cannot be withdrawn never
+ * keeps the plugin in place. The error log says so; at Delta-QA, the access expires unused.
  */
 final class Uninstallation
 {
     /**
-     * @param \Closure(string): void $report writes a sentence in the error log of the site
+     * @param Extension|null $extension null when the address of Delta-QA is not one: nothing can be withdrawn there
      */
-    public function __construct(
-        private readonly OptionConnectionStore $store,
-        private readonly OAuthClient $oauth,
-        private readonly \Closure $report,
-    ) {
+    public function __construct(private readonly ?Extension $extension)
+    {
     }
 
     public function run(): void
     {
-        try {
-            $this->withdraw();
-        } finally {
-            delete_option(OptionConnectionStore::OPTION);
-            delete_option(Linking::CLIENT_OPTION);
-            delete_option(Linking::SITE_OPTION);
-            delete_option(Linking::UNLINKED_OPTION);
-            delete_option(UpdateDelivery::FAILURE_OPTION);
-            wp_clear_scheduled_hook(UpdateDelivery::HOOK);
-            delete_option(PendingJudgement::OPTION);
-            delete_transient(PendingJudgement::FRESH_TRANSIENT);
-            wp_clear_scheduled_hook(PendingJudgement::HOOK);
+        if (is_multisite()) {
+            foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $site) {
+                switch_to_blog($site);
+                $this->leaveThisSite();
+                restore_current_blog();
+            }
+        } else {
+            $this->leaveThisSite();
         }
+        AutomaticUpdates::forget();
     }
 
-    private function withdraw(): void
+    private function leaveThisSite(): void
     {
-        try {
-            $connection = $this->store->load();
-            if ($connection !== null) {
-                $this->oauth->revoke($connection);
+        if ($this->extension !== null) {
+            $left = $this->extension->link->disconnect();
+            if ($left === Unlinked::AddressChanged) {
+                ErrorLog::write('the plugin is deleted from ' . home_url() . ', which was connected at another address: the access of that site was not withdrawn. If the site moved here, withdraw it in Delta-QA.');
+            } elseif ($left !== null) {
+                ErrorLog::write('the plugin is deleted from ' . home_url() . ', whose secret keys changed since it was connected: its access could not be withdrawn. Withdraw it in Delta-QA.');
             }
-        } catch (DeltaQaException | UnreadableSecretException $failure) {
-            ($this->report)(sprintf(
-                'Delta-QA: the plugin is deleted, but the access of this site could not be withdrawn at Delta-QA (%s%s). Withdraw it in Delta-QA.',
-                (new \ReflectionClass($failure))->getShortName(),
-                $failure instanceof ApiException ? ', ticket ' . $failure->ticket : '',
-            ));
+        } else {
+            $this->forget();
+        }
+        PendingJudgement::forget();
+        NotCheckedNotice::forget();
+        DeferredTask::clear();
+    }
+
+    private function forget(): void
+    {
+        $memory = new OptionMemory();
+        if ($memory->read(Kept::Site) !== null) {
+            ErrorLog::write('the plugin is deleted, but DELTA_QA_APP_URL is not a web address: the access of the site was not withdrawn. Withdraw it in Delta-QA.');
+        }
+        (new OptionConnectionStore())->forget();
+        foreach (Kept::cases() as $kept) {
+            $memory->forget($kept);
         }
     }
 }

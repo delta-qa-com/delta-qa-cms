@@ -57,7 +57,7 @@ final class TranslationsTest extends UnitTestCase {
     self::assertSame([], $missing, 'Texts of the module without a translation');
     self::assertSame([], $stale, 'Translations of texts the module no longer has');
     foreach ($translated as $source => $translation) {
-      self::assertNotSame('', $translation, "The translation of « $source » is empty");
+      self::assertNotSame('', $translation, "The translation of '$source' is empty");
     }
   }
 
@@ -75,12 +75,12 @@ final class TranslationsTest extends UnitTestCase {
       $found = [];
       foreach (explode(PoItem::DELIMITER, $translation) as $form) {
         $placeholders = self::placeholders($form);
-        self::assertSame([], array_values(array_diff($placeholders, $expected)), "A placeholder « $source » does not have");
+        self::assertSame([], array_values(array_diff($placeholders, $expected)), "A placeholder '$source' does not have");
         $found = array_merge($found, $placeholders);
       }
       $found = array_values(array_unique($found));
       sort($found);
-      self::assertSame($expected, $found, "The placeholders of « $source »");
+      self::assertSame($expected, $found, "The placeholders of '$source'");
     }
   }
 

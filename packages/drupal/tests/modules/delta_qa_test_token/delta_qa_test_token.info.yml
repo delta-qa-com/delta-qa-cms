@@ -1,0 +1,5 @@
+name: 'Token'
+type: module
+description: 'A module of GoodDeal: the tests write what its files say.'
+package: Testing
+core_version_requirement: ^10.6 || ^11

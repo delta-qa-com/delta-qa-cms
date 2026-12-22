@@ -4,7 +4,7 @@ Tags: visual regression, safe updates, updates, screenshots, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ After each update of WordPress, a plugin or your theme, Delta-QA takes screensho
 = What stays the same on your site =
 
 * **Your site is not modified.** The plugin changes no content, no theme and no setting of your site: it only keeps its own settings.
-* **Your visitors see no slowdown.** The plugin adds nothing to the pages your visitors see, and never calls Delta-QA while a visitor loads a page: its calls run in the background tasks of WordPress.
+* **Your visitors see no slowdown.** The plugin adds nothing to the pages your visitors see, and never calls Delta-QA while a visitor loads a page: its calls run in the background tasks of WordPress, or when an administrator uses its page.
 * **Only your public pages are visited.** Delta-QA opens them like a visitor who is not signed in: no password, no access to your admin, an empty cart, no customer account.
 * **No customer or order data is sent.** The plugin sends the address and name of your site, a few facts about it (WordPress version, language, time zone), the addresses of the pages to check, and the name and version of each update.
 * **Updates are never undone.** Delta-QA shows you what changed; you decide what to do.
@@ -33,8 +33,9 @@ The plugin speaks English, French, German, Spanish, Brazilian Portuguese, Russia
 * **Connect in one window**: sign in, or create your free account. No key to copy.
 * **Your main pages are picked for you**: the home page, the latest blog post, a page, a product, a category, and with WooCommerce the shop and the cart. You add or remove pages in Delta-QA.
 * **You choose which updates start a check**: WordPress, plugins, theme. All three boxes are ticked at first. "Check now" is always there.
-* **Every update counts**: the ones you make in the admin, the ones made with WP-CLI, and the automatic ones WordPress installs on its own while nobody is in the admin. When a page changed after one of them, you and the people you invited to Delta-QA get an email that names the update.
-* **A notice in the admin** names the update after which a page changed, with a "1" on the Delta-QA menu and in the admin bar, until you review it.
+* **Every update of what your site runs counts**: the ones you make in the admin, by zip, by FTP or with WP-CLI, and the automatic ones WordPress installs on its own while nobody is in the admin. When a page changed after an automatic one, you and the people you invited to Delta-QA get an email that names the update.
+* **A notice in the admin** names the updates after which a page changed, with a "1" on the Delta-QA menu and in the admin bar, until you review it.
+* **When a check could not take place**, a notice says why and what to do: a check that failed, an update Delta-QA did not take, a connection that was lost.
 * **Who sees it in the admin**: the notice and the Delta-QA page show to the users who can manage the settings of the site, the administrators. If your client is an administrator of their site, they see them too.
 
 = For agencies =
@@ -56,7 +57,7 @@ Plans: [delta-qa.com/pricing](https://delta-qa.com/pricing?utm_source=wordpress.
 = Requirements =
 
 * WordPress 6.5 or later, PHP 8.1 or later.
-* A site in HTTPS: its address starts with `https://`, and the browser shows a padlock. If it does not, ask your host to turn HTTPS on.
+* A site your visitors can open, in HTTPS: its address starts with `https://`, and the browser shows a padlock. If it does not, ask your host to turn HTTPS on.
 * A Delta-QA account: a free one is created in the connection window.
 * Nothing else to set up.
 
@@ -68,24 +69,27 @@ Write to support@delta-qa.com. When an error message gives a reference, add it t
 
 The details below are for developers and system administrators. You do not need them to use the plugin.
 
-The plugin needs WP-Cron, which runs by default: the calls to Delta-QA leave from it. A site in plain `http` cannot be connected, except on the computer itself (`localhost`), for testing.
+* The plugin tells Delta-QA your updates from WP-Cron, which runs by default. When `DISABLE_WP_CRON` turns it off, have your server call `wp-cron.php` every five minutes, and at least once an hour: the updates are told, and the notice leaves after your review, at that pace.
+* An update is a version that changes: the `Version` in the header of the plugin or of the theme. After you change a plugin or a theme of your own that gives none, or keeps the same, choose "Check now".
+* Delta-QA opens your pages from the Internet: it cannot check a site that only your computer or your private network can reach (`localhost`, an intranet), unless Delta-QA is installed On-Premise.
+* On a network, each site connects on its own, from its own admin. Activate the plugin for the whole network, or on its main site too: WordPress installs the automatic updates of a network from there. Without the plugin on the main site, they are checked all the same, but told as updates you made yourself: no email is sent.
 
 = External services =
 
 This plugin connects to Delta-QA ([delta-qa.com](https://delta-qa.com?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=readme)), at `https://app.delta-qa.com`:
 
 * when you choose "Connect to Delta-QA", your browser opens a window of Delta-QA where you sign in and allow the site; the plugin registers the site as an application of Delta-QA (the name of the site and the address of its admin page) and receives an access token;
-* once the site is connected, the plugin sends Delta-QA the address of the site, its name, the version of WordPress, its language and its time zone, and the address of one published page of each type (post, page, product, category…), with the name of its type; Delta-QA then visits these public pages;
-* after an update, the plugin sends the name of each piece of software updated, with its version before and after;
+* once the site is connected, the plugin sends Delta-QA the address of the site, its name, the version of WordPress, its language and its time zone, and the address of one published page of each type (post, page, product, category…), with the name of its type; Delta-QA then visits these public pages. When the name, the version, the language or the time zone changes, the plugin sends it again;
+* after an update, the plugin sends the name of each piece of software updated, its version before and after, and whether WordPress installed it on its own;
 * the page of the plugin reads from Delta-QA the state of the checks of the site and the latest screenshot of its home page: the server of the site reads it, the access token never reaches your browser;
-* while an administrator uses the admin, the server of the site reads from Delta-QA, at most every two minutes and in the background (WP-Cron), whether the latest check waits for a review;
-* when you delete the plugin, it withdraws its access at Delta-QA, then deletes its settings.
+* while an administrator uses the admin, the server of the site reads from Delta-QA, at most every two minutes and in the background (WP-Cron), how the latest check ended: whether it waits for a review, or failed;
+* when you delete the plugin, it withdraws its access at Delta-QA and deletes its settings.
 
 Nothing is sent before you choose "Connect to Delta-QA". Terms of service: [delta-qa.com/terms](https://delta-qa.com/terms?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=terms) — privacy policy: [delta-qa.com/privacy](https://delta-qa.com/privacy?utm_source=wordpress.org&utm_medium=store&utm_campaign=wordpress&utm_content=privacy)
 
 = The access token =
 
-It is kept in the database of the site, sealed with a key drawn from the secret keys of `wp-config.php`. It is never shown nor logged. You withdraw it from Delta-QA at any time; deleting the plugin withdraws it too. When Delta-QA cannot be reached at that moment, the plugin is deleted all the same and says it in the PHP error log: withdraw the access in Delta-QA. When the secret keys of `wp-config.php` change, the token can no longer be opened: the plugin asks to connect again.
+It is kept in the database of the site, sealed with a key drawn from the secret keys of `wp-config.php`. It is never shown nor logged. You withdraw it from Delta-QA at any time; deleting the plugin withdraws it too. When the plugin cannot withdraw it — Delta-QA cannot be reached, or the address or the secret keys of the site changed since it was connected —, it is deleted all the same and says it in the PHP error log: withdraw the access in Delta-QA. When the secret keys of `wp-config.php` change, the token can no longer be opened: a notice in the admin asks you to connect again.
 
 = The time zone =
 
@@ -107,7 +111,7 @@ An On-Premise installation of Delta-QA names its own address in `wp-config.php`:
 
 = Will the plugin change or slow down my site? =
 
-No. It changes no content, no theme and no setting of your site, and adds nothing to the pages your visitors see. Its calls to Delta-QA run in the background tasks of WordPress, never while a visitor loads a page.
+No. It changes no content, no theme and no setting of your site, and adds nothing to the pages your visitors see. Its calls to Delta-QA run in the background tasks of WordPress, or when an administrator uses its page: never while a visitor loads a page.
 
 = What does Delta-QA see of my shop? =
 
@@ -119,11 +123,35 @@ Delta-QA looks at your pages, as a visitor sees them, and shows what changed on 
 
 = How soon after an update is my site checked? =
 
-The plugin tells Delta-QA the next time WordPress runs its scheduled tasks, which it does when someone visits the site or the admin. The check itself takes a few minutes.
+* After updates you make in the admin: two minutes after the last one, so that updates made together are checked together.
+* After the automatic updates of WordPress: as soon as they are over.
+* After new files sent by FTP or Git, and for the other sites of a network: within the hour.
+
+WordPress runs these tasks when someone visits the site or its admin. The check itself takes a few minutes.
+
+= What if an update breaks the whole site? =
+
+After an automatic update, Delta-QA is told at once, even if the site no longer opens: the check shows the error page your visitors see, and you get an email. When the Delta-QA plugin is updated the same night, it is told once the site opens again. After an update you make yourself, open your site: while it is broken, WordPress runs no scheduled task, and Delta-QA is told only once the site opens again.
+
+= My site uses a page cache. =
+
+Delta-QA sees what your visitors see. While your cache serves the pages from before the update, the check finds no change. If your cache does not empty itself after an update, empty it, then choose "Check now".
+
+= How do I know that a check could not take place? =
+
+A notice in the admin says it, with the reason and what to do: the check failed, Delta-QA did not take the update, the site is no longer connected, or the scheduled tasks of WordPress no longer run. It leaves by itself once this is solved. If you know about it already, choose "Hide this message".
 
 = Will I get an alert when I add a product or publish a post? =
 
 Yes, when the page you changed is one of the pages checked. Delta-QA compares each page with the screenshots of the last check whose changes you marked as enhancements. A page whose content you changed since then (a new product, a new post, a promotion) shows as changed after the next update: mark it as an enhancement, and the next checks compare with it.
+
+= I copied my site to a test address. Is the copy checked too? =
+
+Not by itself. The plugin sees that the address changed: it checks nothing there, and the connection of your site does not change. To check the copy too, choose "Connect to Delta-QA" in its admin.
+
+= I restored a backup of my site. Is it still connected? =
+
+Maybe not: a backup brings back an old connection, which Delta-QA may no longer accept. A notice in the admin then asks you to choose "Connect to Delta-QA" again. Your pages and your past checks are kept in Delta-QA.
 
 = Does Delta-QA undo an update that broke something? =
 
@@ -162,8 +190,5 @@ Write to support@delta-qa.com. When an error message gives a reference, add it t
 
 == Changelog ==
 
-= 0.1.0 =
-* Connect the site to Delta-QA in one window; its main pages are picked, and their first screenshots follow.
-* The page of the plugin shows the latest screenshot of the home page.
-* A notice in the admin, and a "1" on the menu and in the admin bar, while the latest check waits for your review.
-* Deleting the plugin withdraws its access at Delta-QA.
+= 0.1.1 =
+* First version.

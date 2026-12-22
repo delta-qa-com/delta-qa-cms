@@ -1,0 +1,16 @@
+/**
+ * @file
+ * The "1" of the module in the toolbar, while a check waits for a review:
+ * the toolbar of Drupal draws no badge of its own.
+ */
+.toolbar .delta-qa-toolbar__badge {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-inline-start: 0.5em;
+  padding: 0.2em 0.45em;
+  text-align: center;
+  color: #fff;
+  border-radius: 1em;
+  background: #d72222;
+  font-weight: bold;
+}

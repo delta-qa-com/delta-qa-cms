@@ -4,21 +4,22 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use Drupal\delta_qa\CmsCore\OAuth\Connection;
-use Drupal\delta_qa\CmsCore\OAuth\ConnectionStore;
 use Drupal\Core\State\StateInterface;
+use Drupal\delta_qa\CmsCore\Exception\ConnectionLostException;
+use Drupal\delta_qa\CmsCore\Link\Unlinked;
+use Drupal\delta_qa\CmsCore\OAuth\Connection;
+use Drupal\delta_qa\CmsCore\OAuth\ConnectionStoreInterface;
 use Drupal\delta_qa\Exception\UnreadableSecretException;
 
 /**
  * The connection of the site, kept sealed in the state of Drupal.
  *
- * The state, not the configuration: the configuration is exported, put in
- * version control and imported on other copies of the site; a connection
- * belongs to this copy only. Its tokens are never shown, never logged.
+ * The state, not the configuration: a connection belongs to this copy of the
+ * site. Its tokens are never shown, never logged.
  */
-final class StateConnectionStore implements ConnectionStore {
+final class StateConnectionStore implements ConnectionStoreInterface {
 
-  public const KEY = 'delta_qa.connection';
+  private const KEY = 'delta_qa.connection';
 
   public function __construct(
     private readonly StateInterface $state,
@@ -28,34 +29,37 @@ final class StateConnectionStore implements ConnectionStore {
 
   /**
    * {@inheritdoc}
-   *
-   * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
-   *   When the stored connection was sealed with another hash_salt.
    */
   public function load(): ?Connection {
     $sealed = $this->state->get(self::KEY);
     if ($sealed === NULL) {
       return NULL;
     }
-    if (!is_string($sealed)) {
-      throw new UnreadableSecretException('The stored connection is not a sealed value');
+    try {
+      return Connection::fromArray($this->box->open($sealed));
     }
-    $stored = json_decode($this->box->open($sealed), TRUE, 4, JSON_THROW_ON_ERROR);
-    if (!is_array($stored)) {
-      throw new UnreadableSecretException('The stored connection is not a connection');
+    catch (UnreadableSecretException | \InvalidArgumentException $unreadable) {
+      throw new ConnectionLostException('The connection kept for this site cannot be read', Unlinked::KeysChanged, $unreadable);
     }
-    return Connection::fromArray($stored);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function save(Connection $connection): void {
-    $this->state->set(self::KEY, $this->box->seal(json_encode($connection->toArray(), JSON_THROW_ON_ERROR)));
+  public function reload(): ?Connection {
+    $this->state->resetCache();
+    return $this->load();
   }
 
   /**
-   * Forgets the connection.
+   * {@inheritdoc}
+   */
+  public function save(#[\SensitiveParameter] Connection $connection): void {
+    $this->state->set(self::KEY, $this->box->seal($connection->toArray()));
+  }
+
+  /**
+   * {@inheritdoc}
    */
   public function forget(): void {
     $this->state->delete(self::KEY);

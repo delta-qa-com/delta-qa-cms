@@ -199,7 +199,7 @@ paths:
         When the box of its kind is ticked, Delta-QA verifies the site (202), the verification naming what the
         update moved; otherwise nothing happens (204) — the extension chooses nothing. One verification per
         site: a verification still waiting its turn takes the update too, and names it beside the others it
-        received. A verification already visiting the pages refuses it (409 SITE_VERIFICATION_BUSY): the
+        received. A site archived or suspended in Delta-QA is not verified: nothing happens (204). A verification already visiting the pages refuses it (409 SITE_VERIFICATION_BUSY): the
         extension sends it again once the verification is over. A site without a page refuses it
         (409 SITE_WITHOUT_PAGE); once the organization has used the checkpoints its offer allows this month,
         it is refused (402 PLAN_LIMIT_REACHED). `automatic` says the CMS made the update by itself, no person
@@ -215,7 +215,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Launch" }
-        "204": { description: The box of its kind is unticked; nothing happens }
+        "204": { description: "The box of its kind is unticked, or the site is archived or suspended; nothing happens" }
         "411": { $ref: "#/components/responses/LengthRequired" }
         default: { $ref: "#/components/responses/Error" }
   /sites/{siteId}/verifications:
@@ -226,8 +226,8 @@ paths:
       summary: « Vérifier maintenant » — verifies the site now
       description: |
         Verifies the site whatever its boxes. One verification per site: a verification still waiting its turn
-        takes this launch too; one already visiting the pages is handed back. A site without a page is refused
-        (409 SITE_WITHOUT_PAGE); once the organization has used the checkpoints its offer allows this month,
+        takes this launch too; one already visiting the pages is handed back. A site archived or suspended in
+        Delta-QA is refused (409 SITE_NOT_ACTIVE); a site without a page is refused (409 SITE_WITHOUT_PAGE); once the organization has used the checkpoints its offer allows this month,
         the launch is refused (402 PLAN_LIMIT_REACHED).
       responses:
         "202":
@@ -289,7 +289,8 @@ components:
              ORIGIN_FORBIDDEN, WORKSPACE_FORBIDDEN, INSUFFICIENT_ROLE, WORKSPACE_NOT_FOUND, NOT_FOUND,
              METHOD_NOT_ALLOWED, UNSUPPORTED_MEDIA_TYPE, VALIDATION_ERROR, SERVER_STARTING, INTERNAL_ERROR,
              LENGTH_REQUIRED, REQUEST_TOO_LARGE, PLAN_LIMIT_REACHED, SITE_NOT_FOUND, SITE_ADDRESS_PRIVATE,
-             SITE_PAGE_LISTED_TWICE, SITE_WITHOUT_PAGE, SITE_VERIFICATION_BUSY, SITE_PHOTO_NOT_FOUND]
+             SITE_PAGE_LISTED_TWICE, SITE_WITHOUT_PAGE, SITE_VERIFICATION_BUSY, SITE_PHOTO_NOT_FOUND,
+             SITE_NOT_ACTIVE]
     Error:
       type: object
       required: [code, message, params, ticket]

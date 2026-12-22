@@ -7,7 +7,8 @@
 # (DELTA_QA_APP_URL in WORDPRESS_CONFIG_EXTRA).
 #
 # What every CMS of the test gives its caller: E2E_CMS, the CMS as the contract names it; site_ready; the steps of
-# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM.
+# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM;
+# extension_deleted.
 
 # shellcheck disable=SC2034 # read by the caller
 E2E_CMS=WORDPRESS
@@ -42,9 +43,9 @@ wordpress_install() {
   wp_cli plugin activate delta-qa
 }
 
-# An extension in an older version, so that WordPress has an update for it.
+# An active extension in an older version, so that WordPress has an update for it.
 older_plugin_installed() {
-  wp_cli plugin install akismet --version="$UPDATED_FROM" --force
+  wp_cli plugin install akismet --version="$UPDATED_FROM" --force --activate
 }
 
 # WordPress installed, the plugin active, and an extension older than its last version.
@@ -100,24 +101,52 @@ admin_says_linked() {
     echo "FAIL: the page of the plugin does not say the site is linked" >&2
     return 1
   fi
+  admin_reads_status "$page"
 }
 
-# The extension installed older is updated, as from the admin; WP-Cron then says it to Delta-QA.
-plugin_updated() {
-  wp_cli plugin update akismet
-  if ! wp_cli cron event list --fields=hook --format=csv | grep -q '^delta_qa_send_update$'; then
+# The value of a setting WordPress prints for a script of a page: "name":"value".
+script_setting() {
+  grep -o "\"$2\":\"[^\"]*\"" <<<"$1" | head -n 1 | cut -d'"' -f4
+}
+
+# The script of the page reads the state of the site with the nonce the page gives it.
+admin_reads_status() {
+  local page=$1 answer
+  answer=$(browser -d action=delta_qa_status -d "_ajax_nonce=$(script_setting "$page" statusNonce)" \
+    "$WP_URL/wp-admin/admin-ajax.php")
+  if ! jq -e '.success and (.data.state | type == "string")' <<<"$answer" >/dev/null; then
+    echo "FAIL: the state of the site, read as the page reads it, answered: $answer" >&2
+    return 1
+  fi
+  echo "ok: the page reads the state of the site → $(jq -r .data.state <<<"$answer")"
+}
+
+# « Update now » on the Plugins screen, as a person does; WP-Cron then says it to Delta-QA, a moment after the last
+# update: the test does not wait for that moment.
+extension_updated() {
+  local answer event=delta_qa_report_updates
+  answer=$(browser -d action=update-plugin -d plugin=akismet/akismet.php -d slug=akismet \
+    -d "_ajax_nonce=$(script_setting "$(browser "$WP_URL/wp-admin/plugins.php")" ajax_nonce)" \
+    "$WP_URL/wp-admin/admin-ajax.php")
+  if ! jq -e --arg from "$UPDATED_FROM" '.success and .data.newVersion != ("Version " + $from)' <<<"$answer" >/dev/null; then
+    echo "FAIL: WordPress did not update the extension: $answer" >&2
+    return 1
+  fi
+  if ! wp_cli cron event list --fields=hook --format=csv | grep -q "^$event\$"; then
     echo "FAIL: the update planned no call to Delta-QA" >&2
     return 1
   fi
-  wp_cli cron event run --due-now
-  local failure
-  failure=$(wp_cli option get delta_qa_update_failure 2>/dev/null || true)
-  if [[ -n "$failure" ]]; then
-    echo "FAIL: the plugin says: $failure" >&2
-    return 1
-  fi
+  wp_cli cron event run "$event"
+  admin_says_linked
 }
 
-extension_updated() {
-  plugin_updated
+# The plugin is deleted from the site: nothing of it stays in WordPress.
+extension_deleted() {
+  wp_cli plugin uninstall delta-qa --deactivate
+  local left
+  left=$(wp_cli db query "SELECT option_name FROM wp_options WHERE option_name LIKE 'delta\_qa%'" --skip-column-names)
+  if [[ -n "$left" ]]; then
+    echo "FAIL: the plugin deleted leaves in WordPress: $left" >&2
+    return 1
+  fi
 }

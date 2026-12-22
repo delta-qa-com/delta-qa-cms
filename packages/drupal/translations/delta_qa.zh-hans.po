@@ -21,8 +21,11 @@ msgstr "Delta-QA"
 msgid "Check the pages of this site after each update."
 msgstr "每次更新后检查本网站的页面。"
 
-msgid "Delta-QA: updates to check"
-msgstr "Delta-QA：需检查的更新"
+msgid "The configuration options have been saved."
+msgstr "配置选项已保存。"
+
+msgid "Check started."
+msgstr "检查已开始。"
 
 msgid "After each update, Delta-QA takes screenshots of the main pages of this site and shows you what changed."
 msgstr "每次更新后，Delta-QA 都会为本网站的主要页面截图，让您看到哪些地方发生了变化。"
@@ -33,23 +36,53 @@ msgstr "将本网站连接到 Delta-QA"
 msgid "A window opens: sign in, or create your free account. No key to copy."
 msgstr "请在打开的窗口中登录或免费注册。无需复制密钥。"
 
+msgid "Delta-QA will check the site visitors open at @address. If this is not the address of your site, open this page at the right address first."
+msgstr "Delta-QA 将检查访客通过 @address 打开的网站。如果这不是您网站的地址，请先使用正确的地址打开本页面。"
+
 msgid "Connect to Delta-QA"
 msgstr "连接到 Delta-QA"
 
-msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
-msgstr "只有网站后台能通过 HTTPS 访问（地址以 https:// 开头）时，Delta-QA 才能连接该网站。请联系您的主机服务商启用 HTTPS，然后返回此页面。"
-
-msgid "This site is connected to Delta-QA: <b>@site</b>. <a href=\":sites\" target=\"_blank\" rel=\"noopener\">See in Delta-QA</a>"
-msgstr "本网站已连接到 Delta-QA：<b>@site</b>。<a href=\":sites\" target=\"_blank\" rel=\"noopener\">在 Delta-QA 中查看</a>"
+msgid "This site is connected to Delta-QA: @site."
+msgstr "本网站已连接到 Delta-QA：@site。"
 
 msgid "See in Delta-QA"
 msgstr "在 Delta-QA 中查看"
 
-msgid "Back to the Delta-QA page"
-msgstr "返回 Delta-QA 页面"
+msgid "Connect with another account"
+msgstr "使用其他账户连接"
+
+msgid "This page needs JavaScript to show the state of your site and to save your choices. Turn it on in your browser, then reload this page."
+msgstr "此页面需要 JavaScript 才能显示您网站的状态并保存您的选择。请在浏览器中启用 JavaScript，然后重新加载此页面。"
+
+msgid "Reading the state of your site…"
+msgstr "正在读取您网站的状态……"
+
+msgid "However the update is made: in the admin, with Composer, or by the Automatic Updates module. The check starts at the next cron run."
+msgstr "无论是通过管理后台、Composer 还是 Automatic Updates 模块进行更新，检查都会在下次运行 Cron 时开始。"
 
 msgid "Check the site after updates of"
 msgstr "在以下各项更新后检查网站"
+
+msgid "Without waiting for an update"
+msgstr "无需等待更新"
+
+msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
+msgstr "立即为您的页面生成新截图。您也可以在 Delta-QA 中执行此操作。"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Save configuration"
+msgstr "保存配置"
+
+msgid "The state of your site could not be read. Reload this page."
+msgstr "无法读取您网站的状态。请重新加载此页面。"
+
+msgid "Your site is checked after updates of: @updates."
+msgstr "以下各项更新后，系统会检查您的网站：@updates。"
+
+msgid "Automatic checks are off. You can still use \"Check now\"."
+msgstr "自动检查已关闭。您仍可使用“立即检查”。"
 
 msgid "Drupal"
 msgstr "Drupal"
@@ -60,24 +93,6 @@ msgstr "模块"
 msgid "Theme"
 msgstr "主题"
 
-msgid "Including the updates the Automatic Updates module installs on its own, and those made with Composer, seen at the next cron run."
-msgstr "也包括 Automatic Updates 模块自动安装的更新和通过 Composer 安装的更新。下次运行 Cron 时会检测到这些更新。"
-
-msgid "Without waiting for an update"
-msgstr "无需等待更新"
-
-msgid "Check now"
-msgstr "立即检查"
-
-msgid "Takes new screenshots of your pages now. Also available in Delta-QA."
-msgstr "立即为您的页面生成新截图。您也可以在 Delta-QA 中执行此操作。"
-
-msgid "Save configuration"
-msgstr "保存配置"
-
-msgid "The configuration options have been saved."
-msgstr "配置选项已保存。"
-
 msgid "Status message"
 msgstr "状态消息"
 
@@ -87,65 +102,60 @@ msgstr "警告信息"
 msgid "Error message"
 msgstr "错误信息"
 
-msgid "Your site is checked after updates of: @updates."
-msgstr "以下各项更新后，系统会检查您的网站：@updates。"
+msgid "Review the changes"
+msgstr "审查变化"
 
-msgid "Automatic checks are off. You can still use \"Check now\"."
-msgstr "自动检查已关闭。您仍可使用“立即检查”。"
+msgid "Delta-QA: a check is waiting for your review."
+msgstr "Delta-QA：有一次检查的结果需要您审查。"
 
-msgid "Check started: Delta-QA is taking screenshots of your pages. The result appears here and in Delta-QA in a few minutes."
-msgstr "检查已开始：Delta-QA 正在为您的页面截图。几分钟后，您就能在此页面和 Delta-QA 中看到结果。"
+msgid "A check is waiting for your review."
+msgstr "有一次检查的结果需要您审查。"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "This site is not connected to Delta-QA yet."
+msgstr "本网站尚未连接到 Delta-QA。"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Open the Delta-QA page"
+msgstr "打开 Delta-QA 页面"
+
+msgid "This site is connected, but its first check could not start."
+msgstr "本网站已连接，但首次检查未能启动。"
+
+msgid "No screenshot of your home page yet."
+msgstr "您的网站首页还没有截图。"
+
+msgid "The latest screenshot of your home page"
+msgstr "您网站首页的最新截图"
 
 msgid "Delta-QA is taking screenshots of your pages… It takes a few minutes, and you can leave this page."
 msgstr "Delta-QA 正在为您的页面截图……这需要几分钟，您可以离开此页面。"
 
-msgid "Nothing to review. Delta-QA has screenshots of your pages: the next check compares your pages with them."
-msgstr "没有需要审查的变化。Delta-QA 已保存您的页面截图，下次检查时会把页面与这些截图进行比较。"
+msgid "This site has not been checked yet. Choose \"Check now\" to take its first screenshots."
+msgstr "本网站尚未检查。请选择“立即检查”以生成首批截图。"
+
+msgid "Nothing to review. The next check compares your pages again."
+msgstr "没有需要审查的变化。下次检查会再次比较您的页面。"
 
 msgid "1 page changed at the latest check and waits for your review."
 msgid_plural "@count pages changed at the latest check and wait for your review."
 msgstr[0] "最近一次检查发现有 @count 个页面发生了变化，需要您审查。"
 
+msgid "Latest check: @date."
+msgstr "最近一次检查：@date。"
+
 msgid "See the latest check"
 msgstr "查看最近一次检查"
 
-msgid "Review the changes"
-msgstr "审查变化"
-
-msgid "The latest screenshot of your home page"
-msgstr "您网站首页的最新截图"
-
-msgid "No screenshot of your home page yet."
-msgstr "您的网站首页还没有截图。"
-
-msgid "The latest check could not finish. Choose \"Check now\" to run it again."
-msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。"
-
-msgid "The latest check could not finish. Choose \"Check now\" to run it again. If it fails again, write to support@delta-qa.com with this reference: @ticket"
-msgstr "最近一次检查未能完成。请选择“立即检查”再试一次。如果仍无法完成，请发送邮件至 support@delta-qa.com，并提供工单编号 @ticket。"
-
-msgid "A check is waiting for your review."
-msgstr "有一次检查的结果需要您审查。"
-
-msgid "Delta-QA: a page changed at the latest check. @verdict"
-msgstr "Delta-QA：最近一次检查发现有一个页面发生了变化。@verdict"
-
-msgid "Delta-QA: 1 page changed at the latest check. @verdict"
-msgid_plural "Delta-QA: @count pages changed at the latest check. @verdict"
-msgstr[0] "Delta-QA：最近一次检查发现有 @count 个页面发生了变化。@verdict"
-
-msgid "Delta-QA: a page changed after @updates. @verdict"
-msgstr "Delta-QA：@updates 之后有一个页面发生了变化。@verdict"
-
-msgid "Delta-QA: 1 page changed after @updates. @verdict"
-msgid_plural "Delta-QA: @count pages changed after @updates. @verdict"
-msgstr[0] "Delta-QA：@updates 之后有 @count 个页面发生了变化。@verdict"
-
-msgid "Review the change: an enhancement, or a regression?"
-msgstr "请审查这一变化：是改进，还是回归缺陷？"
+msgid "Back to the Delta-QA page"
+msgstr "返回 Delta-QA 页面"
 
 msgid "Home page"
-msgstr "首页"
+msgstr "主页"
 
 msgid "Product page"
 msgstr "商品详情页"
@@ -153,11 +163,23 @@ msgstr "商品详情页"
 msgid "Cart"
 msgstr "购物车"
 
-msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
-msgstr "您已取消连接，未做任何更改。准备好后，请选择“连接到 Delta-QA”。"
+msgid "Hide this message"
+msgstr "隐藏此消息"
 
-msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
-msgstr "连接未成功（@error）。请再次选择“连接到 Delta-QA”。如果仍无法连接，请发送邮件至 support@delta-qa.com，并附上此代码。"
+msgid "About"
+msgstr "关于"
+
+msgid "Uses"
+msgstr "使用"
+
+msgid "On the <a href=\":page\">Delta-QA page</a>, choose \"Connect to Delta-QA\": a window opens, where you sign in or create your free account."
+msgstr "在 <a href=\":page\">Delta-QA 页面</a>上，选择“连接到 Delta-QA”，然后在打开的窗口中登录或免费注册。"
+
+msgid "Report the updates"
+msgstr "上报更新"
+
+msgid "Updates are reported by cron, however they are made. Cron must run at the address of this site: with Drush, add --uri and this address."
+msgstr "无论以何种方式更新，都由 Cron 上报更新。Cron 必须使用本网站的地址运行：使用 Drush 时，请加上 --uri 和该地址。"
 
 msgid "The connection took too long, or was opened twice. Choose \"Connect to Delta-QA\" again, and finish in the window within 15 minutes."
 msgstr "连接超时，或连接窗口被打开了两次。请再次选择“连接到 Delta-QA”，并在 15 分钟内完成窗口中的操作。"
@@ -165,26 +187,163 @@ msgstr "连接超时，或连接窗口被打开了两次。请再次选择“连
 msgid "Delta-QA needs the time zone of this site. In Configuration > Regional settings, choose a default time zone, save, then choose \"Connect to Delta-QA\" again."
 msgstr "Delta-QA 需要本网站的时区。请在“配置 > 区域设置”中选择默认时区并保存，然后重新选择“连接到 Delta-QA”。"
 
-msgid "This site needs to connect to Delta-QA again. This happens when the secret key of the site (hash_salt in settings.php) changes, for example after a move to another server. Choose \"Connect to Delta-QA\"."
-msgstr "本网站需要重新连接到 Delta-QA。当网站的密钥（settings.php 中的 hash_salt）发生变化时（例如迁移到另一台服务器后），就会出现这种情况。请选择“连接到 Delta-QA”。"
-
 msgid "This site is not connected to Delta-QA yet. Choose \"Connect to Delta-QA\" first."
 msgstr "本网站尚未连接到 Delta-QA。请先选择“连接到 Delta-QA”。"
+
+msgid "Your Delta-QA plan does not allow another site: each site counts as a journey. Move to a higher plan in Delta-QA, then choose \"Connect to Delta-QA\" again."
+msgstr "您的 Delta-QA 方案不允许再添加网站：每个网站计为一个旅程。请在 Delta-QA 中升级到更高的方案，然后再次选择“连接到 Delta-QA”。"
+
+msgid "Your site is not affected: try again in a few minutes."
+msgstr "您的网站不受影响，请几分钟后重试。"
+
+msgid "You cancelled the connection: nothing changed. Choose \"Connect to Delta-QA\" when you are ready."
+msgstr "您已取消连接，未做任何更改。准备好后，请选择“连接到 Delta-QA”。"
+
+msgid "The connection did not go through (@error). Choose \"Connect to Delta-QA\" again. If it fails again, write to support@delta-qa.com with this code."
+msgstr "连接未成功（@error）。请再次选择“连接到 Delta-QA”。如果仍无法连接，请发送邮件至 support@delta-qa.com，并附上此代码。"
+
+msgid "This month's checkpoints are used up: checks resume on the 1st of next month, or as soon as you move to a higher plan."
+msgstr "本月的检查点已用完：检查将在下月 1 日恢复，或在您升级到更高方案后立即恢复。"
+
+msgid "This site is suspended or archived in Delta-QA: reactivate or restore it there first."
+msgstr "本网站已在 Delta-QA 中暂停或归档。请先前往 Delta-QA 重新启用或恢复本网站。"
+
+msgid "This site has no page to check: add one in Delta-QA first."
+msgstr "本网站没有要检查的页面：请先在 Delta-QA 中添加一个页面。"
+
+msgid "A check of this site is under way."
+msgstr "本网站的检查正在进行。"
+
+msgid "Delta-QA refuses this site's connection: the person who connected it may have left the workspace, or lost their role in it."
+msgstr "Delta-QA 拒绝连接本网站：此前连接本网站的人可能已离开空间，或不再拥有原来的角色。"
+
+msgid "Delta-QA could not be reached."
+msgstr "无法连接到 Delta-QA。"
+
+msgid "Delta-QA answered with an error (@code)."
+msgstr "Delta-QA 返回了错误（@code）。"
+
+msgid "Delta-QA answered with an error (@code). If you need help, write to support@delta-qa.com with this reference: @ticket."
+msgstr "Delta-QA 返回了错误（@code）。如需帮助，请发送邮件至 support@delta-qa.com，并附上此编号：@ticket。"
+
+msgid "Nothing is checked at this address: this site is connected to Delta-QA at @address. If both addresses open the same site, there is nothing to do here. If the site moved, or if this copy should be checked too, choose \"Connect to Delta-QA\"."
+msgstr "在此地址不会进行任何检查：本网站连接到 Delta-QA 时使用的地址是 @address。如果通过这两个地址访问的是同一个网站，则无需在此进行任何操作。如果网站地址已更改，或者也需要检查此副本，请选择“连接到 Delta-QA”。"
 
 msgid "This site was removed from Delta-QA, so it is no longer checked. Choose \"Connect to Delta-QA\" to add it back."
 msgstr "本网站已从 Delta-QA 中移除，因此不会再进行检查。请选择“连接到 Delta-QA”重新添加本网站。"
 
-msgid "Delta-QA could not be reached. Your site is not affected: try again in a few minutes."
-msgstr "无法连接到 Delta-QA。您的网站不受影响，请几分钟后重试。"
+msgid "Delta-QA no longer accepts this site's connection, so this site is no longer checked. This happens when its access is withdrawn in Delta-QA, or when a backup of the site is restored. Choose \"Connect to Delta-QA\" to check it again."
+msgstr "Delta-QA 不再接受本网站的连接，因此不会再进行检查。如果本网站在 Delta-QA 中的访问权限被撤销，或网站从备份恢复，就会出现这种情况。请选择“连接到 Delta-QA”重新开始检查。"
 
-msgid "Delta-QA: @reason If you need help, write to support@delta-qa.com with this reference: @ticket"
-msgstr "Delta-QA：@reason 如需帮助，请发送邮件至 support@delta-qa.com，并提供工单编号 @ticket。"
+msgid "This site needs to connect to Delta-QA again: its connection is locked with the secret key of the site (hash_salt in settings.php), and this key changed. Hosts change it, for example, when they move a site. Choose \"Connect to Delta-QA\"."
+msgstr "本网站需要重新连接到 Delta-QA。连接由网站的密钥（settings.php 中的 hash_salt）保护，而该密钥已更改。例如，主机服务商迁移网站时可能会更改该密钥。请选择“连接到 Delta-QA”。"
 
-msgid "Your site was not checked after the update @update. Reason: @reason To check it now, choose \"Check now\"."
-msgstr "更新 @update 后未能检查您的网站。原因：@reason 如需现在检查，请选择“立即检查”。"
+msgid "Delta-QA: a page changed at the latest check."
+msgstr "Delta-QA：最近一次检查发现有一个页面发生了变化。"
 
-msgid "An earlier check of this site was still running two hours later, so this update could not be added to it."
-msgstr "本网站先前的一次检查过了两小时仍未结束，因此无法将这次更新纳入那次检查。"
+msgid "Delta-QA: 1 page changed at the latest check."
+msgid_plural "Delta-QA: @count pages changed at the latest check."
+msgstr[0] "Delta-QA：最近一次检查发现有 @count 个页面发生了变化。"
 
-msgid "Drupal could not schedule the message that tells Delta-QA about this update."
-msgstr "Drupal 无法安排向 Delta-QA 发送本次更新的通知。"
+msgid "Delta-QA: a page changed after @updates."
+msgstr "Delta-QA：更新（@updates）后，有一个页面发生了变化。"
+
+msgid "Delta-QA: 1 page changed after @updates."
+msgid_plural "Delta-QA: @count pages changed after @updates."
+msgstr[0] "Delta-QA：更新（@updates）后，有 @count 个页面发生了变化。"
+
+msgid "Review the change: an enhancement, or a regression?"
+msgstr "请审查这一变化：是改进，还是回归缺陷？"
+
+msgid "Delta-QA has not checked your site after @updates yet."
+msgstr "更新（@updates）后，Delta-QA 尚未检查您的网站。"
+
+msgid "On the Delta-QA page, choose \"Connect with another account\"."
+msgstr "在 Delta-QA 页面上，选择“使用其他账户连接”。"
+
+msgid "The module tries again by itself."
+msgstr "模块会自动重试。"
+
+msgid "Delta-QA did not check your site after @updates."
+msgstr "更新（@updates）后，Delta-QA 未检查您的网站。"
+
+msgid "The next check will show what changed."
+msgstr "下次检查会显示哪些地方发生了变化。"
+
+msgid "This site is in maintenance mode, or has database updates to run: its latest updates will be checked once that is done."
+msgstr "本网站处于维护模式，或有待执行的数据库更新。维护模式关闭且数据库没有待执行的更新后，Delta-QA 会检查本网站最近的更新。"
+
+msgid "This site is in maintenance mode: Delta-QA would only see its maintenance page. First turn this mode off in Configuration > Development > Maintenance mode."
+msgstr "本网站处于维护模式：Delta-QA 只能看到维护页面。请先在“配置 > 开发 > 维护模式”中关闭该模式。"
+
+msgid "Delta-QA does not see the updates of modules or themes whose files give no version: @software. After you change one of them, choose \"Check now\"."
+msgstr "以下模块或主题的文件未注明版本，Delta-QA 无法检测到它们的更新：@software。更改其中任何一个后，请选择“立即检查”。"
+
+msgid "@software and others"
+msgstr "@software 等"
+
+msgid "The last cron run used the address @cron, not the one of this site: updates are not reported to Delta-QA from there. Run cron at @site. With Drush, add --uri=@site."
+msgstr "上次运行 Cron 时使用的是地址 @cron，而不是本网站的地址。使用该地址运行 Cron 时，模块不会向 Delta-QA 上报更新。请使用地址 @site 运行 Cron。使用 Drush 时，请加上 --uri=@site。"
+
+msgid "Cron has not run recently on this site: Delta-QA does not know about its latest updates, and has not checked them. Look at Configuration > System > Cron, or ask your host to run cron at least once an hour. Meanwhile, choose \"Check now\" after each update."
+msgstr "本网站最近未运行 Cron：Delta-QA 未收到网站最近的更新信息，也未检查这些更新。请查看“配置 > 系统 > Cron”，或让您的主机服务商至少每小时运行一次 Cron。在此期间，请在每次更新后选择“立即检查”。"
+
+msgid "Cron does not report the updates of this site to Delta-QA: it runs with another PHP installation, or with other settings, than this page."
+msgstr "Cron 不会向 Delta-QA 上报本网站的更新：它使用的 PHP 或设置与本页面所用的不同。"
+
+msgid "Your site refused Delta-QA (bot protection: captcha, Cloudflare, AWS…). Delta-QA does not bypass it: disable it for Delta-QA."
+msgstr "您的网站拒绝了 Delta-QA 的访问（反机器人防护：验证码、Cloudflare、AWS……）。Delta-QA 不会绕过这项防护，请为 Delta-QA 将其关闭。"
+
+msgid "A page of your site took too long to respond."
+msgstr "您网站的一个页面响应时间过长。"
+
+msgid "Your site was unreachable: network, DNS, certificate, or a redirect that never ends."
+msgstr "无法访问您的网站，可能是网络、DNS 或证书问题，也可能是重定向循环。"
+
+msgid "Your site answered with an error instead of showing a page. Open your pages in a private window of your browser, as your visitors see them: if you see an error, it needs fixing on your site."
+msgstr "您的网站返回了错误，而不是显示页面。请在浏览器的无痕窗口中打开您的页面，以访客的视角查看这些页面。如果看到错误，需要在您的网站上修复。"
+
+msgid "Your site refused files of its own pages, though the check asked for no more than a browser does: it limits its visitors."
+msgstr "您的网站拒绝提供自身页面的文件。检查只请求了浏览器也会请求的内容。网站限制了访客的访问。"
+
+msgid "Your server asks for a password before showing the pages. Save its username and password in the workspace settings of Delta-QA."
+msgstr "您的服务器在显示页面之前要求输入密码。请在 Delta-QA 的空间设置中保存该服务器的用户名和密码。"
+
+msgid "A page of your site requested an address of a private network, which Delta-QA cannot open. If your site needs it, ask your team to make it reachable from the Internet."
+msgstr "您网站的一个页面请求了私有网络中的地址，Delta-QA 无法访问该地址。如果您的网站需要这个地址，请让您的团队确保可以从互联网访问该地址。"
+
+msgid "If it happens again, write to support@delta-qa.com with this reference: @ticket."
+msgstr "如果再次发生，请发送邮件至 support@delta-qa.com，并附上此编号：@ticket。"
+
+msgid "The latest check was cancelled."
+msgstr "最近一次检查已取消。"
+
+msgid "Delta-QA could not finish the latest check of your site."
+msgstr "Delta-QA 未能完成对您网站的最近一次检查。"
+
+msgid "Choose \"Check now\" to run it again."
+msgstr "请选择“立即检查”重新进行检查。"
+
+msgid "Delta-QA can connect a site only when its admin opens in HTTPS, at an address that starts with https://. Ask your host to turn on HTTPS, then come back to this page."
+msgstr "只有网站后台能通过 HTTPS 访问（地址以 https:// 开头）时，Delta-QA 才能连接该网站。请联系您的主机服务商启用 HTTPS，然后返回此页面。"
+
+msgid "If this page already opens at https:// in your browser, a proxy in front of your site receives HTTPS without telling Drupal: ask your host to declare this proxy in settings.php (reverse_proxy)."
+msgstr "如果您已在浏览器中通过 https:// 打开本页面，说明有代理服务器接收发往您网站的 HTTPS 请求，却没有告知 Drupal。请让您的主机服务商在 settings.php 中声明该代理（reverse_proxy）。"
+
+msgid "Visitors cannot open the home page of this site: Delta-QA would find an error there. First choose a page open to everyone in Configuration > System > Basic site settings."
+msgstr "访客无法打开本网站的首页：Delta-QA 尝试打开该页面时会遇到错误。请先在“配置 > 系统 > 网站基本设置”中选择一个所有人都能打开的页面。"
+
+msgid "Delta-QA does not check this site: the address of Delta-QA written in settings.php (delta_qa_app_url) is not a web address. Correct it, for example: https://delta-qa.example.com"
+msgstr "Delta-QA 不会检查本网站：settings.php 中填写的 Delta-QA 地址（delta_qa_app_url）不是网址。请更正，例如：https://delta-qa.example.com"
+
+msgid "Check that cron and this page get the same values for hash_salt and delta_qa_app_url from settings.php. An environment variable may be missing where cron runs. If the values match, check Reports > Recent log messages."
+msgstr "Cron 和本页面使用的 hash_salt 和 delta_qa_app_url（在 settings.php 中设置）的值必须逐项一致。Cron 的运行环境可能缺少某个环境变量。如果这两项设置的值均一致，请查看“报告 > 最新日志信息”。"
+
+msgid "Delta-QA needs the sodium extension of PHP to keep the connection of this site confidential. Ask your host to turn it on."
+msgstr "Delta-QA 需要 PHP 的 sodium 扩展来保护本网站连接的机密性。请让您的主机服务商启用该扩展。"
+
+msgid "@updates and others"
+msgstr "@updates 等"
+
+msgid "Your site is protected by your network: Delta-QA cannot reach it from the Internet. To use Delta-QA securely on this site, contact support@delta-qa.com for an On-Premise installation."
+msgstr "您的网站受您的网络保护：Delta-QA 无法从互联网访问它。要在本网站上安全使用 Delta-QA，请联系 support@delta-qa.com 进行 On-Premise 部署。"

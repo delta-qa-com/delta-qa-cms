@@ -14,21 +14,10 @@
     ],
     "support": {
         "email": "support@delta-qa.com",
+        "issues": "https://git.drupalcode.org/project/delta_qa/-/work_items",
         "source": "https://github.com/delta-qa-com/delta-qa-cms"
     },
     "require": {
-        "php": ">=8.1",
-        "ext-json": "*",
         "ext-sodium": "*"
-    },
-    "scripts": {
-        "check": [
-            "Composer\\Config::disableProcessTimeout",
-            "bash scripts/check.sh"
-        ],
-        "e2e": [
-            "Composer\\Config::disableProcessTimeout",
-            "bash ../../e2e/run.sh drupal"
-        ]
     }
 }

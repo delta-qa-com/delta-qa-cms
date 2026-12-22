@@ -8,286 +8,278 @@ declare(strict_types=1);
 namespace DeltaQa\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
-use DeltaQa\WordPress\Linking;
-use DeltaQa\WordPress\OptionConnectionStore;
-use DeltaQa\WordPress\PendingJudgement;
-use DeltaQa\WordPress\Tests\Support\FakeTransport;
-use DeltaQa\WordPress\Tests\Support\WordPressTestCase;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Endpoint;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\Cms;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\Connection;
+use DeltaQa\WordPress\Tests\Support\PluginTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 
 /**
- * The notice of the admin, the « 1 » of the black bar and of the menu: the last verification of the site waits for
- * the person's judgement.
+ * What every page of the admin says while the last check of the site waits for a judgement: the notice, the « 1 » of
+ * the black bar and of the menu.
  */
-final class PendingJudgementUnitTest extends WordPressTestCase
+final class PendingJudgementUnitTest extends PluginTestCase
 {
-    private const APP = 'https://app.delta-qa.test';
+    private const READ = 'delta_qa_read_site';
 
-    private const VERIFICATION = 'https://app.delta-qa.test/workspaces/w-1/comparisons/cmp-7';
-
-    private FakeTransport $delta;
-
-    private PendingJudgement $judgement;
-
-    private bool $canManage = true;
+    private const HELLO_AND_OTHERS = ['p1.php' => '1.1', 'p2.php' => '1.1', 'p3.php' => '1.1', 'p4.php' => '1.1', 'p5.php' => '1.1', 'p6.php' => '1.1'];
 
     protected function setUp(): void
     {
         parent::setUp();
-        Functions\when('current_user_can')->alias(fn (string $capability): bool => $capability === 'manage_options' && $this->canManage);
-        $this->options[Linking::SITE_OPTION] = ['id' => 'site-1', 'url' => 'https://shop.example/', 'api' => self::APP . '/api/cms/v1'];
-        (new OptionConnectionStore())->save(new Connection('client-1', 'dqo_access', 'dqr_refresh', new \DateTimeImmutable('+1 hour')));
-        $this->delta = new FakeTransport();
-        $this->judgement = new PendingJudgement(new Linking(Endpoint::forApp(self::APP), $this->delta, new OptionConnectionStore()), Campaign::inAdmin(Cms::Wordpress, self::APP), $this->errorLog());
+        $this->connected();
     }
 
     /**
-     * Delta-QA answers the site, its last verification as given.
+     * A check that these updates launched ends, and WP-Cron reads it.
      *
-     * @param array<string, mixed>|null $last
+     * @param array<string, string> $updates the new versions, by the file of the plugin
      */
-    private function deltaAnswers(?array $last): void
+    private function checked(int $pendingPages, array $updates = []): void
     {
-        $site = [
-            'id' => 'site-1', 'url' => 'https://shop.example/', 'name' => 'Boutique', 'cms' => 'WORDPRESS',
-            'cmsVersion' => '6.9', 'language' => 'fr-FR', 'timezone' => 'Europe/Paris',
-            'autoVerify' => ['core' => true, 'extensions' => true, 'theme' => true],
-        ];
-        $this->delta->answer(200, $last === null ? $site : $site + ['lastVerification' => $last]);
+        foreach ($updates as $plugin => $version) {
+            $this->updatePlugin($plugin, $version);
+        }
+        if ($updates === []) {
+            $this->ends('admin_post_delta_qa_verify_now');
+        } else {
+            $this->updated(['action' => 'update', 'type' => 'plugin']);
+            $this->told();
+        }
+        $this->deltaQa->checkFinishes($pendingPages);
+        $this->siteIsReadAgain();
+    }
+
+    /** A page of the admin opens, two minutes after the last read at least. */
+    private function adminPageOpens(): void
+    {
+        unset($this->transients['delta_qa_fresh']);
+        $this->request();
     }
 
     /**
-     * @param list<string> $launches
-     *
-     * @return array<string, mixed>
+     * @phpstan-impure
      */
-    private static function verification(int $pendingPages, array $launches): array
+    private function notices(): string
     {
-        return ['id' => 'cmp-7', 'completedAt' => '2026-12-20T02:10:00Z', 'pendingPages' => $pendingPages, 'url' => self::VERIFICATION, 'launches' => $launches];
+        return $this->printed('admin_notices');
     }
 
-    private function notice(): string
-    {
-        ob_start();
-        $this->judgement->notice();
-
-        return (string) ob_get_clean();
-    }
-
-    private function bar(): \WP_Admin_Bar
+    private function blackBar(): string
     {
         $bar = new \WP_Admin_Bar();
-        $this->judgement->adminBar($bar);
+        $this->happens('admin_bar_menu', $bar);
+        $title = $bar->nodes['delta-qa']['title'] ?? '';
+        self::assertIsString($title);
 
-        return $bar;
-    }
-
-    #[Test]
-    #[TestDox('an admin page never calls Delta-QA: a stale state plans one read by WP-Cron, then waits two minutes before planning another')]
-    public function neverBlocking(): void
-    {
-        $this->judgement->refreshIfStale();
-        $this->judgement->refreshIfStale();
-
-        self::assertSame([], $this->delta->calls());
-        self::assertCount(1, $this->events);
-        self::assertSame(PendingJudgement::HOOK, $this->events[0]['hook']);
-    }
-
-    #[Test]
-    #[TestDox('a page changed after an update: the yellow notice names the update and links to the verification; « 1 » on the black bar and on the menu, in the markup of the counters of WordPress')]
-    public function onePageChanged(): void
-    {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-
-        $this->judgement->refresh();
-
-        self::assertSame(
-            '<div class="notice notice-warning"><p>Delta-QA: a page changed after WooCommerce 9.5. Review the change: an enhancement, or a regression?'
-            . ' <a href="' . self::VERIFICATION . '" target="_blank" rel="noopener">Review the changes</a></p></div>',
-            $this->notice(),
-        );
-        $node = $this->bar()->nodes['delta-qa'] ?? null;
-        self::assertIsArray($node);
-        self::assertIsString($node['title']);
-        self::assertStringContainsString('<span class="ab-label awaiting-mod pending-count count-1" aria-hidden="true">1</span>', $node['title']);
-        self::assertSame('https://shop.example/wp-admin/admin.php?page=delta-qa', $node['href']);
-        self::assertSame('Delta-QA <span class="awaiting-mod count-1"><span class="pending-count" aria-hidden="true">1</span></span>', PendingJudgement::menuTitle('Delta-QA'));
-        self::assertSame(['GET https://app.delta-qa.test/api/cms/v1/sites/site-1'], $this->delta->calls());
+        return $title;
     }
 
     /**
-     * The styles the plugin adds to the stylesheet of the black bar, as WordPress would print them.
-     *
-     * @return list<string>
+     * @return list<string> the styles the plugin adds to those of the black bar
      */
-    private function barStyles(bool $barShows = true): array
+    private function barStyles(bool $barShows): array
     {
         $styles = [];
         Functions\when('is_admin_bar_showing')->justReturn($barShows);
-        Functions\when('wp_add_inline_style')->alias(function (string $handle, string $css) use (&$styles): bool {
+        Functions\when('wp_add_inline_style')->alias(static function (string $handle, string $css) use (&$styles): bool {
             self::assertSame('admin-bar', $handle);
             $styles[] = $css;
 
             return true;
         });
-        $this->judgement->style();
+        $this->happens('admin_enqueue_scripts', 'index.php');
 
         return $styles;
     }
 
     #[Test]
-    #[TestDox('the « 1 » of the black bar is a round badge in the colour of the admin colour scheme of the person: no colour written')]
-    public function badgeInTheColourOfTheScheme(): void
+    #[TestDox('no page of the admin calls Delta-QA: it plans one read by WP-Cron, once every two minutes')]
+    public function neverBlocking(): void
     {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        $this->judgement->registerScreens();
+        $this->events = [];
+        $this->adminPageOpens();
+        $this->request();
 
-        $styles = $this->barStyles();
-
-        self::assertNotFalse(has_action('admin_enqueue_scripts', [$this->judgement, 'style']));
-        self::assertCount(1, $styles);
-        self::assertStringContainsString('#wp-admin-bar-delta-qa .awaiting-mod', $styles[0]);
-        self::assertStringContainsString('border-radius:9px', $styles[0]);
-        self::assertStringContainsString('background:var(--wp-admin-theme-color)', $styles[0]);
-        self::assertDoesNotMatchRegularExpression('/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i', $styles[0]);
+        self::assertSame([], $this->deltaQa->calls);
+        self::assertSame([self::READ], array_column($this->events, 'hook'));
+        self::assertSame(0, $this->plannedIn(self::READ), 'WP-Cron runs it once this very page is sent');
+        $this->cron();
+        self::assertSame(['GET site'], $this->deltaQa->calls);
+        self::assertSame([], $this->events, 'read a moment ago');
     }
 
     #[Test]
-    #[TestDox('no verification waits for a judgement, or no black bar: no badge, no style')]
-    public function noBadgeWithoutAJudgement(): void
+    #[TestDox('what every page of the admin reads comes with the options WordPress loads anyway; the rest is loaded when it is needed')]
+    public function options(): void
     {
-        $this->deltaAnswers(self::verification(0, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        self::assertSame([], $this->barStyles());
+        $this->checked(1, [self::WOOCOMMERCE => '9.5']);
 
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        self::assertSame([], $this->barStyles(false));
+        $kept = array_intersect_key($this->autoloaded, $this->options);
+        self::assertEqualsCanonicalizing(['delta_qa_site', 'delta_qa_judgement'], array_keys($kept, true, true));
+        self::assertEqualsCanonicalizing(['delta_qa_connection', 'delta_qa_declared', 'delta_qa_told'], array_keys($kept, false, true));
     }
 
     #[Test]
-    #[TestDox('several pages, several updates grouped in one verification: the number of pages, each update by its new version')]
-    public function severalPagesAndUpdates(): void
+    #[TestDox('what a script asks, the page of the plugin — which reads the site itself —, someone who cannot judge, a visitor: no read is planned')]
+    public function noReadPlanned(): void
     {
-        $this->deltaAnswers(self::verification(3, ['WooCommerce 9.4 → 9.5, Yoast SEO 24.0 → 24.1', 'WordPress 6.8 → 6.9']));
+        $this->events = [];
 
-        $this->judgement->refresh();
+        Functions\when('wp_doing_ajax')->justReturn(true);
+        $this->adminPageOpens();
+        Functions\when('wp_doing_ajax')->justReturn(false);
 
-        self::assertStringContainsString('Delta-QA: 3 pages changed after WooCommerce 9.5, Yoast SEO 24.1, WordPress 6.9. Review the change: an enhancement', $this->notice());
-        self::assertStringContainsString('>1</span>', PendingJudgement::menuTitle('Delta-QA'));
-    }
-
-    #[Test]
-    #[TestDox('« Check now » alone launched it: the notice names no update')]
-    public function verifiedNow(): void
-    {
-        $this->deltaAnswers(self::verification(1, []));
-
-        $this->judgement->refresh();
-
-        self::assertStringContainsString('Delta-QA: a page changed at the latest check. Review the change: an enhancement', $this->notice());
-    }
-
-    #[Test]
-    #[TestDox('once judged in Delta-QA, the notice and the « 1 » leave at the next read; the bar keeps its link to the page of the plugin')]
-    public function judged(): void
-    {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        $this->deltaAnswers(self::verification(0, ['WooCommerce 9.4 → 9.5']));
-
-        $this->judgement->refresh();
-
-        self::assertSame('', $this->notice());
-        self::assertSame('Delta-QA', PendingJudgement::menuTitle('Delta-QA'));
-        $node = $this->bar()->nodes['delta-qa'] ?? null;
-        self::assertIsArray($node);
-        self::assertIsString($node['title']);
-        self::assertStringNotContainsString('pending-count', $node['title']);
-    }
-
-    #[Test]
-    #[TestDox('no change, or no verification yet: nothing to say')]
-    public function nothingToSay(): void
-    {
-        $this->deltaAnswers(self::verification(0, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        self::assertSame('', $this->notice());
-
-        $this->deltaAnswers(null);
-        $this->judgement->refresh();
-        self::assertSame('', $this->notice());
-        self::assertArrayNotHasKey(PendingJudgement::OPTION, $this->options);
-    }
-
-    #[Test]
-    #[TestDox('Delta-QA out of reach: the state read before stays, the failure is written in the error log, without the access')]
-    public function unreachable(): void
-    {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        $this->delta->answer(503, ['code' => 'UNAVAILABLE', 'message' => 'Delta-QA is restarting.', 'params' => [], 'ticket' => 'T-3']);
-
-        $this->judgement->refresh();
-
-        self::assertStringContainsString('a page changed after WooCommerce 9.5', $this->notice());
-        self::assertCount(1, $this->logged);
-        self::assertStringContainsString('UNAVAILABLE, ticket T-3', $this->logged[0]);
-        self::assertStringNotContainsString('dqo_access', $this->logged[0]);
-    }
-
-    #[Test]
-    #[TestDox('the site deleted in Delta-QA: the state is forgotten, nothing shows any more')]
-    public function deletedThere(): void
-    {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
-        $this->delta->answer(404, ['code' => 'SITE_NOT_FOUND', 'message' => 'No such site.', 'params' => ['siteId' => 'site-1'], 'ticket' => 'T-4']);
-
-        $this->judgement->refresh();
-
-        self::assertSame('', $this->notice());
-        self::assertSame([], $this->bar()->nodes);
-        self::assertSame([], $this->logged);
-    }
-
-    #[Test]
-    #[TestDox('a site not linked, or a person who cannot manage it: nothing read, nothing shown')]
-    public function notForThem(): void
-    {
-        $this->deltaAnswers(self::verification(1, ['WooCommerce 9.4 → 9.5']));
-        $this->judgement->refresh();
+        $_GET = ['page' => 'delta-qa'];
+        $this->adminPageOpens();
+        $_GET = [];
 
         $this->canManage = false;
-        $this->judgement->refreshIfStale();
-        self::assertSame('', $this->notice());
-        self::assertSame([], $this->bar()->nodes);
-        self::assertSame([], $this->events);
-
+        $this->adminPageOpens();
         $this->canManage = true;
-        unset($this->options[Linking::SITE_OPTION]);
-        $this->judgement->refreshIfStale();
-        self::assertSame('', $this->notice());
-        self::assertSame([], $this->bar()->nodes);
+
+        $this->inTheAdmin = false;
+        $this->adminPageOpens();
+
         self::assertSame([], $this->events);
     }
 
     #[Test]
-    #[TestDox('the name of an update is text, never markup')]
-    public function escaped(): void
+    #[TestDox('a page changed after an update: the notice names it and links to the check; « 1 » on the black bar and on the menu')]
+    public function onePageChanged(): void
     {
-        $this->deltaAnswers(self::verification(1, ['<img src=x onerror=alert(1)> 1.0 → 2.0']));
+        $this->checked(1, [self::WOOCOMMERCE => '9.5']);
 
-        $this->judgement->refresh();
+        self::assertMatchesRegularExpression(
+            '~^<div class="notice notice-warning"><p>Delta-QA: a page changed after WooCommerce 9\.5\. Review the change: an enhancement, or a regression\?'
+            . ' <a href="' . self::APP . '/comparisons/[\w-]+\?' . self::CAMPAIGN . 'notice" target="_blank" rel="noopener">Review the changes</a></p></div>$~',
+            $this->notices(),
+        );
+        $spoken = '<span class="screen-reader-text">A check is waiting for your review.</span>';
+        self::assertSame('Delta-QA <span class="ab-label awaiting-mod pending-count count-1" aria-hidden="true">1</span>' . $spoken, $this->blackBar());
+        self::assertSame('Delta-QA <span class="awaiting-mod count-1"><span class="pending-count" aria-hidden="true">1</span>' . $spoken . '</span>', $this->menuTitle());
+    }
 
-        self::assertStringNotContainsString('<img', $this->notice());
-        self::assertStringContainsString('&lt;img src=x onerror=alert(1)&gt; 2.0', $this->notice());
+    #[Test]
+    #[TestDox('the admin of a network says it as well; the page of the plugin, which says it itself, does not say it twice')]
+    public function whereItShows(): void
+    {
+        $this->checked(1, [self::WOOCOMMERCE => '9.5']);
+        self::assertSame($this->notices(), $this->printed('network_admin_notices'));
+
+        $_GET = ['page' => 'delta-qa'];
+
+        self::assertSame('', $this->notices());
+    }
+
+    #[Test]
+    #[TestDox('another update before the first one is judged: both are named, for either may be the one that changed the page')]
+    public function severalChecks(): void
+    {
+        $this->checked(1, [self::WOOCOMMERCE => '9.5']);
+        $this->checked(1, [self::YOAST => '24.1']);
+
+        self::assertStringContainsString('<p>Delta-QA: a page changed after WooCommerce 9.5, Yoast SEO 24.1. ', $this->notices());
+    }
+
+    /**
+     * @return iterable<string, array{int, array<string, string>, string}>
+     */
+    public static function sentences(): iterable
+    {
+        yield 'several pages, several updates' => [3, [self::WOOCOMMERCE => '9.5', self::YOAST => '24.1'], 'Delta-QA: 3 pages changed after WooCommerce 9.5, Yoast SEO 24.1. '];
+        yield 'more updates than a sentence names' => [1, self::HELLO_AND_OTHERS, 'Delta-QA: a page changed after Plugin 1 1.1, Plugin 2 1.1, Plugin 3 1.1, Plugin 4 1.1, Plugin 5 1.1 and others. '];
+        yield 'one page, « Check now »' => [1, [], 'Delta-QA: a page changed at the latest check. '];
+        yield 'several pages, « Check now »' => [2, [], 'Delta-QA: 2 pages changed at the latest check. '];
+    }
+
+    /**
+     * @param array<string, string> $updates
+     */
+    #[Test]
+    #[DataProvider('sentences')]
+    #[TestDox('$sentence')]
+    public function sentence(int $pages, array $updates, string $sentence): void
+    {
+        foreach (array_keys(self::HELLO_AND_OTHERS) as $rank => $plugin) {
+            $this->plugins[$plugin] = ['Name' => 'Plugin ' . ($rank + 1), 'Version' => '1.0'];
+        }
+        $this->options['active_plugins'] = array_keys($this->plugins);
+        $this->happens('activated_plugin');
+        $this->told();
+
+        $this->checked($pages, $updates);
+
+        self::assertStringContainsString('<p>' . $sentence . 'Review the change: an enhancement, or a regression?', $this->notices());
+    }
+
+    #[Test]
+    #[TestDox('the « 1 » of the black bar is in the colour of the scheme of the person, else in the red of WordPress')]
+    public function badge(): void
+    {
+        self::assertSame([], $this->barStyles(true));
+
+        $this->checked(1);
+
+        self::assertSame([], $this->barStyles(false));
+        $styles = $this->barStyles(true);
+        self::assertCount(1, $styles);
+        self::assertStringContainsString('#wpadminbar #wp-toolbar #wp-admin-bar-delta-qa span.awaiting-mod{', $styles[0]);
+        self::assertStringContainsString('background:var(--wp-admin-theme-color,#d63638);color:#fff', $styles[0]);
+    }
+
+    #[Test]
+    #[TestDox('nothing to judge: the black bar and the menu name the plugin alone, and there is no notice')]
+    public function nothingToJudge(): void
+    {
+        $this->checked(0, [self::WOOCOMMERCE => '9.5']);
+
+        self::assertSame(['', 'Delta-QA', 'Delta-QA'], [$this->notices(), $this->blackBar(), $this->menuTitle()]);
+    }
+
+    #[Test]
+    #[TestDox('judged in Delta-QA: the notice and the « 1 » leave once the site is read again')]
+    public function judged(): void
+    {
+        $this->checked(1);
+        $this->deltaQa->everyPageIsJudged();
+        self::assertNotSame('', $this->notices());
+
+        $this->siteIsReadAgain();
+
+        self::assertSame(['', 'Delta-QA', 'Delta-QA'], [$this->notices(), $this->blackBar(), $this->menuTitle()]);
+    }
+
+    #[Test]
+    #[TestDox('Delta-QA out of reach: the log says it, and the admin keeps saying what was read last')]
+    public function outOfReach(): void
+    {
+        $this->checked(1);
+        $this->deltaQa->cut('GET site');
+        $this->siteIsReadAgain();
+
+        self::assertNotSame('', $this->notices());
+        self::assertCount(1, $this->logged());
+    }
+
+    #[Test]
+    #[TestDox('the site removed in Delta-QA: nothing asks for a judgement any more')]
+    public function linkLost(): void
+    {
+        $this->checked(1);
+        $this->deltaQa->removeSite();
+        $this->siteIsReadAgain();
+
+        self::assertStringNotContainsString('a page changed', $this->notices());
+        self::assertSame(['', 'Delta-QA'], [$this->blackBar(), $this->menuTitle()]);
+    }
+
+    #[Test]
+    #[TestDox('someone who cannot judge sees neither notice nor « 1 »; nor does a visitor on the black bar')]
+    public function notForEveryone(): void
+    {
+        $this->checked(1);
+        $this->canManage = false;
+
+        self::assertSame(['', '', []], [$this->notices(), $this->blackBar(), $this->barStyles(true)]);
     }
 }

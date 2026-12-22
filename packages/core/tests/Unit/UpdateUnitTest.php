@@ -1,8 +1,5 @@
 <?php
 
-// SPDX-FileCopyrightText: Delta-QA
-// SPDX-License-Identifier: GPL-2.0-or-later
-
 declare(strict_types=1);
 
 namespace DeltaQa\Cms\Core\Tests\Unit;
@@ -13,65 +10,45 @@ use DeltaQa\Cms\Core\Model\UpdateKind;
 use PHPUnit\Framework\TestCase;
 
 /**
- * An update as one call says it: twenty pieces of software at most, a larger update said in parts.
+ * An update as one call says it: twenty pieces of software at most, each with its two versions.
  */
-final class UpdateUnitTest extends TestCase
-{
-    public function testAnUpdateNamesOneToTwentyPiecesOfSoftware(): void
-    {
-        self::assertCount(Update::MAX_ITEMS, (new Update(UpdateKind::Extension, false, self::items(Update::MAX_ITEMS)))->items);
-    }
+final class UpdateUnitTest extends TestCase {
 
-    public function testAnUpdateWithoutAnItemIsRefused(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
+  public function testAnUpdateNamesOneToTwentyPiecesOfSoftware(): void {
+    self::assertCount(Update::MAX_ITEMS, (new Update(UpdateKind::Extension, FALSE, self::items(Update::MAX_ITEMS)))->items);
+  }
 
-        new Update(UpdateKind::Extension, false, []);
-    }
+  public function testAnUpdateWithoutAnItemIsRefused(): void {
+    $this->expectException(\InvalidArgumentException::class);
 
-    public function testAnUpdateOfMoreThanTwentyItemsIsRefused(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
+    new Update(UpdateKind::Extension, FALSE, []);
+  }
 
-        new Update(UpdateKind::Extension, false, self::items(Update::MAX_ITEMS + 1));
-    }
+  public function testAnUpdateOfMoreThanTwentyItemsIsRefused(): void {
+    $this->expectException(\InvalidArgumentException::class);
 
-    public function testALargeUpdateIsSaidInPartsOfTwentyInItsOrder(): void
-    {
-        $parts = Update::inParts(UpdateKind::Extension, true, self::items(45));
+    new Update(UpdateKind::Extension, FALSE, self::items(Update::MAX_ITEMS + 1));
+  }
 
-        self::assertSame([20, 20, 5], array_map(static fn (Update $part): int => count($part->items), $parts));
-        self::assertSame('plugin-20', $parts[1]->items[0]->name);
-        foreach ($parts as $part) {
-            self::assertSame(UpdateKind::Extension, $part->kind);
-            self::assertTrue($part->automatic);
-        }
-    }
+  public function testAnItemWithoutOneOfItsVersionsIsRefused(): void {
+    $this->expectException(\InvalidArgumentException::class);
 
-    public function testNothingMovedIsNoUpdate(): void
-    {
-        self::assertSame([], Update::inParts(UpdateKind::Theme, false, []));
-    }
+    new UpdateItem('WooCommerce', '9.4', ' ');
+  }
 
-    public function testAnUpdateKeptAsItsJsonIsReadBackTheSame(): void
-    {
-        $update = new Update(UpdateKind::Core, true, [new UpdateItem('WordPress', '6.8', '6.9')]);
+  public function testANameAndAVersionLongerThanDeltaQaKeepsAreSentCut(): void {
+    $item = (new UpdateItem(str_repeat('n', 101), str_repeat('1', 40), str_repeat('2', 41)))->toJson();
 
-        self::assertEquals($update, Update::fromJson($update->toJson()));
-    }
+    self::assertSame(str_repeat('n', 99) . '…', $item['name']);
+    self::assertSame(str_repeat('1', 40), $item['from']);
+    self::assertSame(str_repeat('2', 39) . '…', $item['to']);
+  }
 
-    public function testAKeptUpdateThatIsNotOneIsRefused(): void
-    {
-        $this->expectException(\UnexpectedValueException::class);
+  /**
+   * @return list<UpdateItem>
+   */
+  private static function items(int $count): array {
+    return array_map(static fn (int $i): UpdateItem => new UpdateItem('plugin-' . $i, '1.0', '1.1'), range(0, $count - 1));
+  }
 
-        Update::fromJson(['kind' => 'PLUGIN', 'automatic' => true, 'items' => [['name' => 'x', 'from' => '1', 'to' => '2']]]);
-    }
-
-    /**
-     * @return list<UpdateItem>
-     */
-    private static function items(int $count): array
-    {
-        return array_map(static fn (int $i): UpdateItem => new UpdateItem('plugin-' . $i, '1.0', '1.1'), range(0, $count - 1));
-    }
 }

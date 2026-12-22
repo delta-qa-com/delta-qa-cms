@@ -6,7 +6,9 @@
 #
 #   bash scripts/build.sh <directory>    the directory is emptied, then filled
 #
-# The core is never edited here: its source stays in packages/core, the copy is rewritten at each build.
+# The tests of the module run against the Delta-QA in memory of the core's own tests: it is copied beside them, under
+# tests/src/CmsCore. The core is never edited here: its source stays in packages/core, the copies are rewritten at each
+# build. These scripts need the repository: they do not ship.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
@@ -15,22 +17,26 @@ if [[ $# -ne 1 ]]; then
 fi
 
 module=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-core="$module/../core/src"
+core="$module/../core"
 out=$1
 
-if [[ ! -d "$core" ]]; then
-  echo "The core is not next to the module: $core" >&2
+if [[ ! -d "$core/src" ]]; then
+  echo "The core is not next to the module: $core/src" >&2
   exit 1
 fi
 
 rm -rf "$out"
 mkdir -p "$out"
 cp -R "$module/." "$out/"
-rm -rf "$out/vendor" "$out/.phpunit.cache" "$out/src/CmsCore"
+rm -rf "$out/vendor" "$out/.phpunit.cache" "$out/scripts" "$out/src/CmsCore" "$out/tests/src/CmsCore"
 
-cp -R "$core" "$out/src/CmsCore"
-find "$out/src/CmsCore" -name '*.php' -exec sed -i.orig 's/DeltaQa\\Cms\\Core/Drupal\\delta_qa\\CmsCore/g' {} +
-find "$out/src/CmsCore" -name '*.orig' -delete
+cp -R "$core/src" "$out/src/CmsCore"
+mkdir "$out/tests/src/CmsCore"
+cp "$core"/tests/Support/{DeltaQaInMemory,DeltaQaTransport,FixedClock}.php "$out/tests/src/CmsCore/"
+find "$out/src/CmsCore" "$out/tests/src/CmsCore" -name '*.php' -exec sed -i.orig \
+  -e 's/DeltaQa\\Cms\\Core\\Tests\\Support/Drupal\\Tests\\delta_qa\\CmsCore/g' \
+  -e 's/DeltaQa\\Cms\\Core/Drupal\\delta_qa\\CmsCore/g' {} +
+find "$out/src/CmsCore" "$out/tests/src/CmsCore" -name '*.orig' -delete
 
 if grep -rq 'DeltaQa\\Cms\\Core' "$out"; then
   echo "The namespace of the core is still named in the build:" >&2

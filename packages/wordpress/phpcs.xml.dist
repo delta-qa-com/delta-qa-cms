@@ -4,9 +4,9 @@
   escaping, sanitizing, nonces, prepared queries, internationalization, the functions of WordPress rather than
   those of PHP, compatibility with the PHP versions the plugin supports.
 
-  The layout of the code follows PSR-12, as the core it shares with the Drupal module: classes in PSR-4 files,
-  camelCase methods, spaces, short arrays. The sniffs of WordPress that only say another layout are left out,
-  and PSR-12 checks the layout instead.
+  The layout of the code follows PSR-12: classes in PSR-4 files, camelCase methods, spaces, short arrays. The
+  sniffs of WordPress that only say another layout are left out, and PSR-12 checks the layout instead. The core
+  the plugin shares with the Drupal module, in vendor-prefixed, follows the standards of Drupal.
 -->
 <ruleset name="Delta-QA WordPress plugin">
     <description>WordPress Coding Standards on the plugin, its layout in PSR-12</description>
@@ -43,7 +43,7 @@
         <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
         <exclude name="Universal.Operators.DisallowShortTernary"/>
         <exclude name="WordPress.PHP.YodaConditions"/>
-        <!-- Names: PSR-4 classes, camelCase methods, as the core. -->
+        <!-- Names: PSR-4 classes, camelCase methods. -->
         <exclude name="WordPress.Files.FileName"/>
         <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
         <exclude name="WordPress.NamingConventions.ValidVariableName"/>

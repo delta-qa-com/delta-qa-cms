@@ -28,13 +28,13 @@ final class ReturnAndSecretsTest extends UnitTestCase {
    */
   public static function addresses(): array {
     return [
-      'https' => ['https://shop.example/admin/config/services/delta-qa/return', TRUE],
+      'https' => ['https://gooddeal.example/admin/config/services/delta-qa/return', TRUE],
       'http on this computer' => ['http://localhost/admin/config/services/delta-qa/return', TRUE],
       'http on the loopback' => ['http://127.0.0.1:8080/admin', TRUE],
       'http on IPv6 loopback' => ['http://[::1]/admin', TRUE],
-      'plain http' => ['http://shop.example/admin/config/services/delta-qa/return', FALSE],
+      'plain http' => ['http://gooddeal.example/admin/config/services/delta-qa/return', FALSE],
       'no host' => ['https:///admin', FALSE],
-      'another scheme' => ['ftp://shop.example/', FALSE],
+      'another scheme' => ['ftp://gooddeal.example/', FALSE],
     ];
   }
 
@@ -49,19 +49,51 @@ final class ReturnAndSecretsTest extends UnitTestCase {
   }
 
   /**
-   * A value sealed opens with the same hash_salt, never with another.
+   * A secret sealed opens with the same hash_salt, never with another.
    */
-  public function testSealedValueOpensOnlyWithItsSalt(): void {
+  public function testSealedSecretOpensOnlyWithItsSalt(): void {
     new Settings(['hash_salt' => 'the-salt-of-this-site']);
     $box = new SecretBox();
-    $sealed = $box->seal('dqr_refresh-of-the-test');
+    $secret = ['refresh' => 'refresh-of-the-test', 'until' => 900];
+    $sealed = $box->seal($secret);
 
-    self::assertStringNotContainsString('dqr_refresh', base64_decode($sealed, TRUE) ?: '');
-    self::assertSame('dqr_refresh-of-the-test', $box->open($sealed));
+    self::assertStringNotContainsString('refresh', $sealed . base64_decode($sealed, TRUE));
+    self::assertNotSame($sealed, $box->seal($secret), 'Two seals of one secret tell nothing of it');
+    self::assertSame($secret, $box->open($sealed));
 
     new Settings(['hash_salt' => 'another-salt']);
     $this->expectException(UnreadableSecretException::class);
     $box->open($sealed);
+  }
+
+  /**
+   * What this module did not seal.
+   *
+   * @return array<string, array{mixed}>
+   *   What the database may give back.
+   */
+  public static function notSealed(): array {
+    return [
+      'nothing' => [NULL],
+      'a list' => [['a']],
+      'no base64' => ['*'],
+      'too short' => [base64_encode('short')],
+      'other bytes' => [base64_encode(str_repeat('x', 60))],
+    ];
+  }
+
+  /**
+   * A damaged value is refused, never taken for a secret.
+   *
+   * @dataProvider notSealed
+   */
+  #[DataProvider('notSealed')]
+  public function testRefusesWhatItDidNotSeal(mixed $kept): void {
+    new Settings(['hash_salt' => 'the-salt-of-this-site']);
+
+    $this->expectException(UnreadableSecretException::class);
+
+    (new SecretBox())->open($kept);
   }
 
 }

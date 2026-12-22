@@ -4,10 +4,6 @@
     <description>Drupal and DrupalPractice on the module</description>
     <file>.</file>
     <exclude-pattern>*/vendor/*</exclude-pattern>
-    <!-- The core shared with the WordPress plugin, copied in at the build (scripts/build.sh): its standard is its own. -->
-    <exclude-pattern>*/src/CmsCore/*</exclude-pattern>
-    <!-- A module of the tests carries a version, as drupal.org packaging writes it. -->
-    <exclude-pattern>*/tests/modules/*.info.yml</exclude-pattern>
     <arg name="extensions" value="php,module,inc,install,test,profile,theme,info,yml"/>
     <arg value="sp"/>
     <rule ref="Drupal"/>

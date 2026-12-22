@@ -1,0 +1,5 @@
+name: 'Cart'
+type: module
+description: 'The other module of the project.'
+package: Testing
+core_version_requirement: ^10.6 || ^11

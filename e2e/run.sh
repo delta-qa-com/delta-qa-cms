@@ -7,7 +7,8 @@
 #   1. the CMS starts with the extension as it ships;
 #   2. the admin connects the site in one window — the stand-in says yes —, and the extension creates the site, lists
 #      its pages and verifies it;
-#   3. an extension of the site is updated, the cron of the CMS runs, and the extension says the update to Delta-QA.
+#   3. an extension of the site is updated, the cron of the CMS runs, and the extension says the update to Delta-QA;
+#   4. the extension is deleted from the site: it withdraws its access at Delta-QA and leaves nothing behind.
 #
 # Every call the extension makes to the CMS API passes through a mock of contract/openapi/v1.yaml, which refuses a
 # call the contract does not describe. Needs Docker. KEEP=1 leaves the containers running afterwards.
@@ -15,7 +16,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # The title of the site, with what HTML escapes: the extension says it to Delta-QA as it was typed.
-SITE_NAME="Bougies d'ici & d'ailleurs"
+SITE_NAME="GoodDeal d'ici & d'ailleurs"
 # The stand-in for Delta-QA, in the network of the CMS.
 DELTA_QA_APP_URL=http://localhost:8090
 case "${1:-wordpress}" in
@@ -102,4 +103,12 @@ extension_updated
 called POST '/sites/[^/]+/updates' 202 \
   ".kind == \"EXTENSION\" and .automatic == false and any(.items[]; .from == \"$UPDATED_FROM\" and .to != \"$UPDATED_FROM\")"
 
-echo "✅ The extension links the site, has it verified, and says its updates"
+echo "▶ The extension is deleted from the site"
+extension_deleted
+if ! calls | jq -e -s 'any(.[]; .path == "/oauth/revoke" and .status == 200)' >/dev/null; then
+  echo "FAIL: the access of the site was not withdrawn at Delta-QA" >&2
+  exit 1
+fi
+echo "ok: POST /oauth/revoke → 200"
+
+echo "✅ The extension links the site, has it verified, says its updates, and leaves nothing once deleted"

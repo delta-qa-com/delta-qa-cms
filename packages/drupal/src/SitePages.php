@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use Drupal\delta_qa\CmsCore\Model\PageOrigin;
-use Drupal\delta_qa\CmsCore\Model\PageRequest;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Drupal\delta_qa\CmsCore\Model\PageOrigin;
+use Drupal\delta_qa\CmsCore\Model\PageRequest;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
@@ -39,22 +39,25 @@ final class SitePages {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypes,
     private readonly Connection $database,
-    private readonly ConfigFactoryInterface $config,
+    private readonly BasicSiteSettings $settings,
     private readonly RouteProviderInterface $routes,
-    private readonly DrupalSite $site,
+    private readonly LanguageManagerInterface $languages,
   ) {
   }
 
   /**
    * The pages, proposed by the module.
    *
+   * @param string $home
+   *   The address of the home page.
+   *
    * @return list<\Drupal\delta_qa\CmsCore\Model\PageRequest>
    *   The pages, in their order.
    */
-  public function proposed(): array {
+  public function proposed(string $home): array {
     /** @var array<string, \Drupal\delta_qa\CmsCore\Model\PageRequest> $pages */
     $pages = [];
-    $this->propose($pages, $this->site->url(), (string) $this->t('Home page'));
+    $this->propose($pages, $home, (string) $this->t('Home page'));
     if ($this->entityTypes->hasDefinition('node')) {
       $special = $this->specialContents();
       foreach ($this->bundles('node_type') as $type => $label) {
@@ -71,7 +74,9 @@ final class SitePages {
         $this->proposeLatest($pages, 'commerce_product', ['type' => $type], [], (string) $this->t('Product page'));
       }
       if ($this->routeExists('commerce_cart.page')) {
-        $this->propose($pages, Url::fromRoute('commerce_cart.page', [], ['absolute' => TRUE])->toString(), (string) $this->t('Cart'));
+        // In the language of the site, not in the one of the person.
+        $cart = Url::fromRoute('commerce_cart.page', [], ['language' => $this->languages->getDefaultLanguage()]);
+        $this->propose($pages, self::address($cart), (string) $this->t('Cart'));
       }
     }
     return array_values($pages);
@@ -126,7 +131,7 @@ final class SitePages {
       }
       $entity = $storage->load($id);
       if ($entity instanceof ContentEntityInterface && $entity->access('view', new AnonymousUserSession())) {
-        $this->propose($pages, $entity->toUrl('canonical', ['absolute' => TRUE])->toString(), self::named($label));
+        $this->propose($pages, self::address($entity->toUrl()), self::named($label));
         return;
       }
     }
@@ -156,7 +161,7 @@ final class SitePages {
       }
       $term = $this->entityTypes->getStorage('taxonomy_term')->load($tid);
       if ($term instanceof ContentEntityInterface && $term->access('view', new AnonymousUserSession())) {
-        $this->propose($pages, $term->toUrl('canonical', ['absolute' => TRUE])->toString(), self::named($label));
+        $this->propose($pages, self::address($term->toUrl()), self::named($label));
         return;
       }
     }
@@ -187,11 +192,9 @@ final class SitePages {
    *   Their identifiers.
    */
   private function specialContents(): array {
-    $site = $this->config->get('system.site');
     $special = [];
-    foreach (['page.front', 'page.403', 'page.404'] as $key) {
-      $path = $site->get($key);
-      if (is_string($path) && preg_match('#^/node/(\d+)$#', $path, $match) === 1) {
+    foreach (['page.front', 'page.403', 'page.404'] as $page) {
+      if (preg_match('#^/node/(\d+)$#', $this->settings->pathOf($page), $match) === 1) {
         $special[] = (int) $match[1];
       }
     }
@@ -209,6 +212,13 @@ final class SitePages {
     catch (RouteNotFoundException) {
       return FALSE;
     }
+  }
+
+  /**
+   * The absolute address of a page.
+   */
+  private static function address(Url $url): string {
+    return $url->setAbsolute()->toString(TRUE)->getGeneratedUrl();
   }
 
   /**

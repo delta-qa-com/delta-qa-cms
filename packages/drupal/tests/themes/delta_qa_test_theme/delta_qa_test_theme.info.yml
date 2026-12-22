@@ -1,0 +1,5 @@
+name: 'GoodDeal theme'
+type: theme
+description: 'The theme of GoodDeal: the tests write what its files say.'
+base theme: false
+core_version_requirement: ^10.6 || ^11

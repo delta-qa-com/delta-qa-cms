@@ -2,28 +2,50 @@
 
 /**
  * @file
- * Install and uninstall of Delta-QA Safe Updates.
+ * The status report and the uninstallation of Delta-QA Safe Updates.
  */
 
 declare(strict_types=1);
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\delta_qa\Hook\DeltaQaHooks;
+use Drupal\delta_qa\Messages;
+use Drupal\delta_qa\SecretBox;
+
 /**
- * Implements hook_install().
+ * Implements hook_requirements().
  *
- * Notes the versions as they are: what was installed before is no update.
+ * Before the installation, whether this PHP has what the module needs. The
+ * status report is for Drupal 10: later ones call
+ * DeltaQaHooks::runtimeRequirements().
  */
-function delta_qa_install(bool $is_syncing): void {
-  $updates = \Drupal::service('delta_qa.update_watch');
-  $updates->snapshot();
+#[LegacyRequirementsHook]
+function delta_qa_requirements(string $phase): array {
+  if ($phase === 'runtime') {
+    return \Drupal::service(DeltaQaHooks::class)->runtimeRequirements();
+  }
+  // Drupal does not load the classes of a module it has not installed yet.
+  require_once __DIR__ . '/src/Messages.php';
+  require_once __DIR__ . '/src/SecretBox.php';
+  return $phase !== 'install' || SecretBox::isUsable() ? [] : [
+    'delta_qa' => [
+      'title' => t('Delta-QA Safe Updates'),
+      'description' => (new Messages())->noSodium(),
+      'severity' => DeprecationHelper::backwardsCompatibleCall(
+        \Drupal::VERSION,
+        '11.2.0',
+        static fn (): RequirementSeverity => RequirementSeverity::Error,
+        static fn (): int => REQUIREMENT_ERROR,
+      ),
+    ],
+  ];
 }
 
 /**
  * Implements hook_uninstall().
- *
- * Withdraws the access of this site at Delta-QA, then forgets everything the
- * module keeps.
  */
 function delta_qa_uninstall(bool $is_syncing): void {
-  $uninstallation = \Drupal::service('delta_qa.uninstallation');
-  $uninstallation->run();
+  \Drupal::service('delta_qa.uninstallation')->run();
 }

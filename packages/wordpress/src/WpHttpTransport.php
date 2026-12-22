@@ -10,17 +10,14 @@ namespace DeltaQa\WordPress;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\TransportException;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Http\HttpRequest;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Http\HttpResponse;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Http\HttpTransport;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Http\HttpTransportInterface;
 
 /**
  * Sends the requests of the core through the HTTP API of WordPress (`wp_remote_request`): the headers as they
  * are, no redirect followed, every status answered. Only a request that got no answer at all raises.
  */
-final class WpHttpTransport implements HttpTransport
+final class WpHttpTransport implements HttpTransportInterface
 {
-    /** Seconds a call may last: the core calls from a gesture of the admin or from a background task. */
-    private const TIMEOUT_SECONDS = 20;
-
     public function send(HttpRequest $request): HttpResponse
     {
         $args = [

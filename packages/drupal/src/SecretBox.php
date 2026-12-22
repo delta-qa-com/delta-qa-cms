@@ -20,24 +20,41 @@ final class SecretBox {
   private const CONTEXT = 'delta-qa-connection';
 
   /**
-   * Seals a value.
+   * Whether this PHP can seal anything: some hosts turn its sodium off.
+   */
+  public static function isUsable(): bool {
+    return function_exists('sodium_crypto_secretbox');
+  }
+
+  /**
+   * Seals a secret.
+   *
+   * @param array<string, scalar> $secret
+   *   The secret.
    *
    * @return string
-   *   The value sealed, in base64: nonce, then cipher.
+   *   The secret sealed, in base64: nonce, then cipher.
    */
-  public function seal(#[\SensitiveParameter] string $plain): string {
+  public function seal(#[\SensitiveParameter] array $secret): string {
     $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+    $plain = json_encode($secret, JSON_THROW_ON_ERROR);
     return base64_encode($nonce . sodium_crypto_secretbox($plain, $nonce, self::key()));
   }
 
   /**
-   * Opens a value sealed by seal().
+   * Opens a secret sealed by seal().
+   *
+   * @param mixed $sealed
+   *   What the database gave back.
+   *
+   * @return array<array-key, mixed>
+   *   What seal() was given.
    *
    * @throws \Drupal\delta_qa\Exception\UnreadableSecretException
-   *   When the value was sealed with another hash_salt, or is not sealed.
+   *   When the secret was sealed with another hash_salt, or is not sealed.
    */
-  public function open(#[\SensitiveParameter] string $sealed): string {
-    $bytes = base64_decode($sealed, TRUE);
+  public function open(#[\SensitiveParameter] mixed $sealed): array {
+    $bytes = is_string($sealed) ? base64_decode($sealed, TRUE) : FALSE;
     if ($bytes === FALSE || strlen($bytes) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
       throw new UnreadableSecretException('The stored value is not a value this module sealed');
     }
@@ -49,7 +66,8 @@ final class SecretBox {
     if ($plain === FALSE) {
       throw new UnreadableSecretException('The stored value was sealed with another hash_salt of settings.php');
     }
-    return $plain;
+    $secret = json_decode($plain, TRUE, 4, JSON_THROW_ON_ERROR);
+    return is_array($secret) ? $secret : throw new UnreadableSecretException('The stored value holds no secret of this module');
   }
 
   /**

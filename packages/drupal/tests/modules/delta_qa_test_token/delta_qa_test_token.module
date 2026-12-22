@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * A module of GoodDeal, that knows its version as Git Deploy does.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Extension\Extension;
+
+/**
+ * Implements hook_system_info_alter().
+ *
+ * @phpstan-param array<string, mixed> $info
+ */
+function delta_qa_test_token_system_info_alter(array &$info, Extension $file, string $type): void {
+  $version = \Drupal::state()->get('delta_qa_test_token.deployed');
+  if ($file->getName() === 'delta_qa_test_token' && is_string($version)) {
+    $info['version'] = $version;
+  }
+}

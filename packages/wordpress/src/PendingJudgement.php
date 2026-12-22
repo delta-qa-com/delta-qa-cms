@@ -8,41 +8,30 @@ declare(strict_types=1);
 namespace DeltaQa\WordPress;
 
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Campaign;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\ApiException;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\DeltaQaException;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\SiteNotFoundException;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\Site;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Extension;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Link\Judgement;
 
 /**
- * Says in the admin that the last verification of the site waits for the person's judgement: a yellow notice on
- * every page of the admin, a « 1 » on the black bar and on the menu of the plugin.
+ * Says in the admin that the last check of the site waits for the person's judgement: a yellow notice on every page of
+ * the admin, a « 1 » on the black bar and on the menu of the plugin.
  *
- * No page of the admin ever calls Delta-QA: the pages read the state kept in an option. When the state is older
- * than {@see FRESH_SECONDS} — a transient says it is fresh —, the page plans one read by WP-Cron, which WordPress
- * runs after the page is sent. The page of the plugin, which reads the site anyway, keeps what it read. The notice
- * so shows at most two minutes and one page late, and leaves as late once the judgement is given in Delta-QA.
- * Delta-QA out of reach, the state read before stays and the failure is written in the error log.
+ * No page of the admin calls Delta-QA: the pages say what was read last, and plan one read by WP-Cron, which WordPress
+ * runs once the page is sent, when that is older than {@see FRESH_SECONDS}. The notice so shows at most two minutes and
+ * one page late, and leaves as late once the judgement is given in Delta-QA.
  */
 final class PendingJudgement
 {
-    /** The WP-Cron event that reads the state of the site at Delta-QA. */
-    public const HOOK = 'delta_qa_read_judgement';
+    /** Present while the state read last is fresh. */
+    private const FRESH_TRANSIENT = 'delta_qa_fresh';
 
-    /** The last verification, while it waits for a judgement; absent otherwise. */
-    public const OPTION = 'delta_qa_judgement';
-
-    /** Present while the state is fresh. */
-    public const FRESH_TRANSIENT = 'delta_qa_judgement_fresh';
-
-    public const FRESH_SECONDS = 120;
+    private const FRESH_SECONDS = 120;
 
     /**
-     * @param \Closure(string): void $report writes a sentence in the error log of the site
+     * @param \Closure(): Extension $extension
      */
     public function __construct(
-        private readonly Linking $linking,
+        private readonly \Closure $extension,
         private readonly Campaign $campaign,
-        private readonly \Closure $report,
     ) {
     }
 
@@ -51,7 +40,7 @@ final class PendingJudgement
      */
     public function register(): void
     {
-        add_action(self::HOOK, [$this, 'refresh']);
+        DeferredTask::ReadSite->runs($this->read(...));
     }
 
     /**
@@ -60,84 +49,48 @@ final class PendingJudgement
     public function registerScreens(): void
     {
         // Planned on `init`, the read leaves with the WP-Cron run of the same request.
-        add_action('init', [$this, 'refreshIfStale']);
+        add_action('init', [$this, 'readIfStale']);
         add_action('admin_notices', [$this, 'notice']);
+        add_action('network_admin_notices', [$this, 'notice']);
         add_action('admin_bar_menu', [$this, 'adminBar'], 100);
         add_action('admin_enqueue_scripts', [$this, 'style']);
     }
 
-    /**
-     * Plans a read by WP-Cron when the state is no longer fresh: never a call to Delta-QA while a page loads.
-     */
-    public function refreshIfStale(): void
+    public static function forget(): void
     {
-        if (!$this->concernsThisPerson() || get_transient(self::FRESH_TRANSIENT) !== false) {
+        delete_transient(self::FRESH_TRANSIENT);
+    }
+
+    /**
+     * The page of the plugin reads the site itself, once shown; what a script asks shows no notice.
+     */
+    public function readIfStale(): void
+    {
+        if (wp_doing_ajax() || AdminPage::isRequested() || !$this->concernsThisPerson() || get_transient(self::FRESH_TRANSIENT) !== false) {
             return;
         }
         set_transient(self::FRESH_TRANSIENT, 1, self::FRESH_SECONDS);
-        $planned = wp_schedule_single_event(time(), self::HOOK, [], true);
-        // The read already planned and not yet run is the same read.
-        if ($planned instanceof \WP_Error && $planned->get_error_code() !== 'duplicate_event') {
-            ($this->report)('Delta-QA: WP-Cron refused the read of the last verification: ' . $planned->get_error_code());
-        }
+        DeferredTask::ReadSite->planIn(0);
     }
 
     /**
-     * The WP-Cron event: reads the site at Delta-QA and keeps whether its last verification waits for a judgement.
-     */
-    public function refresh(): void
-    {
-        try {
-            $site = $this->linking->readSite();
-        } catch (SiteNotFoundException | SiteNotLinkedException) {
-            // The site is no longer linked: the page of the plugin says it, the admin says nothing more.
-            delete_option(self::OPTION);
-
-            return;
-        } catch (DeltaQaException $failure) {
-            ($this->report)(sprintf(
-                'Delta-QA: the last verification was not read (%s%s); the admin shows the state read before.',
-                (new \ReflectionClass($failure))->getShortName(),
-                $failure instanceof ApiException ? ', ' . $failure->errorCode . ', ticket ' . $failure->ticket : '',
-            ));
-
-            return;
-        }
-        $this->remember($site);
-    }
-
-    /**
-     * Keeps the state of the site just read at Delta-QA.
-     */
-    public function remember(Site $site): void
-    {
-        set_transient(self::FRESH_TRANSIENT, 1, self::FRESH_SECONDS);
-        $last = $site->lastVerification;
-        if ($last === null || !$last->isPending()) {
-            delete_option(self::OPTION);
-
-            return;
-        }
-        update_option(self::OPTION, ['pages' => $last->pendingPages, 'launches' => $last->launches, 'url' => $last->url], true);
-    }
-
-    /**
-     * The yellow notice, on every page of the admin.
+     * The yellow notice, on every page of the admin but the one of the plugin, that says it itself.
      */
     public function notice(): void
     {
-        $state = $this->shown();
-        if ($state === null) {
-            return;
+        $judgement = AdminPage::isRequested() ? null : $this->shown();
+        if ($judgement !== null) {
+            wp_admin_notice(
+                esc_html(self::sentence($judgement)) . ' <a href="' . esc_url($this->campaign->link($judgement->url, Campaign::NOTICE))
+                    . '" target="_blank" rel="noopener">' . esc_html__('Review the changes', 'delta-qa') . '</a>',
+                ['type' => 'warning'],
+            );
         }
-        echo '<div class="notice notice-warning"><p>' . esc_html(self::sentence($state))
-            . ' <a href="' . esc_url($this->campaign->link($state['url'], Campaign::NOTICE)) . '" target="_blank" rel="noopener">'
-            . esc_html__('Review the changes', 'delta-qa') . '</a></p></div>';
     }
 
     /**
-     * The black bar: the plugin, linked, with its « 1 » while a verification waits for a judgement — in the markup of
-     * the counter of comments of WordPress, drawn as a badge by {@see style()}.
+     * The black bar: the plugin, with its « 1 » while a check waits for a judgement — in the markup of the counter of
+     * comments of WordPress, drawn as a badge by {@see style()}.
      */
     public function adminBar(\WP_Admin_Bar $bar): void
     {
@@ -145,18 +98,15 @@ final class PendingJudgement
             return;
         }
         $title = esc_html__('Delta-QA', 'delta-qa');
-        if (self::state() !== null) {
-            $title .= ' <span class="ab-label awaiting-mod pending-count count-1" aria-hidden="true">1</span>'
-                . '<span class="screen-reader-text">'
-                . esc_html__('A check is waiting for your review.', 'delta-qa') . '</span>';
+        if ($this->shown() !== null) {
+            $title .= ' <span class="ab-label awaiting-mod pending-count count-1" aria-hidden="true">1</span>' . self::spoken();
         }
-        $bar->add_node(['id' => 'delta-qa', 'title' => $title, 'href' => admin_url('admin.php?page=' . Linking::PAGE)]);
+        $bar->add_node(['id' => 'delta-qa', 'title' => $title, 'href' => AdminPage::address()]);
     }
 
     /**
-     * The « 1 » of the black bar as a round badge, the shape of the one of the menu, in the colour of the admin colour
-     * scheme of the person (`--wp-admin-theme-color`), its text in the colour of the text of the bar: no colour is
-     * written here. Added to the stylesheet of the bar, only while a verification waits for a judgement.
+     * The « 1 » of the black bar as a round badge, that WordPress does not draw there: in the colour of the admin colour
+     * scheme of the person; in the red of its counters where WordPress gives none, as 6.5 does in the admin.
      */
     public function style(): void
     {
@@ -165,34 +115,34 @@ final class PendingJudgement
         }
         wp_add_inline_style(
             'admin-bar',
-            '#wpadminbar #wp-admin-bar-delta-qa .awaiting-mod{display:inline-block;box-sizing:border-box;min-width:18px;'
-            . 'height:18px;margin:0 0 0 4px;padding:0 5px;border-radius:9px;background:var(--wp-admin-theme-color);'
-            . 'color:inherit;font-size:11px;font-weight:600;line-height:1.6;text-align:center;vertical-align:middle}',
+            // More precise than the rules of the colour schemes for the labels of this bar, loaded after this one.
+            '#wpadminbar #wp-toolbar #wp-admin-bar-delta-qa span.awaiting-mod{display:inline-block;box-sizing:border-box;min-width:18px;'
+            . 'height:18px;margin:0 0 0 4px;padding:0 5px;border-radius:9px;'
+            . 'background:var(--wp-admin-theme-color,#d63638);color:#fff;font-size:11px;'
+            . 'font-weight:600;line-height:1.6;text-align:center;vertical-align:middle}',
         );
     }
 
     /**
-     * @return string the title of the menu of the plugin, with its « 1 » while a verification waits for a judgement, in
-     *                the markup of the counters of the menu of WordPress
+     * @return string the name of the plugin in the menu, with its « 1 » while a check waits for a judgement, in the
+     *                markup of the counters of the menu of WordPress
      */
-    public static function menuTitle(string $title): string
+    public function menuTitle(): string
     {
-        if (self::state() === null) {
-            return $title;
-        }
+        $title = esc_html__('Delta-QA', 'delta-qa');
 
-        return $title . ' <span class="awaiting-mod count-1"><span class="pending-count" aria-hidden="true">1</span></span>';
+        return $this->shown() === null
+            ? $title
+            : $title . ' <span class="awaiting-mod count-1"><span class="pending-count" aria-hidden="true">1</span>' . self::spoken() . '</span>';
     }
 
     /**
-     * @param array{pages: int, launches: list<string>, url: string} $state
-     *
-     * @return string « Delta-QA: a page changed after WooCommerce 9.5. It is up to you to say… »
+     * @return string « Delta-QA: a page changed after WooCommerce 9.5. … »
      */
-    public static function sentence(array $state): string
+    public static function sentence(Judgement $judgement): string
     {
-        $pages = $state['pages'];
-        $updates = self::updates($state['launches']);
+        $pages = $judgement->pages;
+        $updates = Messages::named($judgement->names, $judgement->more);
         if ($updates === '') {
             $changed = $pages === 1
                 ? __('Delta-QA: a page changed at the latest check.', 'delta-qa')
@@ -216,59 +166,32 @@ final class PendingJudgement
                 );
         }
 
-        return $changed . ' ' . __('Review the change: an enhancement, or a regression?', 'delta-qa');
+        return Messages::said($changed, __('Review the change: an enhancement, or a regression?', 'delta-qa'));
     }
 
     /**
-     * @return array{pages: int, launches: list<string>, url: string}|null the last verification, while it waits for
-     *                                                                       a judgement
+     * @return string what a screen reader says in place of the « 1 »
      */
-    public static function state(): ?array
+    private static function spoken(): string
     {
-        $state = get_option(self::OPTION, null);
-        if (
-            !is_array($state) || !is_int($state['pages'] ?? null) || !is_string($state['url'] ?? null)
-            || !is_array($state['launches'] ?? null) || !array_is_list($state['launches'])
-        ) {
-            return null;
-        }
-        $launches = [];
-        foreach ($state['launches'] as $launch) {
-            if (!is_string($launch)) {
-                return null;
-            }
-            $launches[] = $launch;
-        }
+        return '<span class="screen-reader-text">' . esc_html__('A check is waiting for your review.', 'delta-qa') . '</span>';
+    }
 
-        return ['pages' => $state['pages'], 'launches' => $launches, 'url' => $state['url']];
+    private function read(): void
+    {
+        ($this->extension)()->link->refresh();
     }
 
     /**
-     * @param list<string> $launches each as the plugin named it: « WooCommerce 9.4 → 9.5, Yoast SEO 24.0 → 24.1 »
-     *
-     * @return string each update by its new version: « WooCommerce 9.5, Yoast SEO 24.1 »
+     * @return Judgement|null what this person is asked to judge
      */
-    private static function updates(array $launches): string
+    private function shown(): ?Judgement
     {
-        $named = [];
-        foreach ($launches as $launch) {
-            $named[] = preg_replace('/ \S* → (\S+)(?=, |$)/u', ' $1', $launch)
-                ?? throw new \UnexpectedValueException('The updates of the last verification could not be read');
-        }
-
-        return implode(', ', $named);
-    }
-
-    /**
-     * @return array{pages: int, launches: list<string>, url: string}|null what this person is shown
-     */
-    private function shown(): ?array
-    {
-        return $this->concernsThisPerson() ? self::state() : null;
+        return current_user_can(AdminPage::CAPABILITY) ? ($this->extension)()->link->judgement() : null;
     }
 
     private function concernsThisPerson(): bool
     {
-        return current_user_can(AdminPage::CAPABILITY) && $this->linking->linkedSite() !== null;
+        return current_user_can(AdminPage::CAPABILITY) && ($this->extension)()->link->linked() !== null;
     }
 }

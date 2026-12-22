@@ -44,18 +44,19 @@ final class WpHttpTransportUnitTest extends WordPressTestCase
     public function sendsAsItIs(): void
     {
         $this->wordpressAnswers(['response' => ['code' => 201], 'headers' => ['content-type' => 'application/json'], 'body' => '{"id":"site-1"}']);
+        $body = '{"url":"https://gooddeal.example/","name":"Tout pour la fête"}';
 
         $response = (new WpHttpTransport())->send(new HttpRequest('POST', 'https://app.delta-qa.test/api/cms/v1/sites', [
             'Authorization' => 'Bearer dqo_x',
             'Content-Type' => 'application/json',
-        ], '{"url":"https://shop.example/"}'));
+        ], $body));
 
         [$url, $args] = $this->sent[0];
         self::assertSame('https://app.delta-qa.test/api/cms/v1/sites', $url);
         self::assertSame('POST', $args['method']);
         self::assertSame(0, $args['redirection']);
-        self::assertSame('{"url":"https://shop.example/"}', $args['body']);
-        self::assertSame(['Authorization' => 'Bearer dqo_x', 'Content-Type' => 'application/json', 'Content-Length' => '31'], $args['headers']);
+        self::assertSame($body, $args['body']);
+        self::assertSame(['Authorization' => 'Bearer dqo_x', 'Content-Type' => 'application/json', 'Content-Length' => '63'], $args['headers']);
         self::assertSame(201, $response->status);
         self::assertSame('application/json', $response->header('Content-Type'));
         self::assertSame('{"id":"site-1"}', $response->body);

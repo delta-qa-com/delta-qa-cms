@@ -17,51 +17,59 @@ use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Model\PageRequest;
  * In this order: the home page; the page of the posts, when a static page is the home page; for each public type
  * of content, its latest published entry, open to all; for each public taxonomy, its term with the most entries;
  * with WooCommerce, the shop and the cart. The special pages — home, posts, the pages of WooCommerce — are never
- * proposed as a plain page. An address proposed twice is proposed once, under its first type.
+ * proposed as a plain page. An address proposed twice is proposed once, under its first type. An entry whose address a
+ * plugin makes a link to another site, or removes, is no page of this one.
  */
 final class SitePages
 {
-    /** The type of media files: an attachment page is no page of the site. */
-    private const ATTACHMENT = 'attachment';
+    /**
+     * The types whose entries have an address no visitor opens: the media files, and the floating buttons of Elementor,
+     * drawn over the pages of the site.
+     */
+    private const NOT_PAGES = ['attachment', 'e-floating-buttons'];
 
     /** The taxonomy of the formats of posts: not a page a visitor opens. */
     private const POST_FORMAT = 'post_format';
 
+    /** How many entries of a type are read to find one that is a page of this site. */
+    private const CANDIDATES = 10;
+
     /**
-     * @param bool $woocommerce whether WooCommerce runs on the site
+     * @param string $home        the address of the home page
+     * @param bool   $woocommerce whether WooCommerce runs on the site
      */
-    public function __construct(private readonly bool $woocommerce)
-    {
+    public function __construct(
+        private readonly string $home,
+        private readonly bool $woocommerce,
+    ) {
     }
 
-    public static function ofThisSite(): self
+    public static function ofThisSite(string $home): self
     {
-        return new self(function_exists('WC'));
+        return new self($home, function_exists('WC'));
     }
 
     /**
      * @return list<PageRequest> the pages, proposed by the plugin
-     *
-     * @throws \UnexpectedValueException when WordPress gives no address for a published entry or a term
      */
     public function proposed(): array
     {
         /** @var array<string, PageRequest> $pages by address */
         $pages = [];
-        $this->propose($pages, WordPressSite::url(), __('Home page', 'delta-qa'));
+        $this->propose($pages, $this->home, __('Home page', 'delta-qa'));
         $postsPage = $this->postsPage();
         if ($postsPage !== null) {
-            $this->propose($pages, self::permalink($postsPage), __('Blog page', 'delta-qa'));
+            $this->propose($pages, get_permalink($postsPage), __('Blog page', 'delta-qa'));
         }
         $special = $this->specialPages();
         foreach (get_post_types(['public' => true], 'objects') as $type) {
-            if ($type->name === self::ATTACHMENT || !is_post_type_viewable($type->name)) {
+            // The templates of a page builder are public too, and show the home page to a visitor: neither the menus of the
+            // site offer them, nor its search.
+            $isTemplate = !$type->show_in_nav_menus && $type->exclude_from_search;
+            if (in_array($type->name, self::NOT_PAGES, true) || $isTemplate || !is_post_type_viewable($type->name)) {
                 continue;
             }
-            $latest = self::latest($type->name, $special);
-            if ($latest !== null) {
-                $this->propose($pages, self::permalink($latest), self::typeOfEntry($type->name, self::singular($type->labels)));
-            }
+            $this->propose($pages, $this->latest($type->name, $special), self::typeOfEntry($type->name, self::singular($type->labels)));
         }
         foreach (get_taxonomies(['public' => true], 'objects') as $taxonomy) {
             if ($taxonomy->name === self::POST_FORMAT || !is_taxonomy_viewable($taxonomy->name)) {
@@ -69,14 +77,14 @@ final class SitePages
             }
             $term = self::mostUsedTerm($taxonomy->name);
             if ($term !== null) {
-                $this->propose($pages, self::termLink($term, $taxonomy->name), self::named(self::singular($taxonomy->labels)));
+                $this->propose($pages, get_term_link($term, $taxonomy->name), self::named(self::singular($taxonomy->labels)));
             }
         }
         if ($this->woocommerce) {
             foreach (['shop' => __('Shop', 'delta-qa'), 'cart' => __('Cart', 'delta-qa')] as $page => $type) {
                 $id = $this->wooPage($page);
                 if ($id !== null) {
-                    $this->propose($pages, self::permalink($id), $type);
+                    $this->propose($pages, get_permalink($id), $type);
                 }
             }
         }
@@ -86,12 +94,26 @@ final class SitePages
 
     /**
      * @param array<string, PageRequest> $pages
+     * @param mixed                      $url   the address WordPress gives, as {@see isOfThisSite()} takes it
      */
-    private function propose(array &$pages, string $url, ?string $type): void
+    private function propose(array &$pages, mixed $url, ?string $type): void
     {
-        if (!isset($pages[$url])) {
+        if ($this->isOfThisSite($url) && !isset($pages[$url])) {
             $pages[$url] = new PageRequest($url, $type, PageOrigin::Extension);
         }
+    }
+
+    /**
+     * @param mixed $url the address WordPress gives an entry or a term, that any plugin may have changed or removed
+     *
+     * @phpstan-assert-if-true string $url
+     */
+    private function isOfThisSite(mixed $url): bool
+    {
+        $host = is_string($url) ? wp_parse_url($url, PHP_URL_HOST) : null;
+        $home = wp_parse_url($this->home, PHP_URL_HOST);
+
+        return is_string($host) && is_string($home) && strcasecmp($host, $home) === 0;
     }
 
     /**
@@ -168,22 +190,24 @@ final class SitePages
 
     /**
      * @param list<int> $special
+     *
+     * @return string|null the address of the latest entry of this type, null when none is a page of this site of its own
      */
-    private static function latest(string $postType, array $special): ?int
+    private function latest(string $postType, array $special): ?string
     {
-        // As many as the special pages and one more: the latest that is none of them is among them.
         $ids = get_posts([
             'post_type' => $postType,
             'post_status' => 'publish',
             'has_password' => false,
-            'numberposts' => count($special) + 1,
+            'numberposts' => count($special) + self::CANDIDATES,
             'orderby' => 'date',
             'order' => 'DESC',
             'fields' => 'ids',
         ]);
-        foreach ($ids as $id) {
-            if (!in_array((int) $id, $special, true)) {
-                return (int) $id;
+        foreach (array_diff(array_map('intval', $ids), $special) as $id) {
+            $url = get_permalink($id);
+            if ($this->isOfThisSite($url)) {
+                return $url;
             }
         }
 
@@ -206,25 +230,5 @@ final class SitePages
         $id = reset($ids);
 
         return $id === false ? null : (int) $id;
-    }
-
-    private static function permalink(int $id): string
-    {
-        $url = get_permalink($id);
-        if (!is_string($url) || $url === '') {
-            throw new \UnexpectedValueException(esc_html('WordPress gives no address for the published entry ' . $id));
-        }
-
-        return $url;
-    }
-
-    private static function termLink(int $term, string $taxonomy): string
-    {
-        $url = get_term_link($term, $taxonomy);
-        if (!is_string($url)) {
-            throw new \UnexpectedValueException(esc_html('WordPress gives no address for the term ' . $term . ' of ' . $taxonomy));
-        }
-
-        return $url;
     }
 }

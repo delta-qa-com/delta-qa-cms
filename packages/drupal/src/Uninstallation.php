@@ -4,55 +4,33 @@ declare(strict_types=1);
 
 namespace Drupal\delta_qa;
 
-use Drupal\delta_qa\CmsCore\Exception\ApiException;
-use Drupal\delta_qa\CmsCore\Exception\DeltaQaException;
-use Drupal\delta_qa\CmsCore\OAuth\OAuthClient;
-use Drupal\delta_qa\CmsCore\SystemClock;
-use Drupal\delta_qa\CmsCore\Endpoint;
-use Drupal\delta_qa\CmsCore\Http\HttpTransport;
-use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
-use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\State\StateInterface;
-use Drupal\delta_qa\Exception\UnreadableSecretException;
+use Drupal\delta_qa\CmsCore\Link\Kept;
+use Drupal\delta_qa\CmsCore\Link\MemoryInterface;
+use Drupal\delta_qa\CmsCore\Link\Unlinked;
+use Drupal\delta_qa\CmsCore\OAuth\ConnectionStoreInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * The uninstallation of the module: withdraws the access of this site.
+ * The uninstallation: the site leaves Delta-QA, the module forgets everything.
  *
- * Then deletes what the module keeps. Drupal gives an uninstallation no way to
- * be cancelled by a module: a failure that stopped it would leave the module
- * in place, and the person unable to uninstall it while Delta-QA cannot be
- * reached. So a withdrawal that fails never stops it: it is said in the log of
- * the site, with the ticket to quote and that the access is withdrawn in
- * Delta-QA, and the state is deleted all the same, the tokens with it. A
- * failure the module does not know stops the uninstallation, after the state
- * is deleted.
+ * The access of the site is withdrawn. Drupal gives an uninstallation no way to
+ * be cancelled: an access that cannot be withdrawn never keeps the module in
+ * place. The log of the site says so; at Delta-QA, the access expires unused.
  */
 final class Uninstallation {
 
   /**
-   * Every key of the state the module keeps.
+   * What the module keeps in the state, besides what the core of it does.
    */
-  private const KEYS = [
-    StateConnectionStore::KEY,
-    Linking::CLIENT_KEY,
-    Linking::SITE_KEY,
-    Linking::UNLINKED_KEY,
-    UpdateDelivery::FAILURE_KEY,
-    UpdateWatch::VERSIONS_KEY,
-    UpdateWatch::AUTOMATIC_KEY,
-    PendingJudgement::KEY,
-    PendingJudgement::READ_KEY,
-  ];
+  private const KEYS = [AutomaticUpdates::KEY, CronRuns::KEY, OngoingUpdate::KEY, PendingJudgement::KEY];
 
   public function __construct(
-    private readonly StateConnectionStore $store,
-    private readonly Endpoint $endpoint,
-    private readonly HttpTransport $transport,
+    private readonly DeltaQa $deltaQa,
+    private readonly ConnectionStoreInterface $connections,
+    private readonly MemoryInterface $memory,
     private readonly StateInterface $state,
-    private readonly QueueFactory $queues,
     private readonly LoggerInterface $logger,
-    private readonly CacheTagsInvalidatorInterface $tags,
   ) {
   }
 
@@ -60,32 +38,26 @@ final class Uninstallation {
    * Withdraws the access, then deletes the state.
    */
   public function run(): void {
-    try {
-      $this->withdraw();
-    }
-    finally {
-      $this->state->deleteMultiple(self::KEYS);
-      $this->queues->get(UpdateDelivery::QUEUE)->deleteQueue();
-      $this->tags->invalidateTags([PendingJudgement::CACHE_TAG]);
-    }
-  }
-
-  /**
-   * Revokes the connection at Delta-QA.
-   */
-  private function withdraw(): void {
-    try {
-      $connection = $this->store->load();
-      if ($connection !== NULL) {
-        (new OAuthClient($this->endpoint, $this->transport, new SystemClock()))->revoke($connection);
+    $link = $this->deltaQa->extension()?->link;
+    if ($link === NULL) {
+      if ($this->memory->read(Kept::Site) !== NULL) {
+        $this->logger->warning('Delta-QA Safe Updates is uninstalled, but it could not work on this site: the address of Delta-QA in settings.php (delta_qa_app_url) is not a web address, or PHP has no sodium extension. The access of this site was not withdrawn. If this is the connected site, withdraw it in Delta-QA.');
+      }
+      $this->connections->forget();
+      foreach (Kept::cases() as $kept) {
+        $this->memory->forget($kept);
       }
     }
-    catch (DeltaQaException | UnreadableSecretException $failure) {
-      $this->logger->error('The module is uninstalled, but the access of this site could not be withdrawn at Delta-QA (@failure@ticket). Withdraw it in Delta-QA.', [
-        '@failure' => (new \ReflectionClass($failure))->getShortName(),
-        '@ticket' => $failure instanceof ApiException ? ', ticket ' . $failure->ticket : '',
-      ]);
+    else {
+      $left = $link->disconnect();
+      if ($left === Unlinked::AddressChanged) {
+        $this->logger->notice('Delta-QA Safe Updates is uninstalled at another address than the one this site was connected at: the access of the site at Delta-QA was not withdrawn. If this is the connected site, withdraw it in Delta-QA; with Drush, --uri names the address of the site.');
+      }
+      elseif ($left !== NULL) {
+        $this->logger->warning('Delta-QA Safe Updates is uninstalled, but the secret key of this site (hash_salt in settings.php) changed since it was connected: its access could not be withdrawn. Withdraw it in Delta-QA.');
+      }
     }
+    $this->state->deleteMultiple(self::KEYS);
   }
 
 }

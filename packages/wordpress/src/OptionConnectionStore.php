@@ -7,45 +7,46 @@ declare(strict_types=1);
 
 namespace DeltaQa\WordPress;
 
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Exception\ConnectionLostException;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\Link\Unlinked;
 use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\Connection;
-use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\ConnectionStore;
+use DeltaQa\WordPress\Vendor\DeltaQa\Cms\Core\OAuth\ConnectionStoreInterface;
 
 /**
  * The connection of the site, kept sealed ({@see SecretBox}) in an option that WordPress never loads with every
  * page. Its tokens are never shown, never logged.
  */
-final class OptionConnectionStore implements ConnectionStore
+final class OptionConnectionStore implements ConnectionStoreInterface
 {
     public const OPTION = 'delta_qa_connection';
 
-    /**
-     * @throws UnreadableSecretException when the stored connection was sealed with other secret keys
-     */
     public function load(): ?Connection
     {
         $sealed = get_option(self::OPTION, null);
-        if ($sealed === null || $sealed === false) {
+        if ($sealed === null) {
             return null;
         }
-        if (!is_string($sealed)) {
-            throw new UnreadableSecretException('The stored connection is not a sealed value');
+        try {
+            return Connection::fromArray(SecretBox::open($sealed));
+        } catch (UnreadableSecretException | \InvalidArgumentException $unreadable) {
+            throw new ConnectionLostException('The connection kept for this site cannot be read', Unlinked::KeysChanged, $unreadable); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a cause, not a text.
         }
-        $stored = json_decode(SecretBox::open($sealed), true, 4, JSON_THROW_ON_ERROR);
-        if (!is_array($stored)) {
-            throw new UnreadableSecretException('The stored connection is not a connection');
-        }
+    }
 
-        return Connection::fromArray($stored);
+    public function reload(): ?Connection
+    {
+        SiteOptions::refresh(self::OPTION);
+
+        return $this->load();
     }
 
     public function save(Connection $connection): void
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- JSON_THROW_ON_ERROR raises where wp_json_encode() would answer false.
-        update_option(self::OPTION, SecretBox::seal(json_encode($connection->toArray(), JSON_THROW_ON_ERROR)), false);
+        SiteOptions::write(self::OPTION, SecretBox::seal($connection->toArray()), false);
     }
 
     public function forget(): void
     {
-        delete_option(self::OPTION);
+        SiteOptions::delete(self::OPTION);
     }
 }

@@ -9,12 +9,11 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/vendor-prefixed/autoload.php';
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 require_once __DIR__ . '/Support/WP_Error.php';
-require_once __DIR__ . '/Support/Automatic_Upgrader_Skin.php';
 require_once __DIR__ . '/Support/WP_Admin_Bar.php';
+require_once __DIR__ . '/Support/clock.php';
 
+// The folder of WordPress: the plugin reads in its files what an update has just changed.
 if (!defined('ABSPATH')) {
-    define('ABSPATH', '/var/www/html/');
-}
-if (!defined('WP_PLUGIN_DIR')) {
-    define('WP_PLUGIN_DIR', '/var/www/html/wp-content/plugins');
+    define('ABSPATH', sys_get_temp_dir() . '/delta-qa-wordpress-' . getmypid() . '/');
+    register_shutdown_function(static fn () => \DeltaQa\WordPress\Tests\Support\WordPressTestCase::removeFiles(rtrim(ABSPATH, '/')));
 }

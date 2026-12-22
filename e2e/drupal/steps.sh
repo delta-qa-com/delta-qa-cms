@@ -8,7 +8,8 @@
 # settings.php.
 #
 # What every CMS of the test gives its caller: E2E_CMS, the CMS as the contract names it; site_ready; the steps of
-# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM.
+# the admin; extension_updated, and the extension it updates, UPDATED_EXTENSION, from the version UPDATED_FROM;
+# extension_deleted.
 
 # shellcheck disable=SC2034 # read by the caller
 E2E_CMS=DRUPAL
@@ -151,4 +152,53 @@ module_updated_with_composer() {
 
 extension_updated() {
   module_updated_with_composer
+}
+
+# Submits the form of a page of the admin: prints the address Drupal then sends the browser to.
+form_submitted() {
+  local address=$1 form_id=$2 page
+  shift 2
+  page=$(browser "$address")
+  browser -o /dev/null -w '%{redirect_url}' -d "form_id=$form_id" \
+    --data-urlencode "form_build_id=$(attribute_of_tag "$page" 'name="form_build_id"' value)" \
+    --data-urlencode "form_token=$(attribute_of_tag "$page" 'name="form_token"' value)" \
+    "$@" "$address"
+}
+
+# What the module keeps in the state of Drupal, one key a line.
+kept_by_the_module() {
+  # shellcheck disable=SC2016 # the variables are those of PHP
+  in_site php -r '
+    $app_root = "/opt/drupal/web";
+    $site_path = "sites/default";
+    require "$app_root/$site_path/settings.php";
+    $file = $databases["default"]["default"]["database"];
+    $database = new PDO("sqlite:" . ($file[0] === "/" ? $file : "$app_root/$file"));
+    foreach ($database->query("SELECT name FROM key_value WHERE collection = \"state\"") as $kept) {
+      echo str_starts_with($kept["name"], "delta_qa") ? $kept["name"] . PHP_EOL : "";
+    }'
+}
+
+# The module is uninstalled from the admin, as a person does: nothing of it stays in Drupal.
+extension_deleted() {
+  local list=$DRUPAL_URL/admin/modules/uninstall sent left
+  if [[ -z "$(kept_by_the_module)" ]]; then
+    echo "FAIL: the state of Drupal holds nothing of the module, though it is connected: the test reads it wrong" >&2
+    return 1
+  fi
+  sent=$(form_submitted "$list" system_modules_uninstall --data-urlencode 'uninstall[delta_qa]=1' -d op=Uninstall)
+  if [[ "$sent" != "$list/confirm" ]]; then
+    echo "FAIL: Drupal does not ask to confirm the uninstallation (sent to « $sent »)" >&2
+    return 1
+  fi
+  sent=$(form_submitted "$sent" system_modules_uninstall_confirm_form -d op=Uninstall)
+  if [[ "$sent" != "$list" ]]; then
+    echo "FAIL: Drupal did not uninstall the module (sent to « $sent »)" >&2
+    return 1
+  fi
+  left=$(kept_by_the_module)
+  if [[ -n "$left" ]]; then
+    echo "FAIL: the module uninstalled leaves in the state of Drupal: $left" >&2
+    return 1
+  fi
 }
