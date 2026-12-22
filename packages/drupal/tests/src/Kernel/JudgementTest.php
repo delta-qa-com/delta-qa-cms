@@ -6,7 +6,6 @@ namespace Drupal\Tests\delta_qa\Kernel;
 
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
-use Drupal\delta_qa\AdminDisplay;
 use Drupal\delta_qa\PendingJudgement;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
@@ -49,19 +48,27 @@ final class JudgementTest extends DeltaQaKernelTestBase {
 
   /**
    * The message at the top of the page, as text; empty when none.
+   *
+   * Asked through hook_page_top, as Drupal asks it.
    */
   private function message(): string {
     $top = [];
-    $this->service('delta_qa.admin_display', AdminDisplay::class)->pageTop($top);
+    $this->container->get('module_handler')->invokeAllWith('page_top', function (callable $hook) use (&$top): void {
+      $hook($top);
+    });
     $rendered = $this->service('renderer', RendererInterface::class)->renderInIsolation($top);
     return trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $rendered)));
   }
 
   /**
    * The item of the module in the toolbar, as HTML.
+   *
+   * Asked through hook_toolbar, as Drupal asks it.
    */
   private function toolbar(): string {
-    $item = $this->service('delta_qa.admin_display', AdminDisplay::class)->toolbar()['delta_qa'];
+    $items = $this->container->get('module_handler')->invoke('delta_qa', 'toolbar');
+    self::assertIsArray($items);
+    $item = $items['delta_qa'];
     self::assertIsArray($item);
     self::assertIsArray($item['tab']);
     return (string) $this->service('renderer', RendererInterface::class)->renderInIsolation($item['tab']);

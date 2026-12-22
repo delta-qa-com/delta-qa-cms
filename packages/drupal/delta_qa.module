@@ -2,23 +2,23 @@
 
 /**
  * @file
- * Delta-QA Safe Updates: the hooks, each handing over to a service.
+ * Delta-QA Safe Updates: the hooks for Drupal 10.
+ *
+ * Drupal 11.1 and later call the methods of DeltaQaHooks and skip these
+ * functions; Drupal 10 calls these functions, which hand over to them.
  */
 
 declare(strict_types=1);
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\delta_qa\Hook\DeltaQaHooks;
+
 /**
  * Implements hook_cron().
- *
- * Sees an update made by Composer or by Automatic Updates, and plans it for
- * the queue of the module, which cron empties next. Reads the last
- * verification again when it is no longer fresh.
  */
+#[LegacyHook]
 function delta_qa_cron(): void {
-  $updates = \Drupal::service('delta_qa.update_watch');
-  $updates->check();
-  $judgement = \Drupal::service('delta_qa.judgement');
-  $judgement->refreshIfStale();
+  \Drupal::service(DeltaQaHooks::class)->cron();
 }
 
 /**
@@ -26,9 +26,9 @@ function delta_qa_cron(): void {
  *
  * @phpstan-param array<string, mixed> $page_top
  */
+#[LegacyHook]
 function delta_qa_page_top(array &$page_top): void {
-  $display = \Drupal::service('delta_qa.admin_display');
-  $display->pageTop($page_top);
+  \Drupal::service(DeltaQaHooks::class)->pageTop($page_top);
 }
 
 /**
@@ -36,7 +36,7 @@ function delta_qa_page_top(array &$page_top): void {
  *
  * @phpstan-return array<string, mixed>
  */
+#[LegacyHook]
 function delta_qa_toolbar(): array {
-  $display = \Drupal::service('delta_qa.admin_display');
-  return $display->toolbar();
+  return \Drupal::service(DeltaQaHooks::class)->toolbar();
 }

@@ -64,6 +64,11 @@ services:
     class: Drupal\delta_qa\AdminDisplay
     arguments: ['@delta_qa.judgement', '@delta_qa.linking', '@current_user', '@router.admin_context', '@module_handler']
 
+  # The hooks. Drupal 11.1 and later find the class by itself; Drupal 10 needs it here, for delta_qa.module.
+  Drupal\delta_qa\Hook\DeltaQaHooks:
+    class: Drupal\delta_qa\Hook\DeltaQaHooks
+    arguments: ['@delta_qa.update_watch', '@delta_qa.judgement', '@delta_qa.admin_display']
+
   delta_qa.uninstallation:
     class: Drupal\delta_qa\Uninstallation
     arguments: ['@delta_qa.connection_store', '@delta_qa.endpoint', '@delta_qa.transport', '@state', '@queue', '@logger.channel.delta_qa', '@cache_tags.invalidator']

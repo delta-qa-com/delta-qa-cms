@@ -34,7 +34,16 @@ data.
 composer require drupal/delta_qa
 ```
 
-Install the module, then open *Configuration > Web services > Delta-QA* and choose "Connect to Delta-QA".
+Then install the module from *Extend*, as any other.
+
+## Configuration
+
+1. Open *Configuration > Web services > Delta-QA* (`/admin/config/services/delta-qa`).
+2. Choose "Connect to Delta-QA", then sign in, or create a free account, in the window that opens.
+3. Back in Drupal, the page says the site is connected. The pages Delta-QA checks are yours to change in Delta-QA.
+
+The module has no other setting: the next update of Drupal, of a module or of the theme starts a check.
+
 The connection is kept sealed in the state of the site, with a key derived from `hash_salt`: it never goes into
 the exported configuration. Changing `hash_salt` asks to connect again.
 
