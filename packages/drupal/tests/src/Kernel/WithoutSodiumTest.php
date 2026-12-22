@@ -125,12 +125,15 @@ final class WithoutSodiumTest extends DeltaQaKernelTestBase {
    * The module does not hold back the database updates of the others.
    */
   public function testDatabaseUpdates(): void {
-    $request = Request::create(self::SITE . '/update.php/selection');
-
     // As update.php does: it is no page of the site.
-    $page = $this->answers($request, fn (): string => (string) DbUpdateController::create($this->container)->handle('selection', $request)->getContent());
+    $answer = function (string $address): string {
+      $request = Request::create(self::SITE . $address);
+      return $this->answers($request, fn (): string => (string) DbUpdateController::create($this->container)->handle('selection', $request)->getContent());
+    };
 
-    self::assertStringContainsString('No pending updates.', $page);
+    self::assertStringNotContainsString('Delta-QA', $answer('/update.php/selection'));
+    // Drupal may warn of something else first, an old PHP: the person goes on.
+    self::assertStringContainsString('No pending updates.', $answer('/update.php/selection?continue=1'));
   }
 
   /**
