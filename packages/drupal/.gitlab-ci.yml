@@ -14,11 +14,24 @@ include:
       - "/includes/include.drupalci.workflows.yml"
 
 variables:
-  # Drupal 10 too, the previous major the module supports.
+  # Drupal 10 too, the previous major the module supports, at each push as Drupal 11.
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
+  _AUTORUN_PREVIOUS_MAJOR: "push"
   # The newest minor of Drupal ahead of its release.
   OPT_IN_TEST_NEXT_MINOR: 1
   # cspell reads English: it skips the translations, and the words below are right (OAuth, sodium and libxml names, a
-  # plugin, a module, and GoodDeal, the site of the tests).
+  # plugin, a module, GoodDeal, the site of the tests, the account of the maintainer on Drupal.org, a variable above).
   _CSPELL_IGNORE_PATHS: "translations/*.po"
-  _CSPELL_WORDS: "PKCE, unticked, KEYBYTES, NONCEBYTES, SECRETBOX, secretbox, generichash, NOERROR, Yoast, Webform, gooddeal"
+  _CSPELL_WORDS: "PKCE, unticked, KEYBYTES, NONCEBYTES, SECRETBOX, secretbox, generichash, NOERROR, Yoast, Webform, gooddeal, deltaqa, autorun"
+
+# The templates test Drupal 10 on PHP 8.1, in an image without the sodium extension the module needs: Drupal 10 is
+# tested on the PHP of Drupal 11.
+composer (previous major):
+  variables:
+    PHP_VERSION: $CORE_PHP_MIN
+    PHP_IMAGE_VARIANT: $_TARGET_PHP_IMAGE_VARIANT
+
+# PHPStan judges the module on Drupal 11 alone, where every class it names exists.
+phpstan (previous major):
+  rules:
+    - when: never
